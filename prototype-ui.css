@@ -112,7 +112,7 @@ body.prototype-ui {
 .prototype-ui #scan:hover { border-color: var(--cyan); box-shadow: 0 0 12px #05efff25; }
 .prototype-ui #scanStatus { font-size: 11px; color: #a0b3cc; margin: 10px 0 12px; }
 .prototype-ui .radarScroll { overflow: visible; min-height: 0; }
-.prototype-ui .categoryTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 16px 0 14px; }
+.prototype-ui .categoryTabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 16px 0 14px; }
 .prototype-ui .categoryTabs button {
   min-height: 58px; padding: 9px 11px; border-radius: 13px; border: 1px solid #277494;
   background: linear-gradient(150deg, #0b1a30, #080d21); color: #f0f0ff;
@@ -124,7 +124,7 @@ body.prototype-ui {
   border-color: #ffb1ff; color: #fff; font-weight: 650;
   box-shadow: 0 0 3px #ffddff, 0 0 12px #e600e78c, inset 0 0 12px #e230ff55;
 }
-.prototype-ui .radarIntro, .prototype-ui #performancePanel > p, .prototype-ui #volatilityPanel > p {
+.prototype-ui .radarIntro, .prototype-ui #performancePanel > p, .prototype-ui #volatilityPanel > p, .prototype-ui #onchainPanel > p {
   font-size: 11px; line-height: 1.5; color: #9facbf; margin: 12px 0;
 }
 .prototype-ui .radarAxis {
@@ -132,7 +132,7 @@ body.prototype-ui {
   gap: 10px; padding: 6px 8px 9px; color: #8799b6; font-size: 10px;
 }
 .prototype-ui .radarAxis i { font-style: normal; }
-.prototype-ui #radar, .prototype-ui #discover, .prototype-ui #volatilityResults {
+.prototype-ui #radar, .prototype-ui #discover, .prototype-ui #volatilityResults, .prototype-ui #onchainResults {
   max-height: 356px; overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: #51507a #090f25;
 }
@@ -142,30 +142,30 @@ body.prototype-ui {
   background: radial-gradient(ellipse at 50% 30%, #0f2b473b, transparent 75%);
   text-align: center; font-size: 13px; line-height: 1.6; color: #9fb6ce;
 }
-.prototype-ui #radar .radarRow, .prototype-ui #discover .radarRow, .prototype-ui #volatilityResults .radarRow {
+.prototype-ui #radar .radarRow, .prototype-ui #discover .radarRow, .prototype-ui #volatilityResults .radarRow, .prototype-ui #onchainResults .radarRow {
   display: grid; grid-template-columns: minmax(100px, 1fr) 82px minmax(90px, 1.05fr);
   gap: 10px; align-items: center; width: 100%; min-height: 57px; margin: 0;
   padding: 10px 8px; background: transparent; color: white;
   border: 0; border-bottom: 1px solid #2b3157; border-radius: 0; text-align: left;
 }
 .prototype-ui #radar .radarRow:hover, .prototype-ui #discover .radarRow:hover,
-.prototype-ui #volatilityResults .radarRow:hover { background: #1223438a; }
+.prototype-ui #volatilityResults .radarRow:hover, .prototype-ui #onchainResults .radarRow:hover { background: #1223438a; }
 .prototype-ui #radar .radarRow[aria-pressed="true"] { background: #1a21438c; box-shadow: inset 2px 0 0 #34edff; }
 .prototype-ui .radarToken { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .prototype-ui .radarToken img { width: 29px; height: 29px; object-fit: contain; border-radius: 50%; flex: none; }
 .prototype-ui .radarToken strong { font-size: 17px; font-weight: 620; }
 .prototype-ui .radarToken small { display: none; }
 .prototype-ui .radarScore { font-size: 18px; font-weight: 650; letter-spacing: -.035em; white-space: nowrap; }
-.prototype-ui #radar .diffbar, .prototype-ui #discover .diffbar, .prototype-ui #volatilityResults .diffbar {
+.prototype-ui #radar .diffbar, .prototype-ui #discover .diffbar, .prototype-ui #volatilityResults .diffbar, .prototype-ui #onchainResults .diffbar {
   height: 12px; width: 100%; border-radius: 20px; background: #17264b; overflow: visible;
 }
-.prototype-ui #radar .diffbar i, .prototype-ui #discover .diffbar i, .prototype-ui #volatilityResults .diffbar i {
+.prototype-ui #radar .diffbar i, .prototype-ui #discover .diffbar i, .prototype-ui #volatilityResults .diffbar i, .prototype-ui #onchainResults .diffbar i {
   height: 12px; top: 0; border-radius: 20px; box-shadow: 0 0 12px #22e9ff48;
 }
 .prototype-ui .radarScore[style*="255, 54, 199"] + .diffbar i,
 .prototype-ui .radarScore[style*="#ff36c7"] + .diffbar i { box-shadow: 0 0 12px #ff24e45c !important; }
 .prototype-ui #radar .diffbar::after, .prototype-ui #discover .diffbar::after,
-.prototype-ui #volatilityResults .diffbar::after { display: none; }
+.prototype-ui #volatilityResults .diffbar::after, .prototype-ui #onchainResults .diffbar::after { display: none; }
 .prototype-ui #radarCard details { padding-top: 8px; font-size: 11px; }
 .prototype-ui #radarCard summary { font-size: 11px; color: #a9b5d1; }
 .prototype-ui #radarView { margin: 8px 0; gap: 8px; }
@@ -273,7 +273,7 @@ body.prototype-ui {
   .prototype-ui .categoryTabs { gap: 7px; }
   .prototype-ui .categoryTabs button { padding-inline: 7px; font-size: 13px; }
   .prototype-ui .radarAxis, .prototype-ui #radar .radarRow, .prototype-ui #discover .radarRow,
-  .prototype-ui #volatilityResults .radarRow { grid-template-columns: minmax(87px, 1fr) 72px minmax(72px, 1fr); gap: 8px; }
+  .prototype-ui #volatilityResults .radarRow, .prototype-ui #onchainResults .radarRow { grid-template-columns: minmax(87px, 1fr) 72px minmax(72px, 1fr); gap: 8px; }
   .prototype-ui .radarScore { font-size: 16px; }
   .prototype-ui .radarToken { gap: 7px; }
   .prototype-ui .chartPanel { padding: 16px; }
@@ -316,7 +316,7 @@ body.prototype-ui {
   .prototype-ui #radarHeading { font-size: 27px; }
   .prototype-ui .categoryTabs button { font-size: 14px; min-height: 55px; }
   .prototype-ui .radarAxis, .prototype-ui #radar .radarRow, .prototype-ui #discover .radarRow,
-  .prototype-ui #volatilityResults .radarRow { grid-template-columns: minmax(91px, 1fr) 77px minmax(80px, 1fr); gap: 9px; }
+  .prototype-ui #volatilityResults .radarRow, .prototype-ui #onchainResults .radarRow { grid-template-columns: minmax(91px, 1fr) 77px minmax(80px, 1fr); gap: 9px; }
   .prototype-ui .radarScore { font-size: 17px; }
   .prototype-ui .radarToken strong { font-size: 16px; }
   .prototype-ui .chartTopbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; padding: 0 0 14px; }
@@ -357,7 +357,7 @@ body.prototype-ui {
   .prototype-ui .categoryTabs { gap: 6px; }
   .prototype-ui .categoryTabs button { font-size: 12px; padding: 8px 5px; }
   .prototype-ui .radarAxis, .prototype-ui #radar .radarRow, .prototype-ui #discover .radarRow,
-  .prototype-ui #volatilityResults .radarRow { grid-template-columns: minmax(84px, 1fr) 71px minmax(72px, 1fr); gap: 7px; padding-inline: 6px; }
+  .prototype-ui #volatilityResults .radarRow, .prototype-ui #onchainResults .radarRow { grid-template-columns: minmax(84px, 1fr) 71px minmax(72px, 1fr); gap: 7px; padding-inline: 6px; }
   .prototype-ui .radarToken { gap: 7px; }
   .prototype-ui .radarToken img { width: 27px; height: 27px; }
   .prototype-ui .radarScore { font-size: 16px; }
@@ -379,6 +379,20 @@ body.prototype-ui {
   .prototype-ui .radioMark { width: 23px; }
   .prototype-ui .radioTransport { flex-wrap: wrap; gap: 10px; }
 }
+/* Performance windows and the Onchain Activity lens */
+.prototype-ui .windowPills { display: flex; gap: 7px; margin: 0 0 10px; }
+.prototype-ui .windowPills button { flex: 1; min-height: 40px; padding: 6px 8px; border: 1px solid #28657c; border-radius: 11px; color: #effaff; font-size: 13px; background: linear-gradient(145deg, #0a182c, #080e20); }
+.prototype-ui .windowPills button[aria-pressed="true"] { color: #bcfcff; border-color: #b2fbff; background: #0c3449; font-weight: 600; box-shadow: 0 0 3px #fff, 0 0 12px #00e5ff8c, inset 0 0 10px #00bedd66; }
+.prototype-ui .onchainCell { display: grid; gap: 5px; min-width: 0; }
+.prototype-ui .onchainMeta { font-size: 10px; color: #8fa3c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prototype-ui #onchainResults .splitbar { position: relative; overflow: hidden; }
+.prototype-ui #onchainResults .splitbar i { position: absolute; border-radius: 0; box-shadow: none; }
+.prototype-ui #onchainResults .splitbar i:first-child { border-radius: 20px 0 0 20px; }
+.prototype-ui #onchainResults .splitbar i:last-child { border-radius: 0 20px 20px 0; }
+@media (max-width: 700px) {
+  .prototype-ui .categoryTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .prototype-ui *, .prototype-ui *::before, .prototype-ui *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
