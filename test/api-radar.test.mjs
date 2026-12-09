@@ -75,9 +75,11 @@ test("builds every radar lens on the server and caches the answer", async (t) =>
   assert.ok(Math.abs(ray.volatility.dayRangePct - 4) < 0.01);
   assert.equal(ray.onchain.buyShare24h, 0.6);
   assert.equal(ray.logo, "https://example.com/raydium.png");
-  // SOL keeps liquidity and volume but no buy share (see lib/onchain.mjs).
+  // SOL keeps 24h volume only: no buy share and no summed liquidity (see api/radar.js).
   assert.equal(r.body.baseline.onchain.buyShare24h, null);
-  assert.equal(r.body.baseline.onchain.liquidityUsd, 500000);
+  assert.equal(r.body.baseline.onchain.liquidityUsd, null);
+  assert.equal(r.body.baseline.onchain.volume24hUsd, 250000);
+  assert.equal(ray.onchain.liquidityUsd, 500000);
   assert.ok(!("candles" in ray), "candles stay on the server");
   assert.ok(r.headers["Cache-Control"].includes("s-maxage=900"));
   assert.equal(urls.length, 30);
