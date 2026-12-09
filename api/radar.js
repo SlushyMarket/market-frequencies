@@ -17,7 +17,7 @@ let metaCache = { at: 0, map: new Map() };
 
 const round = (n, d = 4) => (Number.isFinite(n) ? Math.round(n * 10 ** d) / 10 ** d : null);
 
-function slim(t) {
+function slim(t, isBaseline = false) {
   const u = t.unusual;
   const v = t.volatility;
   const o = t.onchain;
@@ -56,7 +56,9 @@ function slim(t) {
       samples: v.samples,
     },
     onchain: o && {
-      liquidityUsd: round(o.liquidityUsd, 0),
+      // SOL sits in so many pools (most of them other tokens' pools) that CoinGecko's summed
+      // liquidity for it is not a meaningful figure, so it is left out. Volume is kept.
+      liquidityUsd: isBaseline ? null : round(o.liquidityUsd, 0),
       volume24hUsd: round(o.volume24hUsd, 0),
       buys24h: o.buys24h,
       sells24h: o.sells24h,
@@ -98,7 +100,7 @@ module.exports = async function (req, res) {
       attribution: snapshot.attribution,
       builtAt: snapshot.builtAt,
       asOfDay: snapshot.asOfDay,
-      baseline: slim(snapshot.baseline),
+      baseline: slim(snapshot.baseline, true),
       tokens: snapshot.tokens.map(slim),
     };
     cached = { at: now, body };
