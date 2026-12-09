@@ -1,0 +1,61 @@
+name: Market Frequencies single audio test
+on:
+  push:
+    branches: [experiment-b]
+    paths: ['.github/workflows/market-frequencies-test.yml']
+permissions:
+  contents: read
+concurrency:
+  group: market-frequencies-test
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.ref == 'refs/heads/experiment-b'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Generate one SOL briefing
+        env:
+          CG: ${{ secrets.COINGECKO_API_KEY }}
+          EL: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,datetime,math
+          def request(url,headers,data=None):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers=headers,data=data),timeout=60) as r:
+                      return r.read(),r.headers
+              except urllib.error.HTTPError as e:
+                  body=e.read(4096).decode("utf-8","replace")
+                  try:
+                      detail=json.loads(body)
+                      detail=detail.get("detail",detail.get("error",detail))
+                      if isinstance(detail,dict): detail={k:detail[k] for k in ("status","message","code") if k in detail}
+                      msg=str(detail)[:500]
+                  except Exception: msg="Non-JSON error"
+                  for key in ("CG","EL"):
+                      if os.environ.get(key): msg=msg.replace(os.environ[key],"[redacted]")
+                  provider="CoinGecko" if "coingecko.com" in url else "ElevenLabs"
+                  raise SystemExit(provider+" HTTP "+str(e.code)+": "+msg) from None
+          raw,_=request("https://pro-api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=solana",{"x-cg-pro-api-key":os.environ["CG"]})
+          m=json.loads(raw)[0]
+          change=float(m["price_change_percentage_24h"])
+          if not math.isfinite(change): raise SystemExit("Invalid market data")
+          stamp=datetime.datetime.fromisoformat(m["last_updated"].replace("Z","+00:00"))
+          if abs((datetime.datetime.now(datetime.timezone.utc)-stamp).total_seconds())>3600: raise SystemExit("Stale snapshot")
+          direction="up" if change>=0 else "down"
+          lines=[{"voice_id":"lgLugeUVLjaikI8T0ukn","text":f"[calm, relaxed, a little slower and lower] Solana is {direction} about {abs(change):.1f} percent over the last twenty-four hours. Dusty, what can we learn from that?"},{"voice_id":"w0wrCFJVxWAQEgNWVMsD","text":"That tells us the net price movement, but not how turbulent the journey was. The volatility chart can help us explore that distinction."}]
+          payload=json.dumps({"model_id":"eleven_v4","inputs":lines}).encode()
+          audio,headers=request("https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_128",{"xi-api-key":os.environ["EL"],"Content-Type":"application/json"},payload)
+          if len(audio)<1000 or "audio" not in headers.get("Content-Type",""): raise SystemExit("Unexpected audio response")
+          open("sol-test.mp3","wb").write(audio)
+          open("snapshot.json","w").write(json.dumps({"timestamp":m["last_updated"],"change":change,"dialogue":lines},indent=2))
+          print("Generated one recording; reported character cost:",headers.get("character-cost","not supplied"))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sol-briefing-test
+          path: |
+            sol-test.mp3
+            snapshot.json
+          retention-days: 3

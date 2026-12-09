@@ -1,0 +1,222 @@
+{
+  "SOL": {
+    "file": "sol.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] All ten of our tracked currencies gained in this December seventh snapshot. Is Solana leading the pack?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Not quite. Solana gained about six percent, and four others did better. These are rolling twenty-four-hour readings from CoinGecko."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] So a rising market puts those individual gains in perspective. This is market education, not investment advice."
+      }
+    ],
+    "reported_cost": "190",
+    "review_only": true
+  },
+  "JUP": {
+    "file": "jup.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Jupiter came third in our scan, up about nine and a half percent."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] And how does its trading activity compare with Solana?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Relative to market cap, about eight percent traded in dollar volume, versus nearly twelve percent for Solana. Stronger returns don't necessarily come with higher turnover."
+      }
+    ],
+    "reported_cost": "147",
+    "review_only": true
+  },
+  "BONK": {
+    "file": "bonk.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Bonk topped our return rankings with a gain of nearly fourteen percent. Was it miles ahead?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Not really. Raydium was less than one percentage point behind. Bonk's lead over Solana was much wider, about seven and a half percentage points."
+      }
+    ],
+    "reported_cost": "122",
+    "review_only": true
+  },
+  "RAY": {
+    "file": "ray.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Here's a curious comparison. Raydium and Pyth are almost the same size by market cap."
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Around three hundred and thirty million dollars each. But Raydium gained nearly thirteen percent, while Pyth gained about four."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Quite a gap for two markets of similar size."
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Market cap alone doesn't explain price behavior."
+      }
+    ],
+    "reported_cost": "172",
+    "review_only": true
+  },
+  "PYTH": {
+    "file": "pyth.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Pyth had the lowest trading volume relative to market cap in our group."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Does that mean it was having an unusually quiet day?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "We can't establish that from this scan. About seventeen million dollars traded against a cap of three hundred and thirty million. We'd need its own volume history to judge what's unusual."
+      }
+    ],
+    "reported_cost": "155",
+    "review_only": true
+  },
+  "PENGU": {
+    "file": "pengu.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Pengu is near the top of our trading activity comparison, but near the bottom for returns."
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Second by volume relative to market cap, ninth by return. About fifty-one million dollars traded."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Does that mean lots of different people were trading?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Not necessarily. Dollar volume doesn't tell us how many individual traders participated."
+      }
+    ],
+    "reported_cost": "182",
+    "review_only": true
+  },
+  "JTO": {
+    "file": "jto.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] I wouldn't normally think to compare Jito with Bonk, but their trading volume relative to market cap is almost identical."
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "About fourteen and a half percent each. Yet Bonk leads our return rankings and Jito comes last."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Quite a difference."
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "And even last place gained over three percent in this snapshot."
+      }
+    ],
+    "reported_cost": "169",
+    "review_only": true
+  },
+  "ORCA": {
+    "file": "orca.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Orca and Solana look fairly similar on our turnover measure."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] About twelve percent of market cap for each. Orca's price gain was smaller, though."
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "So similar relative trading activity, but different returns."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Exactly. Neither measurement tells us the cause of that difference."
+      }
+    ],
+    "reported_cost": "157",
+    "review_only": true
+  },
+  "HNT": {
+    "file": "hnt.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Of the four currencies ahead of Solana, Helium had the smallest dollar trading volume."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] How much are we talking?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "About two and a half million dollars. Its gain of just over eight percent put it fourth in our group."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] An interesting reminder that dollar volume and return rankings aren't the same thing."
+      }
+    ],
+    "reported_cost": "168",
+    "review_only": true
+  },
+  "DRIFT": {
+    "file": "drift.mp3",
+    "timestamp": "2026-12-07T09:45:54Z",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Dusty, Drift has the lowest dollar trading volume in our entire scan."
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "It does. But relative to its market cap, it actually has the highest turnover."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[calm, relaxed, a little slower and lower] Lowest and highest at the same time?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Exactly. Almost two million dollars in trading against a market cap of roughly five and a half million. About thirty-five percent. That doesn't tell us how easily a trade could be filled."
+      }
+    ],
+    "reported_cost": "201",
+    "review_only": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "market-frequencies",
+  "private": true,
+  "description": "Market Frequencies by SlushyMarkets: a Solana ecosystem radar you can see and hear, with Slushy Radio briefings. CoinGecko API x Superteam Long Tail hackathon.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.mjs"
+  }
+}

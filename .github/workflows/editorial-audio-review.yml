@@ -1,0 +1,51 @@
+name: B3.12 editorial audio review
+on:
+  push:
+    branches: [experiment-b]
+    paths: ['.github/workflows/editorial-audio-review.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Synthesize reviewed historical scripts
+        env:
+          EL: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, pathlib, os, urllib.request, sys
+          sys.path.insert(0,"editorial")
+          from validate import validate
+          data=json.loads(pathlib.Path("editorial/review-batch-4.json").read_text())
+          errors=validate(data)
+          if errors: raise SystemExit(str(errors))
+          voices={"Slushy":"lgLugeUVLjaikI8T0ukn","Dusty":"w0wrCFJVxWAQEgNWVMsD"}
+          batch={k:[{"voice_id":voices[t["speaker"]],"text":("[calm, relaxed, a little slower and lower] " if t["speaker"]=="Slushy" else "")+t["text"]} for t in v["dialogue"]] for k,v in data.items()}
+          lengths={k:sum(len(t["text"]) for t in v) for k,v in batch.items()}
+          if max(lengths.values())>650 or sum(lengths.values())>5000: raise SystemExit("Input character budget exceeded")
+          out=pathlib.Path("audio-review");out.mkdir()
+          manifest={};cost=0
+          for k,lines in batch.items():
+              if cost+lengths[k]>5000: raise SystemExit("Conservative remaining budget exceeded")
+              req=urllib.request.Request("https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_128",data=json.dumps({"model_id":"eleven_v4","inputs":lines}).encode(),headers={"xi-api-key":os.environ["EL"],"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=90) as r:
+                  audio=r.read();reported=r.headers.get("character-cost");typ=r.headers.get("Content-Type","")
+              if len(audio)<1000 or "audio" not in typ: raise SystemExit("Invalid audio")
+              file=k.lower()+".mp3";(out/file).write_bytes(audio)
+              manifest[k]={"file":file,"timestamp":"2026-12-07T09:45:54Z","dialogue":lines,"reported_cost":reported,"review_only":True}
+              (out/"manifest.json").write_text(json.dumps(manifest,indent=2))
+              if not reported or not reported.isdigit(): raise SystemExit("Missing cost header; stop for review")
+              cost+=int(reported)
+              print(k,"reported cost",reported)
+              if cost>=3000: raise SystemExit("Reported cost threshold reached")
+          print("Total reported cost",cost)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b312-audio-review
+          path: audio-review/
+          retention-days: 7

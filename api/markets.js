@@ -1,0 +1,16 @@
+const ids = ['solana','jupiter-exchange-solana','bonk','raydium','pyth-network','pudgy-penguins','jito-governance-token','orca','helium','drift-protocol'];
+module.exports = async function(req,res) {
+ if(req.method !== 'GET') return res.status(405).end();
+ const key=process.env.COINGECKO_API_KEY;
+ if(!key) return res.status(503).json({error:'Server API key not configured'});
+ try {
+ const url=new URL('https://pro-api.coingecko.com/api/v3/coins/markets');
+ url.search=new URLSearchParams({vs_currency:'usd',ids:ids.join(','),per_page:'50'});
+ const response=await fetch(url,{headers:{'x-cg-pro-api-key':key},signal:AbortSignal.timeout(10000)});
+ if(!response.ok) return res.status(502).json({error:'Market provider request failed',providerStatus:response.status});
+ const rows=await response.json();
+ if(!Array.isArray(rows)) throw new Error('Invalid response');
+ res.setHeader('Cache-Control','public, s-maxage=300, stale-while-revalidate=60');
+ return res.status(200).json({source:'CoinGecko',retrievedAt:new Date().toISOString(),missing:ids.filter(id=>!rows.some(r=>r.id===id)),markets:rows.map(r=>({id:r.id,name:r.name,symbol:r.symbol,image:r.image,price:r.current_price,cap:r.market_cap,volume:r.total_volume,change:r.price_change_percentage_24h,updated:r.last_updated}))});
+ } catch {return res.status(502).json({error:'Market data unavailable'});}
+};
