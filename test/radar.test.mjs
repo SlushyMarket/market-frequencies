@@ -53,4 +53,16 @@ test("volatility: latest day range and spread of daily moves", () => {
     assert.ok(Math.abs(v.dayRangePct - 2) < 1e-9);
     assert.equal(v.samples, 30);
     assert.ok(v.dailyStdevPct > 1.9 && v.dailyStdevPct < 2.1);
+    // Every day has the same 2% range, so the latest range is typical and cannot be standardised.
+    assert.ok(Math.abs(v.typicalRangePct - 2) < 1e-9);
+    assert.equal(v.rangeSigma, null);
+});
+
+test("volatility: a wide latest range stands out against the usual range", () => {
+    const candles = series(Array.from({ length: 31 }, (_, i) => 100 * (i % 2 ? 1.02 : 1))).map((c, i) => ({ ...c, high: c.close * (1.01 + (i % 3) * 0.002), low: c.close * (0.99 - (i % 3) * 0.002) }));
+    const last = candles.at(-1);
+    candles[candles.length - 1] = { ...last, high: last.close * 1.06, low: last.close * 0.94 };
+    const v = volatility(candles);
+    assert.ok(Math.abs(v.dayRangePct - 12) < 1e-9);
+    assert.ok(v.rangeSigma > 5, `rangeSigma ${v.rangeSigma}`);
 });
