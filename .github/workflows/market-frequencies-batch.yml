@@ -1,0 +1,94 @@
+name: Market Frequencies ten token test
+on:
+  push:
+    branches: [experiment-b]
+    paths: ['.github/workflows/market-frequencies-batch.yml']
+permissions:
+  contents: read
+concurrency:
+  group: market-frequencies-batch
+  cancel-in-progress: false
+jobs:
+  batch:
+    if: github.ref == 'refs/heads/experiment-b'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Generate bounded discovery briefings
+        env:
+          CG: ${{ secrets.COINGECKO_API_KEY }}
+          EL: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os,json,urllib.request,urllib.error,datetime,math,statistics,pathlib
+          assets=[("SOL","solana","Solana"),("JUP","jupiter-exchange-solana","Jupiter"),("BONK","bonk","Bonk"),("RAY","raydium","Raydium"),("PYTH","pyth-network","Pyth"),("PENGU","pudgy-penguins","Pengu"),("JTO","jito-governance-token","Jito"),("ORCA","orca","Orca"),("HNT","helium","Helium"),("DRIFT","drift-protocol","Drift")]
+          def req(url,headers,data=None):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers=headers,data=data),timeout=60) as r:return r.read(),r.headers
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError(("CoinGecko" if "coingecko.com" in url else "ElevenLabs")+" HTTP "+str(e.code)) from None
+          def cg(path):
+              return json.loads(req("https://pro-api.coingecko.com/api/v3/"+path,{"x-cg-pro-api-key":os.environ["CG"]})[0])
+          def zscore(latest,hist):
+              if len(hist)<14:return None
+              sd=statistics.stdev(hist)
+              return (latest-statistics.mean(hist))/sd if sd>0 else None
+          def relative(a,b):
+              A=dict((x[0],x[4]) for x in a);B=dict((x[0],x[4]) for x in b);day=86400000
+              ts=[t for t in A if t in B and t-day in A and t-day in B]
+              if not ts:return None
+              t=max(ts)
+              def diff(k):return 100*(A[k]/A[k-day]-B[k]/B[k-day])
+              hist=[diff(t-i*day) for i in range(1,30) if all(k in A and k in B for k in (t-i*day,t-(i+1)*day))]
+              v=diff(t);z=zscore(v,hist)
+              return dict(z=z,value=v,t=t,n=len(hist)) if z is not None else None
+          def vol(c):
+              r=[math.log(y[4]/x[4]) if y[0]-x[0]==14400000 else None for x,y in zip(c,c[1:])]
+              def sd(w):return 100*statistics.stdev(w) if len(w)==6 and None not in w else None
+              v=sd(r[-6:]);hist=[sd(r[e-6:e]) for e in range(len(r)-6,5,-6)];hist=[x for x in hist if x is not None]
+              if v is None:return None
+              z=zscore(v,hist)
+              return dict(z=z,value=v,t=c[-1][0],n=len(hist)) if z is not None else None
+          market={m["id"]:m for m in cg("coins/markets?vs_currency=usd&ids="+",".join(a[1] for a in assets))}
+          candles={}
+          now=datetime.datetime.now(datetime.timezone.utc)
+          for sym,id,name in assets:
+              raw=cg("coins/"+id+"/ohlc?vs_currency=usd&days=30")
+              candles[id]=sorted([x for x in raw if len(x)==5 and all(isinstance(v,(int,float)) and math.isfinite(v) for v in x) and x[4]>0 and x[0]<=now.timestamp()*1000],key=lambda x:x[0])
+          out=pathlib.Path("briefings");out.mkdir()
+          manifest={};cost=0
+          for sym,id,name in assets:
+              m=market[id];stamp=datetime.datetime.fromisoformat(m["last_updated"].replace("Z","+00:00"))
+              if abs((now-stamp).total_seconds())>3600:raise SystemExit("Stale market snapshot")
+              ch=float(m["price_change_percentage_24h"])
+              if not math.isfinite(ch):raise SystemExit("Invalid change")
+              rel=relative(candles[id],candles["solana"]) if sym!="SOL" else None
+              v=vol(candles[id])
+              if rel and abs(rel["z"])>=1.5 and (not v or abs(rel["z"])>=abs(v["z"])):
+                  d="above" if rel["z"]>0 else "below"
+                  s=f"{name} caught my attention. Its latest daily return difference versus Solana is {abs(rel['z']):.1f} standard deviations {d} its recent average."
+                  dust=f"The matched four-hour candles show a twenty-four-hour return difference of {rel['value']:+.1f} percentage points. That's a historical comparison, not a price prediction."
+              elif v and abs(v["z"])>=1:
+                  s=f"Let's look at {name}. Its recent price variability is {'higher' if v['z']>0 else 'lower'} than usual."
+                  dust=f"The latest six four-hour returns have a standard deviation of {v['value']:.2f} percent. That's {abs(v['z']):.1f} standard deviations {'above' if v['z']>0 else 'below'} its recent average. Volatility doesn't tell us price direction."
+              else:
+                  s=f"On our latest market snapshot, {name} is {'up' if ch>=0 else 'down'} about {abs(ch):.1f} percent over twenty-four hours."
+                  dust="That is the net price movement. Our historical radar looks for departures from recent market behavior, rather than treating every price move as a discovery."
+              lines=[{"voice_id":"lgLugeUVLjaikI8T0ukn","text":"[calm, relaxed, a little slower and lower] "+s},{"voice_id":"w0wrCFJVxWAQEgNWVMsD","text":dust}]
+              if sum(len(x["text"]) for x in lines)>650:raise SystemExit("Script limit")
+              audio,h=req("https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_128",{"xi-api-key":os.environ["EL"],"Content-Type":"application/json"},json.dumps({"model_id":"eleven_v4","inputs":lines}).encode())
+              if len(audio)<1000 or "audio" not in h.get("Content-Type",""):raise SystemExit("Invalid audio")
+              file=sym.lower()+".mp3";(out/file).write_bytes(audio)
+              reported=h.get("character-cost");cost+=int(reported) if reported and reported.isdigit() else 0
+              manifest[sym]={"file":file,"timestamp":m["last_updated"],"relative":rel,"volatility":v,"dialogue":lines,"reported_cost":reported}
+              (out/"manifest.json").write_text(json.dumps(manifest,indent=2))
+              print(sym,"generated; reported cost",reported)
+              if cost>=3000:raise SystemExit("Batch cost threshold reached")
+          print("Total reported cost",cost)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: market-frequencies-batch
+          path: briefings/
+          retention-days: 7

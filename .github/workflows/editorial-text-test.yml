@@ -1,0 +1,26 @@
+name: B3.11 editorial text test 4
+on:
+  push:
+    branches: [experiment-b]
+    paths: ['.github/workflows/editorial-text-test.yml']
+permissions:
+  contents: read
+jobs:
+  editorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: python -m unittest discover -s editorial -p 'test_*.py'
+      - name: Generate text only
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python editorial/generate.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editorial-text-review
+          path: editorial-output/
+          retention-days: 7
