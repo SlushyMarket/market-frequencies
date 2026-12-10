@@ -8,6 +8,10 @@
 // and onchain activity is a 24 hour window. Names, logos and Solana mints change rarely and are
 // kept for a day. About 30 CoinGecko calls for a cold build, about 20 after that.
 // Candles are not sent to the browser here; the chart loads them from /api/candles.
+// Each token also gets a compression reading from the SOL Compression Sonar V14 engine on the same
+// daily candles (lib/compression.mjs). The Living Orbit shows it as the breathing of each bubble.
+
+const Sonar = require('../sonar-v14.js');
 
 const RADAR_TTL = 15 * 60 * 1000;
 const META_TTL = 24 * 60 * 60 * 1000;
@@ -17,7 +21,7 @@ let metaCache = { at: 0, map: new Map() };
 
 const round = (n, d = 4) => (Number.isFinite(n) ? Math.round(n * 10 ** d) / 10 ** d : null);
 
-function slim(t, isBaseline = false) {
+function slim(t, isBaseline = false, compression = null) {
   const u = t.unusual;
   const v = t.volatility;
   const o = t.onchain;
@@ -65,8 +69,17 @@ function slim(t, isBaseline = false) {
       buyShare24h: round(o.buyShare24h, 4),
       pools: o.topPools.length,
     },
+    compression,
     errors: t.errors,
   };
+}
+
+function compressionFor(t, lib) {
+  try {
+    return lib.compressionReading(Sonar.calculate(lib.toSonarRows(t.candles)), Sonar.trackingPosition, t.candles.at(-1)?.day ?? null);
+  } catch {
+    return null;
+  }
 }
 
 module.exports = async function (req, res) {
@@ -83,6 +96,7 @@ module.exports = async function (req, res) {
   try {
     const { createClient } = await import('../lib/coingecko.mjs');
     const { buildSnapshot } = await import('../lib/snapshot.mjs');
+    const compressionLib = await import('../lib/compression.mjs');
     const client = createClient({ apiKey: key, retries: 1, timeoutMs: 12000 });
     if (now - metaCache.at > META_TTL) metaCache = { at: now, map: new Map() };
     const snapshot = await buildSnapshot(client, now, { cachedMeta: metaCache.map });
@@ -100,8 +114,8 @@ module.exports = async function (req, res) {
       attribution: snapshot.attribution,
       builtAt: snapshot.builtAt,
       asOfDay: snapshot.asOfDay,
-      baseline: slim(snapshot.baseline, true),
-      tokens: snapshot.tokens.map(slim),
+      baseline: slim(snapshot.baseline, true, compressionFor(snapshot.baseline, compressionLib)),
+      tokens: snapshot.tokens.map((t) => slim(t, false, compressionFor(t, compressionLib))),
     };
     cached = { at: now, body };
     res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=600');

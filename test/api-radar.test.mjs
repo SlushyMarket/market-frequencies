@@ -78,6 +78,12 @@ test("builds every radar lens on the server and caches the answer", async (t) =>
   // SOL keeps 24h volume only: no buy share and no summed liquidity (see api/radar.js).
   assert.equal(r.body.baseline.onchain.buyShare24h, null);
   assert.equal(r.body.baseline.onchain.liquidityUsd, null);
+  // Compression reading from the V14 engine on the same daily candles.
+  for (const t of [r.body.baseline, ...r.body.tokens]) {
+    assert.ok(t.compression, t.symbol + " has a compression reading");
+    assert.ok(t.compression.level >= 0 && t.compression.level <= 4);
+    assert.equal(t.compression.day, t.lastDay);
+  }
   assert.equal(r.body.baseline.onchain.volume24hUsd, 250000);
   assert.equal(ray.onchain.liquidityUsd, 500000);
   assert.ok(!("candles" in ray), "candles stay on the server");
