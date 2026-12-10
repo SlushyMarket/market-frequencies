@@ -60,7 +60,28 @@
   new MutationObserver(syncAsset).observe(el('radioTitle'),{childList:true,characterData:true,subtree:true});
 
   el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))el('chartSection').scrollIntoView({behavior:'smooth'})});
-  window.prototypeUI={syncAsset,syncRadio,chartMessage};
+  // Keep the radar frame mounted; navigate without resetting its state.
+  const nav=document.querySelector('.prototypeNav');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let highlight;
+  function navigate(id, pulse=false){
+    const target=el(id);if(!target)return;
+    for(const a of nav.querySelectorAll('a')) {
+      if(a.hash==='#'+id)a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    }
+    target.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+    if(pulse&&!reduced.matches){
+      highlight?.cancel();
+      highlight=target.querySelector('.chartTopbar')?.animate(
+        [{boxShadow:'inset 0 0 18px #9945ff66'},{boxShadow:'inset 0 0 0 transparent'}],
+        {duration:650,easing:'ease-out'});
+    }
+  }
+  for(const a of nav.querySelectorAll('a'))a.addEventListener('click',e=>{
+    const id=a.hash.slice(1);if(!el(id))return;e.preventDefault();navigate(id);
+  });
+  window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);
   syncAsset();drawDiscoveryPlot();chartMessage(chartLoadState.state,chartLoadState.detail);
   // One initial scan populates the discovery card; audio starts only on a Play action.
