@@ -381,6 +381,14 @@ body.prototype-ui {
   .prototype-ui .radioMark { width: 23px; }
   .prototype-ui .radioTransport { flex-wrap: wrap; gap: 10px; }
 }
+/* Today's standout: the radar's top token, with a button that plays its briefing */
+.prototype-ui #standout { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 12px 14px; border: 1px solid #3a5f8f; border-radius: 13px; background: linear-gradient(130deg, #0c2440, #1b0f3a); }
+.prototype-ui #standout[hidden] { display: none; }
+.prototype-ui #standoutText { flex: 1; margin: 0; font-size: 12px; line-height: 1.5; color: #d6e6ff; }
+.prototype-ui #standoutPlay { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid #b2fbff; border-radius: 11px; color: #bcfcff; background: #0c3449; font-size: 12px; font-weight: 600; box-shadow: 0 0 12px #00e5ff55; }
+@media (max-width: 410px) {
+  .prototype-ui #standout { flex-direction: column; align-items: stretch; }
+}
 /* Performance windows and the Onchain Activity lens */
 .prototype-ui .windowPills { display: flex; gap: 7px; margin: 0 0 10px; }
 .prototype-ui .windowPills button { flex: 1; min-height: 40px; padding: 6px 8px; border: 1px solid #28657c; border-radius: 11px; color: #effaff; font-size: 13px; background: linear-gradient(145deg, #0a182c, #080e20); }
