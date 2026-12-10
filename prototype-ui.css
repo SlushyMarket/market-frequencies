@@ -206,7 +206,9 @@ body.prototype-ui {
 .prototype-ui .indicatorChoice input[type="checkbox"]:checked { background: #24eaff; border-color: #96f8ff; box-shadow: 0 0 9px #00ddff66; }
 .prototype-ui .indicatorChoice input[type="checkbox"]:checked::after { content: ""; position: absolute; width: 5px; height: 10px; left: 7px; top: 3px; border: solid #063045; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .prototype-ui .indicatorChoice input:disabled { opacity: .45; cursor: default; }
-.prototype-ui #sonarPlay { width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 10px; border: 1px solid #78539f; border-radius: 9px; color: #dfd4ff; background: #291b43; font-size: 12px; }
+.prototype-ui #sonarPlay, .prototype-ui #sonarRestore { min-height: 44px; padding: 8px 14px; border: 1px solid #78539f; border-radius: 10px; color: #dfd4ff; background: #291b43; font-size: 13px; font-weight: 600; }
+.prototype-ui #sonarPlay:disabled { opacity: .55; }
+.prototype-ui #sonarRestore { border-color: #b2fbff; color: #bcfcff; background: #0c3449; box-shadow: 0 0 12px #00e5ff55; }
 .prototype-ui #chartToolsPanel p { font-size: 10px; line-height: 1.5; margin: 11px 0 0; color: #94a4bf; }
 .prototype-ui #indicatorReading, .prototype-ui #sonarReading { color: #c4b5e9; font-size: 11px; line-height: 1.5; margin: 9px 0 0; }
 .prototype-ui .chartToolInfo { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 5px 0; margin: 6px 0 0; }
@@ -391,6 +393,26 @@ body.prototype-ui {
 .prototype-ui #onchainResults .splitbar i:last-child { border-radius: 0 20px 20px 0; }
 @media (max-width: 700px) {
   .prototype-ui .categoryTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* SOL Compression Sonar V14 panel under the token chart */
+.prototype-ui #sonarPanel { margin: 12px 0 0; padding: 12px 14px; border: 1px solid #283551; border-radius: 13px; background: #11182a; }
+.prototype-ui #sonarPanel[hidden] { display: none; }
+.prototype-ui .sonarTop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.prototype-ui .sonarTop strong { font-size: 13px; color: #effaff; }
+.prototype-ui #sonarPanel #sonarReading { margin: 0; }
+.prototype-ui .sonarHead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 8px 0 0; min-height: 1.45em; }
+.prototype-ui #sonarTitle { font-size: 12px; color: #d6dff1; }
+.prototype-ui #sonarTimings { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.prototype-ui #sonarWave { display: block; width: 100%; height: 98px; margin: 6px 0 0; border-radius: 8px; background: #0a1120; }
+.prototype-ui .sonarControls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0 6px; }
+.prototype-ui .sonarControls label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; color: #d6dff1; }
+.prototype-ui .sonarControls input { width: 18px; height: 18px; accent-color: #34efff; }
+.prototype-ui #sonarPanel > small { display: block; color: #a0afbf; font-size: 11px; line-height: 1.5; }
+.prototype-ui .chime-flash { animation: sonarChime .25s ease-out; }
+@keyframes sonarChime { 0% { text-shadow: 0 0 12px currentColor; filter: brightness(1.7); } 100% { text-shadow: none; filter: none; } }
+@media (max-width: 480px) {
+  .prototype-ui .sonarControls #sonarPlay, .prototype-ui .sonarControls #sonarRestore { flex: 1 1 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -16,6 +16,7 @@ SOL Compression Sonar to hear its chart, and let Slushy and Dusty explain it on 
 |---|---|
 | `index.html`, `prototype-ui.css`, `prototype-ui.js` | The app: Discovery Radar, chart with tools, SOL Compression Sonar, Slushy Radio player |
 | `api/markets.js`, `api/candles.js` | Vercel serverless functions that call the CoinGecko API with a server side key |
+| `sonar-v14.js` | SOL Compression Sonar V14 engine (pre-existing SlushyMarkets component, copied unchanged): indicator math, notes, echo, persistence pulses, sonar meter and audio recovery. Played on the token chart |
 | `lib/*.mjs` | Data layer: CoinGecko client, clean daily candles, radar lenses against SOL, Solana onchain pool activity |
 | `briefings/` | Recorded Slushy and Dusty briefings, one per token |
 | `editorial/`, `.github/workflows/` | Briefing generation and checks |
