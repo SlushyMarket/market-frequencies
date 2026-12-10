@@ -24,27 +24,27 @@
 #chartTouch[data-tool=pan]{cursor:grab}#chartTouch[data-tool=pan]:active{cursor:grabbing}#chartTouch[data-tool=crosshair],#chartTouch[data-tool=trend]{cursor:crosshair}
 @media(max-width:600px){.chartWorkspace{grid-template-columns:48px minmax(0,1fr);gap:5px;margin-top:7px}.chartToolbar{padding:4px 1px;gap:6px}.chartTool{width:44px;min-height:46px}#chartToolsPanel{left:53px;width:calc(100% - 53px);padding:10px}}
 </style>
-<link rel="stylesheet" href="prototype-ui.css"><link rel="stylesheet" href="living-orbit.css"></head><body class="prototype-ui"><main>
+<link rel="stylesheet" href="prototype-ui.css"><link rel="stylesheet" href="radar-frame.css"></head><body class="prototype-ui"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Slushy Radio</a><button id="openRadar">Scan markets</button></nav>
 <div class="dashboardGrid">
 <section class="selected" aria-label="Selected market and radar">
 <div class="tuned"><div><h2 id="symbol">SOL</h2><div class="muted" id="name">Solana</div><small id="role"></small></div><div><div class="price" id="price">—</div><div id="change" style="text-align:right">—</div><small id="snapshotTime" class="muted">Snapshot —</small></div></div>
-<div id="radarPlot"></div>
 <details id="marketDetails"><summary>Market details</summary><div class="stats"><div><small>Market cap</small><strong id="cap">—</strong></div><div><small>24h volume</small><strong id="volume">—</strong></div><div><small>Market update</small><strong id="updated">—</strong></div></div><p id="marketStatus" role="status">Loading market data…</p></details>
 </section>
 <section id="radarCard" class="panel" aria-labelledby="radarHeading">
 <div class="topline radarHeader"><strong id="radarHeading"><svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="m14 2 12 6-12 6L2 8Zm-10 11 10 5 10-5 2 3-12 6L2 16Zm0 8 10 5 10-5 2 3-12 6L2 24Z"/></svg>Discovery Radar</strong><button id="scan">Scan</button></div>
 <div id="standout" hidden><p id="standoutText" role="status"></p><button id="standoutPlay" type="button"></button></div>
-<div class="categoryTabs" role="group" aria-label="Radar category"><button data-category="relative" aria-pressed="true">Unusual<br>Behavior</button><button data-category="performance" aria-pressed="false">Performance<br>vs SOL</button><button data-category="volatility" aria-pressed="false">Volatility</button><button data-category="onchain" aria-pressed="false">Onchain<br>Activity</button></div>
+<iframe id="radarFrame" src="discovery-radar.html" title="Discovery Radar: Orbit and Spectrum views of the Solana ecosystem against SOL"></iframe>
+<div class="legacyLenses" hidden><div class="categoryTabs" role="group" aria-label="Radar category"><button data-category="relative" aria-pressed="true">Unusual<br>Behavior</button><button data-category="performance" aria-pressed="false">Performance<br>vs SOL</button><button data-category="volatility" aria-pressed="false">Volatility</button><button data-category="onchain" aria-pressed="false">Onchain<br>Activity</button></div>
 <div class="radarScroll">
 <section id="relativePanel"><div class="radarAxis"><span>Token</span><span>Score</span><span>Magnitude</span></div><div id="radar"><p class="radarEmpty">Scanning the Solana ecosystem…</p></div></section>
 <section id="performancePanel" hidden><p class="muted" id="perfIntro">Return difference versus Solana over closed daily candles, in percentage points.</p><div class="windowPills" role="group" aria-label="Performance window"><button data-window="1" aria-pressed="false">1D</button><button data-window="7" aria-pressed="true">7D</button><button data-window="30" aria-pressed="false">30D</button><button data-window="90" aria-pressed="false">90D</button></div><div id="perfBaseline" class="muted"></div><div class="radarAxis"><span>Token</span><span>Δ vs SOL</span><span id="perfAxis">Magnitude</span></div><div id="discover"></div></section>
 <section id="volatilityPanel" hidden><p class="muted">The latest closed day's high to low range, compared with the 30 days before it.</p><div class="radarAxis"><span>Token</span><span>Range / day</span><span>Distance from usual</span></div><div id="volatilityResults"></div></section>
 <section id="onchainPanel" hidden><p class="muted">Solana DEX activity over the last 24 hours, from each token's top pools on GeckoTerminal.</p><div class="radarAxis"><span>Token</span><span>Buy share</span><span>Buys vs sells</span></div><div id="onchainResults"></div></section>
-</div>
+</div></div>
 <p id="scanStatus" role="status">Ready to scan.</p>
-<details><summary>How to read the radar</summary><p class="radarIntro">Unusual Behavior compares each token with its usual relationship to SOL. The signed score measures standard deviations from its historical average. Bar length shows the magnitude: cyan is above its usual relationship, magenta is below. The Living Orbit above shows the tab you pick: every token keeps its own fixed place around SOL, colour gives the direction and a brighter glow a bigger reading. Each bubble breathes with its SOL Compression Sonar state on daily candles: a small, slow breath while compressed (Tight), a wider, quicker breath after it expands (Expanded). Descriptive, not predictive.</p><small>Unusual Behavior, Performance and Volatility use the same closed daily candles, so they share one timestamp. Volatility measures variation, not price direction. Onchain Activity counts buy and sell trades in each token's top Solana pools over 24 hours; SOL shows 24h volume only: its top pools mostly trade other tokens, and its summed pool liquidity is not a reliable figure. Data provided by CoinGecko.</small></details>
+<details><summary>How to read the radar</summary><p class="radarIntro">Orbit and Spectrum show each token against SOL. vs SOL is the token's return relative to SOL over 24H, 7D or 30D, from the token/SOL price ratio: cyan and deep blue edges outperformed SOL, crimson and magenta edges underperformed. Volume activity is 24h trading volume divided by market cap, without direction. Select a token to see its Solana DEX activity over 24 hours and open it in Chart Labs. Today's standout is the token whose latest closed daily move against SOL was furthest from its usual pattern. Descriptive, not predictive.</p><small>Returns and volume come from CoinGecko market data. Solana DEX trades and liquidity come from CoinGecko onchain data for each token's top Solana pools; SOL shows 24h volume only, because its top pools mostly trade other tokens. If CoinGecko is briefly unavailable, the radar keeps the last successful reading for up to 24 hours and labels it Saved. Data provided by CoinGecko.</small></details>
 <details id="allAssets"><summary>All tokens</summary><nav class="dial" id="dial" aria-label="Asset frequencies"></nav></details>
 </section></div>
 <section class="panel chartPanel" id="chartSection" aria-labelledby="chartSectionTitle">
@@ -343,6 +343,6 @@ el('assetSelect').addEventListener('change',stop);
 })();
 </script>
 
-<script src="living-orbit.js"></script>
+<script src="radar-frame.js"></script>
 <script src="prototype-ui.js"></script>
 </body></html>
