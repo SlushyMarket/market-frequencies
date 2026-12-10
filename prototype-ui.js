@@ -72,7 +72,7 @@
     page=id;
     radar.hidden=id!=='radarCard';
     chart.hidden=id!=='chartSection';
-    radio.hidden=id!=='dock';
+    radio.hidden=true;
     for(const a of nav.querySelectorAll('a')){
       if(a.hash==='#'+id)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
@@ -87,6 +87,7 @@
   el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))navigate('chartSection')});
   el('openRadar').onclick=()=>{navigate('radarCard');if(!el('scan').disabled)el('scan').click()};
   chart.hidden=true;radio.hidden=true;
+  const settings=document.createElement('button');settings.type='button';settings.textContent='Radio settings';settings.setAttribute('aria-expanded','false');settings.onclick=()=>{const open=radio.hidden;radio.hidden=!open;settings.setAttribute('aria-expanded',String(open));};player.querySelector('.radioIdentity').append(settings);settings.className='radioSettingsButton';
   nav.querySelector('a[href="#radarCard"]').setAttribute('aria-current','location');
   window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);
