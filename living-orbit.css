@@ -1,0 +1,84 @@
+/* Living Orbit: circular view of the Discovery Radar (living-orbit.js). */
+.prototype-ui #radarPlot { min-height: 0; max-width: none; margin: 6px auto 4px; }
+.orbitWrap { width: min(100%, 440px); margin: 0 auto; }
+.orbit {
+  position: relative; width: 100%; aspect-ratio: 1; container-type: inline-size;
+  border-radius: 50%; isolation: isolate;
+}
+.orbitRings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; }
+.orbitDust { transform-origin: 50px 50px; transform-box: view-box; animation: orbitSpin 80s linear infinite; }
+.orbitDustB { animation-duration: 130s; animation-direction: reverse; }
+.orbitDustC { animation-duration: 60s; }
+
+.orbitSlot {
+  position: absolute; width: 19cqw; aspect-ratio: 1; transform: translate(-50%, -50%);
+  animation: orbitFloat var(--float, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.orbitSun { left: 50%; top: 50%; width: 27cqw; animation: none; }
+.orbitBubble {
+  all: unset; box-sizing: border-box; display: block; width: 100%; height: 100%;
+  border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.orbitBody {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; height: 100%; border-radius: 50%; gap: .3cqw; text-align: center;
+  background: radial-gradient(circle at 50% 38%, #1a2350 0%, #0b1230 62%, #070b1d 100%);
+  border: max(1.5px, .55cqw) solid var(--c, #7d8ba0);
+  box-shadow:
+    0 0 calc(1cqw + 5cqw * var(--g, .2)) color-mix(in srgb, var(--c, #7d8ba0) calc(35% + 55% * var(--g, .2)), transparent),
+    inset 0 0 calc(1cqw + 3cqw * var(--g, .2)) color-mix(in srgb, var(--c, #7d8ba0) 35%, transparent);
+  animation: orbitBreathe var(--dur, 5s) ease-in-out var(--delay, 0s) infinite;
+  transition: border-color .4s, box-shadow .4s;
+}
+/* Soft halo that swells with each breath. */
+.orbitBody::before {
+  content: ""; position: absolute; inset: -14%; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c, #7d8ba0) calc(20% + 45% * var(--g, .2)), transparent) 0%, transparent 70%);
+  animation: orbitHalo var(--dur, 5s) ease-in-out var(--delay, 0s) infinite;
+}
+.orbitLogo { width: 7.2cqw; height: 7.2cqw; border-radius: 50%; object-fit: contain; flex: none; }
+.orbitSun .orbitLogo { width: 10cqw; height: 10cqw; }
+.orbitInitial { display: grid; place-items: center; background: #1d2a52; color: #dfe8ff; font-weight: 700; font-size: 3.6cqw; }
+.orbitSymbol { color: #f2f6ff; font-size: 3.5cqw; line-height: 1; letter-spacing: .02em; }
+.orbitSun .orbitSymbol { font-size: 4.8cqw; }
+.orbitValue { color: var(--c, #a0afbf); font-size: 2.9cqw; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.orbitSun .orbitValue { font-size: 3.4cqw; }
+.orbitDot {
+  position: absolute; bottom: -1.1cqw; left: 50%; width: 2.6cqw; height: 2.6cqw; transform: translateX(-50%);
+  border-radius: 50%; background: var(--cc); border: max(1px, .35cqw) solid #070b1d; box-shadow: 0 0 1.6cqw var(--cc);
+}
+.orbitBubble[aria-pressed="true"] .orbitBody { outline: max(1.5px, .5cqw) solid #ffffffcc; outline-offset: max(2px, .8cqw); }
+.orbitBubble:focus-visible .orbitBody { outline: 2px solid #fff; outline-offset: 3px; }
+.isStandout .orbitBody::after {
+  content: ""; position: absolute; inset: -9%; border-radius: 50%; pointer-events: none;
+  border: max(1px, .35cqw) dashed color-mix(in srgb, var(--c) 80%, white);
+  animation: orbitSpin 24s linear infinite;
+}
+.orbit.isEmpty .orbitBody { filter: saturate(.4); }
+
+.orbitFoot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.orbitFootText { min-width: 0; }
+.orbitLens { display: block; color: #00e5ff; font-size: 13px; }
+.orbitCaption { margin: 2px 0 0; color: #a0afbf; font-size: 11px; line-height: 1.35; }
+.orbitLegend {
+  flex: none; padding: 6px 9px; border: 1px solid #2f3d66; border-radius: 10px; background: #0b1230cc;
+  font-size: 10px; color: #c9d3ec; text-align: center;
+}
+.orbitLegend strong { display: block; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #c9d3ec; margin-bottom: 4px; }
+.orbitLegendDots { display: flex; gap: 5px; justify-content: center; }
+.orbitLegendDots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--cc); box-shadow: 0 0 6px var(--cc); }
+.orbitLegendEnds { display: flex; justify-content: space-between; gap: 14px; margin-top: 3px; }
+.orbitLegendEnds small { font-size: 9px; color: #a0afbf; }
+
+@keyframes orbitBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(var(--amp, 1.03)); } }
+@keyframes orbitHalo { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(calc(var(--amp, 1.03) + .04)); } }
+@keyframes orbitFloat { from { translate: 0 -.6cqw; } to { translate: 0 .6cqw; } }
+@keyframes orbitSpin { to { transform: rotate(360deg); } }
+
+@media (max-width: 600px) {
+  .orbitFoot { flex-direction: column; align-items: stretch; gap: 6px; }
+  .orbitLegend { align-self: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit *, .orbit *::before, .orbit *::after { animation: none !important; transition: none !important; }
+}

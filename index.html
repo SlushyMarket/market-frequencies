@@ -24,13 +24,13 @@
 #chartTouch[data-tool=pan]{cursor:grab}#chartTouch[data-tool=pan]:active{cursor:grabbing}#chartTouch[data-tool=crosshair],#chartTouch[data-tool=trend]{cursor:crosshair}
 @media(max-width:600px){.chartWorkspace{grid-template-columns:48px minmax(0,1fr);gap:5px;margin-top:7px}.chartToolbar{padding:4px 1px;gap:6px}.chartTool{width:44px;min-height:46px}#chartToolsPanel{left:53px;width:calc(100% - 53px);padding:10px}}
 </style>
-<link rel="stylesheet" href="prototype-ui.css"></head><body class="prototype-ui"><main>
+<link rel="stylesheet" href="prototype-ui.css"><link rel="stylesheet" href="living-orbit.css"></head><body class="prototype-ui"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Slushy Radio</a><button id="openRadar">Scan markets</button></nav>
 <div class="dashboardGrid">
 <section class="selected" aria-label="Selected market and radar">
 <div class="tuned"><div><h2 id="symbol">SOL</h2><div class="muted" id="name">Solana</div><small id="role"></small></div><div><div class="price" id="price">—</div><div id="change" style="text-align:right">—</div><small id="snapshotTime" class="muted">Snapshot —</small></div></div>
-<div id="radarPlot" aria-label="Ecosystem deviation radar"></div>
+<div id="radarPlot"></div>
 <details id="marketDetails"><summary>Market details</summary><div class="stats"><div><small>Market cap</small><strong id="cap">—</strong></div><div><small>24h volume</small><strong id="volume">—</strong></div><div><small>Market update</small><strong id="updated">—</strong></div></div><p id="marketStatus" role="status">Loading market data…</p></details>
 </section>
 <section id="radarCard" class="panel" aria-labelledby="radarHeading">
@@ -44,7 +44,7 @@
 <section id="onchainPanel" hidden><p class="muted">Solana DEX activity over the last 24 hours, from each token's top pools on GeckoTerminal.</p><div class="radarAxis"><span>Token</span><span>Buy share</span><span>Buys vs sells</span></div><div id="onchainResults"></div></section>
 </div>
 <p id="scanStatus" role="status">Ready to scan.</p>
-<details><summary>How to read the radar</summary><p class="radarIntro">Unusual Behavior compares each token with its usual relationship to SOL. The signed score measures standard deviations from its historical average. Bar length shows the magnitude: cyan is above its usual relationship, magenta is below. The circular view uses distance from the center for the same score; its outer ring is 3σ. Descriptive, not predictive.</p><small>Unusual Behavior, Performance and Volatility use the same closed daily candles, so they share one timestamp. Volatility measures variation, not price direction. Onchain Activity counts buy and sell trades in each token's top Solana pools over 24 hours; SOL shows 24h volume only: its top pools mostly trade other tokens, and its summed pool liquidity is not a reliable figure. Data provided by CoinGecko.</small></details>
+<details><summary>How to read the radar</summary><p class="radarIntro">Unusual Behavior compares each token with its usual relationship to SOL. The signed score measures standard deviations from its historical average. Bar length shows the magnitude: cyan is above its usual relationship, magenta is below. The Living Orbit above shows the tab you pick: every token keeps its own fixed place around SOL, colour gives the direction and a brighter glow a bigger reading. Each bubble breathes with its SOL Compression Sonar state on daily candles: a small, slow breath while compressed (Tight), a wider, quicker breath after it expands (Expanded). Descriptive, not predictive.</p><small>Unusual Behavior, Performance and Volatility use the same closed daily candles, so they share one timestamp. Volatility measures variation, not price direction. Onchain Activity counts buy and sell trades in each token's top Solana pools over 24 hours; SOL shows 24h volume only: its top pools mostly trade other tokens, and its summed pool liquidity is not a reliable figure. Data provided by CoinGecko.</small></details>
 <details id="allAssets"><summary>All tokens</summary><nav class="dial" id="dial" aria-label="Asset frequencies"></nav></details>
 </section></div>
 <section class="panel chartPanel" id="chartSection" aria-labelledby="chartSectionTitle">
@@ -343,5 +343,6 @@ el('assetSelect').addEventListener('change',stop);
 })();
 </script>
 
+<script src="living-orbit.js"></script>
 <script src="prototype-ui.js"></script>
 </body></html>
