@@ -430,3 +430,9 @@ body.prototype-ui {
 /* Persistent navigation for the Radar-to-Chart preview. */
 .prototype-ui .prototypeNav { position:sticky; top:0; z-index:12; background:#0b1019; }
 .prototype-ui #radarCard,.prototype-ui #chartSection,.prototype-ui #dock { scroll-margin-top:100px; }
+
+/* Independent views: keep shared market header and radio dock available. */
+.prototype-ui .dashboardGrid { display:block; }
+.prototype-ui #dock { position:fixed; bottom:0; left:0; right:0; z-index:13; margin:0; }
+.prototype-ui main { padding-bottom:130px; }
+.prototype-ui #radioDesk:not([hidden]) { margin-top:12px; }
