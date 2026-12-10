@@ -426,3 +426,7 @@ body.prototype-ui {
 @media (prefers-reduced-motion: reduce) {
   .prototype-ui *, .prototype-ui *::before, .prototype-ui *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Persistent navigation for the Radar-to-Chart preview. */
+.prototype-ui .prototypeNav { position:sticky; top:0; z-index:12; background:#0b1019; }
+.prototype-ui #radarCard,.prototype-ui #chartSection,.prototype-ui #dock { scroll-margin-top:100px; }
