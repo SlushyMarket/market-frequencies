@@ -1,0 +1,7 @@
+/* Discovery Radar V154 (discovery-radar.html) inside the radar card. */
+.prototype-ui .dashboardGrid { grid-template-columns: minmax(0, 1fr); }
+.prototype-ui .dashboardGrid > .selected { order: 2; }
+#radarFrame {
+  display: block; width: 100%; height: 860px; margin: 10px 0 4px; border: 0;
+  border-radius: 14px; background: #03050a; color-scheme: dark;
+}
