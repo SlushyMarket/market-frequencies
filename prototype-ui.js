@@ -67,7 +67,7 @@
   function navigate(id){
     if(!['radarCard','chartSection','dock'].includes(id))return;
     if(id===page)return;
-    positions.set(page,window.scrollY);
+    positions.set(page,(page==='dock'?radio:el(page)).scrollTop);
     transition?.cancel();
     page=id;
     radar.hidden=id!=='radarCard';
@@ -77,8 +77,8 @@
       if(a.hash==='#'+id)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     }
-    window.scrollTo({top:positions.get(id)||0,behavior:'instant'});
     const target=id==='dock'?radio:el(id);
+    target.scrollTop=positions.get(id)||0;
     if(!reduced.matches)transition=target.animate([{opacity:0.25},{opacity:1}],{duration:280,easing:'ease-out'});
   }
   for(const a of nav.querySelectorAll('a'))a.addEventListener('click',e=>{
