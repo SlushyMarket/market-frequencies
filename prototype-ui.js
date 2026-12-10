@@ -59,28 +59,35 @@
   for(const event of ['play','pause','ended','error'])audio.addEventListener(event,syncRadio);
   new MutationObserver(syncAsset).observe(el('radioTitle'),{childList:true,characterData:true,subtree:true});
 
-  el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))el('chartSection').scrollIntoView({behavior:'smooth'})});
-  // Keep the radar frame mounted; navigate without resetting its state.
   const nav=document.querySelector('.prototypeNav');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let highlight;
-  function navigate(id, pulse=false){
-    const target=el(id);if(!target)return;
-    for(const a of nav.querySelectorAll('a')) {
+  const radar=el('radarCard'), chart=el('chartSection'), radio=el('radioDesk');
+  const positions=new Map();
+  let page='radarCard', transition;
+  function navigate(id){
+    if(!['radarCard','chartSection','dock'].includes(id))return;
+    if(id===page)return;
+    positions.set(page,window.scrollY);
+    transition?.cancel();
+    page=id;
+    radar.hidden=id!=='radarCard';
+    chart.hidden=id!=='chartSection';
+    radio.hidden=id!=='dock';
+    for(const a of nav.querySelectorAll('a')){
       if(a.hash==='#'+id)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     }
-    target.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
-    if(pulse&&!reduced.matches){
-      highlight?.cancel();
-      highlight=target.querySelector('.chartTopbar')?.animate(
-        [{boxShadow:'inset 0 0 18px #9945ff66'},{boxShadow:'inset 0 0 0 transparent'}],
-        {duration:650,easing:'ease-out'});
-    }
+    window.scrollTo({top:positions.get(id)||0,behavior:'instant'});
+    const target=id==='dock'?radio:el(id);
+    if(!reduced.matches)transition=target.animate([{opacity:0.25},{opacity:1}],{duration:280,easing:'ease-out'});
   }
   for(const a of nav.querySelectorAll('a'))a.addEventListener('click',e=>{
     const id=a.hash.slice(1);if(!el(id))return;e.preventDefault();navigate(id);
   });
+  el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))navigate('chartSection')});
+  el('openRadar').onclick=()=>{navigate('radarCard');if(!el('scan').disabled)el('scan').click()};
+  chart.hidden=true;radio.hidden=true;
+  nav.querySelector('a[href="#radarCard"]').setAttribute('aria-current','location');
   window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);
   syncAsset();drawDiscoveryPlot();chartMessage(chartLoadState.state,chartLoadState.detail);
