@@ -34,7 +34,10 @@
     else if (m.type === 'mf:height' && Number.isFinite(m.h)) frame.style.height = Math.max(320, Math.min(m.h, 4000)) + 'px';
     else if (m.type === 'mf:select') {
       const a = assets.find((x) => x[0] === m.symbol);
-      if (a && a !== active) selectAsset(a);
+      if (a && a !== active) {
+        selectAsset(a);
+        window.prototypeUI?.navigate('chartSection', true);
+      }
     }
   });
 
