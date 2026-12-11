@@ -137,7 +137,7 @@ body.prototype-ui[data-view="chartSection"] #navPreferences #navigationMode{max-
  body.prototype-ui[data-view="chartSection"] .chartCanvas{grid-column:1;grid-row:1}
  body.prototype-ui[data-view="chartSection"] .chartToolbar{grid-column:2;grid-row:1;flex-direction:column;align-self:center;height:auto;gap:4px}
  body.prototype-ui[data-view="chartSection"] .chartToolbar .chartTool{width:100%;min-height:48px}
- body.prototype-ui[data-view="chartSection"] #chartToolsPanel{right:70px;top:0;bottom:auto;max-height:100%}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel{grid-column:auto;grid-row:auto;left:auto;right:70px;top:0;bottom:auto;width:min(290px,calc(100% - 76px));max-height:100%;box-sizing:border-box;overflow:auto}
 }
 </style><style>
 body.prototype-ui[data-view="chartSection"] #chartToolsPanel #toggleOverview{accent-color:#39ff14;width:18px;height:18px;flex:none}
@@ -239,6 +239,22 @@ body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="be
  body.prototype-ui[data-view="radarCard"] #standoutText{min-width:0;font-size:9px;line-height:11px;max-height:22px;-webkit-line-clamp:2}
  body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:24px;font-size:9px;padding:2px 4px}
  body.prototype-ui[data-view="radarCard"] #radarFrame{grid-column:1/-1;grid-row:2;align-self:stretch;height:100%!important;min-height:0;min-width:0}
+}
+</style><style>
+/* Desktop indicator overlay must use the workspace, not the legacy implicit third grid column. */
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .prototypeNav{order:-1;display:flex;flex:0 0 auto;max-height:none}
+ body.prototype-ui[data-view="chartSection"] .prototypeNav a,body.prototype-ui[data-view="chartSection"] .prototypeNav button{min-height:32px}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel .topline{display:flex;align-items:center;justify-content:space-between}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel .indicatorChoice{white-space:normal;overflow-wrap:normal;word-break:normal}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel[hidden]{display:none!important}
+}
+@media (min-width:1050px) and (min-height:651px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,23%,340px);grid-template-rows:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>.chartShell{grid-column:1;grid-row:1;min-width:0;min-height:0}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) #sonarPanel:not([hidden]){grid-column:2;grid-row:1;align-self:center;width:100%;min-width:0;box-sizing:border-box;max-height:100%;overflow:auto;padding:10px}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>#indicatorReading{grid-column:1/-1;grid-row:2}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>#volChart:not([hidden]){grid-column:1;grid-row:2}
 }
 </style></head><body class="prototype-ui overview-disabled"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
