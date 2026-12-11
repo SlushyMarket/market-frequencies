@@ -1018,6 +1018,30 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
  html.compact-radar #landscapeRadarSummary{grid-column:3;grid-row:3;align-self:start}
  html.compact-radar.details-open #radarMore{grid-column:2;grid-row:2/4}
 }
+</style><style>
+/* Labels follow the same V14 phase as the glass, without changing layout or hit targets.
+   All motion is disabled for unknown states, pause, and reduced-motion preferences. */
+.bubble.sonar-orb:not([data-sonar-level="unknown"])>img{animation:sonar-logo-breath var(--sonar-period,6s) ease-in-out infinite;transform-origin:center}
+.bubble.sonar-orb:not([data-sonar-level="unknown"])>b,
+.bubble.sonar-orb:not([data-sonar-level="unknown"])>span{animation:sonar-text-breath var(--sonar-period,6s) ease-in-out infinite;transform-origin:center}
+@keyframes sonar-logo-breath{0%,100%{transform:scale(var(--logo-low,1))}50%{transform:scale(var(--logo-high,1))}}
+@keyframes sonar-text-breath{0%,100%{transform:scale(var(--text-low,1))}50%{transform:scale(var(--text-high,1))}}
+.stage.paused .bubble.sonar-orb>img,.stage.paused .bubble.sonar-orb>b,.stage.paused .bubble.sonar-orb>span{animation-play-state:paused}
+@media (min-width:1000px) and (hover:hover) and (pointer:fine){
+ .bubble:not(.neg):not(.anchor):not(.unknown) .orb{box-shadow:0 0 .48em rgb(var(--rim)/.78),0 0 1.8em rgb(var(--rim)/.39),0 0 2.6em rgb(var(--rim)/.13)}
+ .bubble.neg:not(.anchor) .orb{box-shadow:0 0 .46em #ff0dbdbb,0 .35em 1.32em #d2002b68,0 -.12em 1.58em #b408ed4d}
+ .bubble.anchor .orb{box-shadow:0 0 .24em #afd6ff99,-.16em .12em .92em #c409ff80,.2em -.12em .86em #008fffaa}
+ .orbit .lighting{filter:brightness(1.18) saturate(1.08)}
+ .bubble.sonar-orb:not([data-sonar-level="unknown"])>img{animation-name:sonar-desktop-logo}
+ .bubble.sonar-orb:not([data-sonar-level="unknown"])>b,.bubble.sonar-orb:not([data-sonar-level="unknown"])>span{animation-name:sonar-desktop-text}
+ @keyframes sonar-desktop-logo{0%,100%{transform:scale(var(--logo-low,1));filter:drop-shadow(0 0 0 transparent)}50%{transform:scale(var(--logo-high,1));filter:drop-shadow(0 0 2px rgb(var(--rim)/.4))}}
+ /* Preserve Jito's existing logo contrast treatment. */
+ .bubble[data-asset="JTO"].sonar-orb:not([data-sonar-level="unknown"])>img{animation-name:sonar-logo-breath}
+ @keyframes sonar-desktop-text{0%,100%{transform:scale(var(--text-low,1));text-shadow:0 1px 3px #000,0 0 4px #000}50%{transform:scale(var(--text-high,1));text-shadow:0 1px 3px #000,0 0 5px rgb(var(--rim)/.35)}}
+}
+@media(prefers-reduced-motion:reduce){
+ .bubble.sonar-orb>img,.bubble.sonar-orb>b,.bubble.sonar-orb>span{animation:none!important;transform:none!important}
+}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1195,6 +1219,11 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
       b.style.setProperty("--sonar-lo",lo);b.style.setProperty("--sonar-hi",hi);
       b.style.setProperty("--sonar-mid",(lo+hi)/2);
       b.style.setProperty("--sonar-period",(profile?.seconds||6)+"s");
+      // Scale the labels by a small fraction of the actual V14 glass motion.
+      b.style.setProperty("--logo-low",String(1+(lo-1)*.12));
+      b.style.setProperty("--logo-high",String(1+(hi-1)*.12));
+      b.style.setProperty("--text-low",String(1+(lo-1)*.07));
+      b.style.setProperty("--text-high",String(1+(hi-1)*.07));
       b.querySelector("span").textContent=fmtRadar(val(a));
       const name=profile?state.label:"Daily Sonar state unavailable";
       const detail=a.n+" · "+name+" · "+(state?.day||sonarAsOf||"date unavailable")+" · "+period+" "+metric+": "+fmtRadar(val(a));
