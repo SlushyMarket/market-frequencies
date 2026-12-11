@@ -955,7 +955,7 @@ html.compact-radar #radarMore>small{font-size:10px}
 .bubble.sonar-orb img{width:27%;max-height:27%;}
 .bubble.sonar-orb.anchor img{width:36%;max-height:36%;}
 .bubble.sonar-orb[data-sonar-level="unknown"] .orb,.bubble.sonar-orb[data-sonar-level="unknown"] .corona>i,.bubble.sonar-orb[data-sonar-level="unknown"] .orb::after{animation:none!important;transform:none;}
-.bubble.sonar-orb[data-sonar-level="unknown"] .orb{opacity:.55;}
+.bubble.sonar-orb[data-sonar-level="unknown"] .orb{opacity:1;}
 @keyframes sonar-resonance{0%,100%{transform:scale(var(--sonar-lo,1))}50%{transform:scale(var(--sonar-hi,1))}}
 .stage.paused .bubble.sonar-orb .orb{animation-play-state:paused;}
 @media(prefers-reduced-motion:reduce){.bubble.sonar-orb .orb{animation:none!important;transform:scale(var(--sonar-mid,1));}}
@@ -1398,7 +1398,7 @@ transition:width .6s ease-in-out,height .6s ease-in-out}
           });
         let breadth = document.createElement("div");
         breadth.className = "breadth";
-        const readingSummary = !list.length ? (loading ? "Loading market data…" : "No readings available") : metric==="Volume activity"&&!snapshot ? volumeLabel()+" · core area = turnover (100% cap) · rim color = vs SOL" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
+        const readingSummary = !list.length ? (loading ? "Loading market data…" : "No readings available") : metric==="Volume activity"&&!snapshot ? "Core area = turnover · 100% cap · color = vs SOL" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
         breadth.textContent = readingSummary + (!snapshot ? (sonarAsOf ? " · V14 breathing · "+sonarAsOf : " · Awaiting V14 states") : "");
         stage.append(breadth);
       }
@@ -1572,11 +1572,13 @@ transition:width .6s ease-in-out,height .6s ease-in-out}
     (() => {
       const host = window.parent !== window ? window.parent : null;
       const compactButton=$("compactDetail"),stageNode=$("stage");
-      if(host)document.documentElement.classList.add("embedded-radar");
-      function fitOrbit(){const h=stageNode.clientHeight;if(h>0){const breadth=stageNode.querySelector(".breadth");stageNode.style.setProperty("--orbit-fit",Math.max(1,h-(breadth?.offsetHeight||12)-8)+"px")}}
+      if(host)document.documentElement.classList.add("embedded-radar","compact-radar");
+      function fitOrbit(){const h=stageNode.clientHeight;if(h>0){const breadth=stageNode.querySelector(".breadth");const cs=getComputedStyle(stageNode),bs=breadth?getComputedStyle(breadth):null;const reserve=(breadth?.offsetHeight||12)+(bs?parseFloat(bs.marginTop)+parseFloat(bs.marginBottom):0)+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+4;stageNode.style.setProperty("--orbit-fit",Math.max(1,h-reserve)+"px")}}
       function compactDetail(open){document.documentElement.classList.toggle("details-open",open);compactButton.setAttribute("aria-expanded",String(open));compactButton.textContent=open?"Back to radar":"Details";requestAnimationFrame(fitOrbit)}
       compactButton.onclick=()=>compactDetail(!document.documentElement.classList.contains("details-open"));
       if("ResizeObserver" in window)new ResizeObserver(fitOrbit).observe(stageNode);
+      new MutationObserver(()=>requestAnimationFrame(fitOrbit)).observe(stageNode,{childList:true});
+      requestAnimationFrame(fitOrbit);
       const post = (message) => host?.postMessage(message, location.origin);
       const money = (v) => (Number.isFinite(v) ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(v) : "—");
       let onchain = {};
@@ -1630,7 +1632,8 @@ transition:width .6s ease-in-out,height .6s ease-in-out}
         if(m.type==="mf:request-info"){showDetail();return}
         if(m.type==="mf:refresh-info"){ $("refresh").click();showDetail();return }
         if(m.type==="mf:toggle-motion"){ $("motion").click();postInfo();return }
-        if(m.type==="mf:compact"){document.documentElement.classList.toggle("compact-radar",!!m.enabled);if(!m.enabled)compactDetail(false);requestAnimationFrame(fitOrbit);return}
+        if(m.type==="mf:hello"){post({type:"mf:ready"});return}
+        if(m.type==="mf:compact"){document.documentElement.classList.toggle("compact-radar",!!host||!!m.enabled);requestAnimationFrame(fitOrbit);return}
         if(m.type==="mf:compression"&&m.states&&typeof m.states==="object"){sonarStates.clear();sonarAsOf=typeof m.asOfDay==="string"?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&&Number.isInteger(c.level)&&c.level>=0&&c.level<=4&&typeof c.label==="string")sonarStates.set(symbol,c)}draw();return}
         if (m.type === "mf:onchain" && m.rows && typeof m.rows === "object") {
           onchain = m.rows;
