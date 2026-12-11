@@ -1108,11 +1108,11 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 /* Magnetic concept: ecosystem-scale field lines beneath every glass sphere. */
 .global-magnetic{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:hidden;pointer-events:none}
 .orbit.global-magnetic-active .lighting{opacity:.18}
-.global-magnetic path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.global-field-bloom{stroke:var(--field-color);stroke-width:.9;opacity:.8;filter:blur(.42px)}
-.global-field-line{stroke:var(--field-color);stroke-width:.32;opacity:1}
+.global-magnetic path,.global-magnetic ellipse{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.global-field-bloom{stroke:var(--field-color);stroke-width:1.05;opacity:.94;filter:blur(.48px)}
+.global-field-line{stroke:var(--field-color);stroke-width:.38;opacity:1}
 .global-field-ray{stroke-width:.19;fill:none;filter:drop-shadow(0 0 .2px currentColor)}
-.global-field-glint{stroke:var(--field-hot);stroke-width:.25;stroke-dasharray:33 67;opacity:1;animation:global-field-flow 8s linear var(--field-delay,0s) infinite}
+.global-field-glint{stroke:var(--field-hot);stroke-width:.28;stroke-dasharray:39 61;opacity:1;animation:global-field-flow 8s linear var(--field-delay,0s) infinite}
 @keyframes global-field-flow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 .stage.paused .global-field-glint{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.global-field-glint{animation:none!important;opacity:.35}}
@@ -1403,44 +1403,49 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
   return defs+out.join("");
 }
     function magneticFieldArtwork(tokens,cap){
-  const out=[],defs=[],tau=Math.PI*2,clamp=v=>Math.max(0,Math.min(1,v));
-  const pt=(r,t)=>[50+r*Math.cos(t),50+r*Math.sin(t)];
-  const xy=(x,y)=>[x,y].map(v=>v.toFixed(3)).join(" ");
-  const p=(r,t)=>xy(...pt(r,t));
-  const angleDist=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+  const defs=[],out=[],tau=Math.PI*2,clamp=v=>Math.max(0,Math.min(1,v));
   const samples=tokens.map((a,i)=>({angle:-Math.PI/2+i*tau/tokens.length,v:a.v}));
-  const nearest=t=>samples.reduce((best,a)=>!best||angleDist(a.angle,t)<angleDist(best.angle,t)?a:best,null);
-  const sample=t=>{const a=nearest(t);const v=a&&Number.isFinite(a.v)?a.v:0;return {color:v<0?"#ff27bb":v>0?"#00deff":"#6f64c8",hot:v<0?"#ffc9f2":v>0?"#c6ffff":"#b1a8ff",energy:Math.sqrt(clamp(Math.abs(v)/cap))}};
-  // Four broad outer lobes. No path originates at, passes through, or returns to SOL.
+  const dist=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+  const sample=t=>{
+    const neighbors=samples.slice().sort((a,b)=>dist(a.angle,t)-dist(b.angle,t)).slice(0,2);
+    if(!neighbors.length)return {rgb:[95,74,205],energy:0};
+    let rgb=[0,0,0],energy=0,weight=0;
+    for(const a of neighbors){
+      const w=1/Math.pow(.13+dist(a.angle,t),2),v=Number.isFinite(a.v)?a.v:0;
+      const c=v<0?[255,24,178]:v>0?[0,222,255]:[95,74,205];
+      for(let k=0;k<3;k++)rgb[k]+=c[k]*w;
+      energy+=Math.sqrt(clamp(Math.abs(v)/cap))*w;weight+=w;
+    }
+    return {rgb:rgb.map(v=>v/weight),energy:energy/weight};
+  };
+  const color=(rgb,white=0)=>"rgb("+rgb.map(v=>Math.round(v+(255-v)*white)).join(",")+")";
+  // Four independent nested closed flux lobes, oriented diagonally. These are
+  // not orbital rings: each lobe has its own center and its own outer curve.
   for(let sector=0;sector<4;sector++){
-    const t0=-Math.PI/2+sector*Math.PI/2,t1=t0+Math.PI/2,mid=(t0+t1)/2;
-    const [x1,y1]=pt(37,t0),[x2,y2]=pt(37,t1);
-    const gradient=id=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">';
-    const stops=Array.from({length:9},(_,j)=>sample(t0+(t1-t0)*j/8));
-    const maxEnergy=Math.max(...stops.map(a=>a.energy));
-    const colorId="magnetic-color-"+sector,hotId="magnetic-hot-"+sector;
-    defs.push(gradient(colorId)+stops.map((a,j)=>'<stop offset="'+j/8+'" stop-color="'+a.color+'" stop-opacity="'+(.15+.85*a.energy).toFixed(3)+'"/>').join("")+"</linearGradient>");
-    defs.push(gradient(hotId)+stops.map((a,j)=>'<stop offset="'+j/8+'" stop-color="'+a.hot+'" stop-opacity="'+(.08+.92*a.energy).toFixed(3)+'"/>').join("")+"</linearGradient>");
-    const count=5+Math.floor(8*maxEnergy);
+    const t=-Math.PI/4+sector*Math.PI/2,ct=Math.cos(t),st=Math.sin(t);
+    const qpt=(u,v)=>[50+u*ct-v*st,50+u*st+v*ct];
+    const maxE=Math.max(...[-.7,-.35,0,.35,.7].map(x=>sample(t+x).energy));
+    const count=5+Math.floor(8*maxE),id="magnetic-lobe-"+sector;
+    const [x1,y1]=qpt(30,-27),[x2,y2]=qpt(30,27);
+    for(const [suffix,white] of [["color",0],["hot",.62]]){
+      let stops="";
+      for(let j=0;j<=12;j++){
+        const u=j/12,a=sample(t+(u-.5)*1.55);
+        stops+='<stop offset="'+u+'" stop-color="'+color(a.rgb,white)+'" stop-opacity="'+(.24+.76*a.energy).toFixed(3)+'"/>';
+      }
+      defs.push('<linearGradient id="'+id+'-'+suffix+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">'+stops+'</linearGradient>');
+    }
     for(let k=0;k<count;k++){
-      const q=k/(count-1),r=34+9*q;
-      // Cubic sweeps bulge towards the outer corner, never towards the center.
-      const shoulder=40+q*(7+9*maxEnergy);
-      const crest=37+q*(8+8*maxEnergy);
-      const d="M "+p(r,t0)+" C "+p(shoulder,t0+.16)+" "+p(crest,mid-.23)+" "+p(crest,mid)+" S "+p(shoulder,t1-.16)+" "+p(r,t1);
-      const alpha=(.96-.38*q).toFixed(3);
-      out.push('<g opacity="'+alpha+'" style="--field-color:url(#'+colorId+');--field-hot:url(#'+hotId+')"><path class="global-field-bloom" d="'+d+'"/><path class="global-field-line" d="'+d+'"/><path class="global-field-glint" d="'+d+'" pathLength="100" style="--field-delay:'+(-sector*.7-k*.46).toFixed(2)+'s"/></g>');
+      const q=k/(count-1),c=30+5*q,ar=10+q*(9+3*maxE),br=10+q*(14+3*maxE);
+      const [x,y]=qpt(c,0),rot=t*180/Math.PI;
+      const props='cx="'+x.toFixed(3)+'" cy="'+y.toFixed(3)+'" rx="'+ar.toFixed(3)+'" ry="'+br.toFixed(3)+'" transform="rotate('+rot+' '+x.toFixed(3)+' '+y.toFixed(3)+')"';
+      out.push('<g opacity="'+(.98-.32*q).toFixed(3)+'" style="--field-color:url(#'+id+'-color);--field-hot:url(#'+id+'-hot)"><ellipse class="global-field-bloom" '+props+'/><ellipse class="global-field-line" '+props+'/><ellipse class="global-field-glint" '+props+' pathLength="100" style="--field-delay:'+(-sector*.72-k*.48).toFixed(2)+'s"/></g>');
     }
   }
-  // A very fine outward fan at the cardinal gaps, behind the spheres.
-  for(let sector=0;sector<4;sector++){
-    const t=-Math.PI/2+sector*Math.PI/2,a=sample(t);
-    for(let j=-3;j<=3;j++){
-      const off=j*.036,d="M "+p(40,t+off*.5)+" Q "+p(45,t+off)+" "+p(49,t+off*1.5);
-      out.push('<path class="global-field-ray" d="'+d+'" stroke="'+a.color+'" opacity="'+(.12+.55*a.energy).toFixed(3)+'"/>');
-    }
-  }
-  return "<defs>"+defs.join("")+"</defs>"+out.join("");
+  // Fade the inner edge, so the four lobes sit behind the glass and do not
+  // form bright spokes at the SOL sphere.
+  defs.push('<radialGradient id="magnetic-inner-fade"><stop offset="0" stop-color="black"/><stop offset=".25" stop-color="black"/><stop offset=".39" stop-color="white"/><stop offset=".96" stop-color="white"/><stop offset="1" stop-color="#cfcfcf"/></radialGradient><mask id="magnetic-clear-center" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#magnetic-inner-fade)"/></mask>');
+  return "<defs>"+defs.join("")+'</defs><g mask="url(#magnetic-clear-center)">'+out.join("")+"</g>";
 }
     function drawGlobalMagnetic(orbit){
       const enabled=currentCoronaStyle==="magnetic"&&!snapshot;
