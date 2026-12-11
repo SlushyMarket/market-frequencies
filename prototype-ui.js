@@ -29,10 +29,11 @@
     syncTimeframe();
   }
   function syncAsset(){
-    const logo=el('chartAssetLogo'),url=markets.get(active[1])?.image;
-    if(typeof url==='string'&&url.startsWith('https://')&&logo.dataset.failedSrc!==url){
-      if(logo.getAttribute('src')!==url){logo.src=url;logo.onerror=()=>{logo.dataset.failedSrc=url;logo.hidden=true}}logo.hidden=false;
-    }else logo.hidden=true;
+    const logo=el('chartAssetLogo'),url=active[0]==='JTO'?'/jto-logo.svg':markets.get(active[1])?.image;
+    if(typeof url==='string'&&(url.startsWith('https://')||url==='/jto-logo.svg')){
+      if(logo.getAttribute('src')!==url){logo.src=url;logo.onerror=()=>{logo.hidden=true};logo.onload=()=>{if(logo.getAttribute('src')===url)logo.hidden=false}}
+      logo.hidden=false;
+    }else{logo.hidden=true;logo.removeAttribute('src')}
     const recorded=el('source').value==='recorded'&&recordings[active[0]];
     el('radioSubtitle').textContent=active[0]+' Market Briefing · '+(recorded?'Recorded':'Snapshot');
     syncTimeframe();syncRadio();
