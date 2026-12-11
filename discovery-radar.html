@@ -1401,7 +1401,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         let breadth = document.createElement("div");
         breadth.className = "breadth";
         const readingSummary = !list.length ? (loading ? "Loading market data…" : "No readings available") : metric==="Volume activity"&&!snapshot ? "Gas shade = turnover · 0–50%+ · color family = vs SOL" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
-        breadth.textContent = readingSummary + (!snapshot ? (sonarAsOf ? " · V14 breathing · "+sonarAsOf : " · Awaiting V14 states") : "");
+        breadth.textContent = !snapshot && metric==="Volume activity" && list.length ? "Gas = turnover · Color = vs SOL · Breathing = compression" : readingSummary + (!snapshot ? (sonarAsOf ? " · V14 breathing · "+sonarAsOf : " · Awaiting V14 states") : "");
         stage.append(breadth);
       }
       showDetail();
