@@ -1096,6 +1096,14 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 .performance-tongues .art-facet-line{stroke:var(--tongue-hot);stroke-width:.45}
 .performance-tongues .art-cell{stroke:var(--tongue-hot);stroke-width:.7;filter:drop-shadow(0 0 1.2px var(--tongue-color))}
 .performance-tongues[data-style="hex"],.performance-tongues[data-style="crystal"],.performance-tongues[data-style="magnetic"]{animation:none!important}
+</style><style>
+/* Outward growth stays aligned with each token's radial bearing around SOL. */
+.performance-tongues .art-field-flow{fill:none;stroke:var(--tongue-hot);stroke-dasharray:8 92;stroke-linecap:round;opacity:.88;filter:drop-shadow(0 0 1.4px var(--tongue-color));animation:art-field-travel 5.5s linear var(--flow-delay,0s) infinite}
+@keyframes art-field-travel{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.performance-tongues .art-crystal-growth{transform-box:fill-box;transform-origin:left center;animation:art-crystal-grow 5.5s ease-in-out var(--growth-delay,0s) infinite}
+@keyframes art-crystal-grow{0%,100%{transform:scaleX(.84) scaleY(.95)}50%{transform:scaleX(1) scaleY(1)}}
+.stage.paused .art-field-flow,.stage.paused .art-crystal-growth{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.art-field-flow{animation:none!important;opacity:0!important}.art-crystal-growth{animation:none!important;transform:none!important}}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1292,7 +1300,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       const next=dailyCoronaStyle();
       if(next!==currentCoronaStyle){currentCoronaStyle=next;draw();}
     }
-    function renderCoronaArt(style,energy,index,negative){
+    function renderCoronaArt(style,energy,index,negative,outward=0){
   const tau=Math.PI*2,seed=index*.71,id="coronaArt"+index;
   const color=negative?"#ff177e":"#00dfff",deep=negative?"#a80056":"#1744f8",hot=negative?"#fff0fa":"#eaffff";
   const p=(r,t)=>[50+r*Math.cos(t),50+r*Math.sin(t)].map(v=>v.toFixed(2)).join(" ");
@@ -1323,13 +1331,16 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       if(e>.32){const fork="M "+p(50+reach*.71,t+.07)+" Q "+p(50+reach*.95,t+.24)+" "+p(50+reach*.70,t+.43);glow(fork,.4+.55*e);}
     }
   }else if(style==="magnetic"){
-    const count=2+Math.floor(5*e);
-    const rot=(x,y)=>xy(50+x*Math.cos(seed)-y*Math.sin(seed),50+x*Math.sin(seed)+y*Math.cos(seed));
-    for(const side of [-1,1])for(let k=0;k<count;k++){
-      const w=52+(k+1)*(1.8+3.5*e),h=45+(k+1)*(1.5+5*e);
-      const d="M "+rot(0,-48)+" C "+rot(side*w,-h)+" "+rot(side*w,h)+" "+rot(0,48);
-      path(d,"art-bloom",'stroke-width="'+(2+1.7*e)+'" opacity=".35"');
-      path(d,"art-field",'stroke-width="'+(.5+.65*e)+'" opacity="'+(1-k*.075)+'"');
+    // Fan nested field lines away from SOL, with the two feet on the outer glass hemisphere.
+    const count=3+Math.floor(5*e);
+    const q=(u,v)=>xy(50+u*Math.cos(outward)-v*Math.sin(outward),50+u*Math.sin(outward)+v*Math.cos(outward));
+    for(let k=0;k<count;k++){
+      const f=(k+1)/count,theta=.36+1.12*f,foot=49*Math.cos(theta),spread=49*Math.sin(theta);
+      const reach=52+(7+32*e)*f,wide=spread+9*e*f;
+      const d="M "+q(foot,-spread)+" C "+q(reach*.72,-wide)+" "+q(reach,-wide*.63)+" "+q(reach,0)+" S "+q(reach*.72,wide)+" "+q(foot,spread);
+      path(d,"art-bloom",'stroke-width="'+(1.9+2*e)+'" opacity=".32"');
+      path(d,"art-field",'stroke-width="'+(.55+.75*e)+'" opacity="'+(1-k*.055)+'"');
+      path(d,"art-field-flow",'pathLength="100" style="--flow-delay:'+(-k*.65)+'s" stroke-width="'+(.65+.8*e)+'"');
     }
   }else if(style==="aurora"){
     for(let k=0;k<3;k++){
@@ -1341,14 +1352,23 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       glow(crest.map((v,j)=>(j?"L ":"M ")+v).join(" "),.6+.8*e);
     }
   }else if(style==="crystal"){
-    for(let k=0;k<n;k++){
-      const t=seed+k*tau/n,r=51+(7+25*e)*(.48+.52*Math.abs(Math.sin(k*1.87+seed))),w=.055+.08*e;
-      const baseL=p(48,t-w),baseR=p(48,t+w),left=p(r-6,t-w*1.15),right=p(r-6,t+w*1.15),tip=p(r,t),ridge=p(r-7,t);
-      path(closed([baseL,left,tip,right,baseR]),"art-shard",'fill="'+facet+'"');
-      path(closed([baseL,left,tip,ridge]),"art-facet",'fill="'+color+'" fill-opacity=".24"');
-      path(closed([baseR,right,tip,ridge]),"art-facet",'fill="'+deep+'" fill-opacity=".38"');
-      path("M "+baseL+" L "+ridge+" L "+tip+" M "+ridge+" L "+baseR,"art-facet-line");
-      if(e>.66&&k%3===0){const r2=Math.min(86,r+5);path(closed([p(r2-2,t+.19),p(r2+1,t+.15),p(r2+3,t+.20),p(r2,t+.24)]),"art-shard",'fill="'+facet+'"');}
+    // Grow crystal clusters from the outer semicircle only, leaving the SOL-facing side clean.
+    const count=3+Math.floor(5*e);
+    for(let k=0;k<count;k++){
+      const spread=-1.30+2.60*(k+.5)/count;
+      const t=outward+spread+.045*Math.sin(k*3+seed);
+      const crown=.65+.35*Math.cos(spread);
+      const len=(7+30*e)*crown*(.72+.28*Math.abs(Math.sin(k*2.17+seed)));
+      const width=(2.3+5.0*e)*(.8+.2*Math.cos(spread));
+      const footX=50+48*Math.cos(t),footY=50+48*Math.sin(t),angle=t*180/Math.PI;
+      const tip=len.toFixed(2), shoulder=(len*.68).toFixed(2),ridge=(len*.38).toFixed(2),w=width.toFixed(2);
+      const silhouette="M 0 "+(-width*.47).toFixed(2)+" L "+shoulder+" -"+w+" L "+tip+" 0 L "+shoulder+" "+w+" L 0 "+(width*.47).toFixed(2)+" Z";
+      out.push('<g transform="translate('+xy(footX,footY)+') rotate('+angle.toFixed(2)+')"><g class="art-crystal-growth" style="--growth-delay:'+(-k*.47)+'s">');
+      path(silhouette,"art-shard",'fill="'+facet+'"');
+      path("M 0 0 L "+shoulder+" -"+w+" L "+tip+" 0 L "+ridge+" 0 Z","art-facet",'fill="'+hot+'" fill-opacity=".28"');
+      path("M 0 0 L "+shoulder+" "+w+" L "+tip+" 0 L "+ridge+" 0 Z","art-facet",'fill="'+deep+'" fill-opacity=".56"');
+      path("M 0 0 L "+tip+" 0 M "+ridge+" 0 L "+shoulder+" -"+w+" M "+ridge+" 0 L "+shoulder+" "+w,"art-facet-line");
+      out.push("</g></g>");
     }
   }else if(style==="hex"){
     const size=4+3*e, spacing=Math.sqrt(3)*size,rows=12;
@@ -1384,11 +1404,11 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       if(layer){
         const style=currentCoronaStyle;
         layer.dataset.style=style;
-        const key=enabled?style+":"+Math.round(strength*1000)+":"+(a.v<0?"neg":"pos"):"off";
+        const key=enabled?style+":"+Math.round(strength*1000)+":"+(a.v<0?"neg":"pos")+":"+b.dataset.orbitX+":"+b.dataset.orbitY:"off";
         if(layer.dataset.key!==key){
           layer.dataset.key=key;
           if(!enabled||strength===0)layer.replaceChildren();
-          else layer.innerHTML=renderCoronaArt(style,energy,Object.keys(ids).indexOf(a.n),a.v<0);
+          else layer.innerHTML=renderCoronaArt(style,energy,Object.keys(ids).indexOf(a.n),a.v<0,Math.atan2(Number(b.dataset.orbitY)-50,Number(b.dataset.orbitX)-50));
         }
         layer.style.setProperty("--tongue-opacity",String(Math.min(1,.04+1.12*energy)));
       }
@@ -1501,6 +1521,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           const existing = o.querySelector('[data-asset="' + a.n + '"]');
           const b = existing || document.createElement("button");
           b.dataset.asset = a.n;
+          b.dataset.orbitX=String(x);b.dataset.orbitY=String(y);
           b.className =
             "bubble " +
             ((metric==="Volume activity"&&!snapshot?a.v:val(a)) == null || val(a)==null ? "unknown " : (metric==="Volume activity"&&!snapshot?a.v:val(a)) < 0 ? "neg " : "") +
@@ -1549,7 +1570,9 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           .filter((a) => a.n !== "SOL")
           .forEach((a, i) => {
             let t = ((i * 40 - 90) * Math.PI) / 180;
-            bubble(a, 50 + 35.7 * Math.cos(t), 50 + 35.7 * Math.sin(t), 18);
+            const outwardStyle=currentCoronaStyle==="magnetic"||currentCoronaStyle==="crystal";
+            const radius=outwardStyle?33:35.7;
+            bubble(a, 50 + radius * Math.cos(t), 50 + radius * Math.sin(t), outwardStyle?17:18);
           });
         let breadth = document.createElement("div");
         breadth.className = "breadth";
