@@ -1057,6 +1057,14 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 .bubble.turnover-plasma>span{color:#f1f8ff}
 .stage.paused .turnover-cloud::before,.stage.paused .turnover-cloud::after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.turnover-cloud::before,.turnover-cloud::after{animation:none!important}}
+</style><style>
+/* Performance magnitude controls only the existing corona's strength and reach.
+   Inner gas, glass sizing, pulse timing, touch areas and SOL centerpiece are unchanged. */
+.bubble.performance-corona .corona>i:first-child::before{opacity:var(--flare-primary,1);filter:brightness(var(--flare-light,1))}
+.bubble.performance-corona .corona>i:nth-child(2)::before{opacity:var(--flare-secondary,1);transform:scale(var(--flare-reach,1));transform-origin:center;filter:brightness(var(--flare-light,1))}
+.bubble.performance-corona .corona>i::before{transition:opacity .45s ease,transform .45s ease,filter .45s ease}
+.stage.paused .bubble.performance-corona .corona>i::before{transition:none}
+@media(prefers-reduced-motion:reduce){.bubble.performance-corona .corona>i::before{transition:none!important}}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1241,6 +1249,17 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       b.dataset.plasmaPresent=String(enabled&&known&&percent>0);
       if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · "+(a.n==="SOL"?"SOL benchmark":Number.isFinite(a.v)?"Relative performance "+fmt(a.v):"Relative performance unavailable")+(known&&a.vol>=50?" · maximum gas intensity (50%+ turnover)":"");b.setAttribute("aria-label",info);b.title=info;}
     }
+    function applyPerformanceCorona(b,a){
+      const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
+      b.classList.toggle("performance-corona",enabled);
+      // Identical absolute-return scale for both signs and every selected horizon.
+      const strength=enabled?Math.min(1,Math.abs(a.v)/10):0;
+      b.style.setProperty("--flare-primary",String(.62+.38*strength));
+      b.style.setProperty("--flare-secondary",String(.22+.78*strength));
+      b.style.setProperty("--flare-reach",String(1+.10*strength));
+      b.style.setProperty("--flare-light",String(1+.25*strength));
+      if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · Corona: "+fmt(a.v)+" vs SOL"+(strength===1?" · maximum flare (10%+)":"");b.setAttribute("aria-label",info);b.title=info;}
+    }
     function applySonarVisual(b,a){
       const state=sonarState(a.n),on=view==="Orbit"&&!snapshot;
       b.classList.toggle("sonar-orb",on);
@@ -1380,7 +1399,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
             img?.remove();
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
-          applySonarVisual(b,a);applyVolumePlasma(b,a);
+          applySonarVisual(b,a);applyVolumePlasma(b,a);applyPerformanceCorona(b,a);
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
