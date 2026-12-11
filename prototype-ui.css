@@ -461,3 +461,9 @@ html:has(body.prototype-ui),body.prototype-ui { height:100%; overflow:hidden; ov
 
 /* C: audio runs in background, no persistent player. */
 .prototype-ui #dock[hidden]{display:none!important}.prototype-ui .headerMute{min-height:32px;padding:0 9px;font-size:11px}.prototype-ui .selected{display:none}.prototype-ui main > header{padding-bottom:3px}.prototype-ui .prototypeNav{padding:3px;gap:4px}.prototype-ui #radarCard:not([hidden]),.prototype-ui #chartSection:not([hidden]){padding:6px}.prototype-ui #radarCard .radarHeader{margin:0}.prototype-ui #radarCard #scanStatus{font-size:10px;margin:2px 0}.prototype-ui .chartPanel .chart{height:clamp(150px,45dvh,480px)}
+
+/* Radio mute in the top navigation, visible in every view (the header is hidden on mobile). */
+.prototype-ui .prototypeNav .navMute{flex:0 0 auto!important;min-width:58px;min-height:40px;padding:3px 10px;border-radius:10px;font-size:11px;white-space:nowrap}
+.prototype-ui .prototypeNav .navMute[aria-pressed="true"]{color:#e18dff;background:#43214c77}
+/* Three tabs share the width; Scan (desktop) and Mute take only what they need. */
+body.prototype-ui main>.prototypeNav{grid-template-columns:repeat(3,minmax(0,1fr)) auto auto!important}

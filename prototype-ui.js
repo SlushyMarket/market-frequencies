@@ -29,10 +29,11 @@
     syncTimeframe();
   }
   function syncAsset(){
-    const logo=el('chartAssetLogo'),url=markets.get(active[1])?.image;
-    if(typeof url==='string'&&url.startsWith('https://')&&logo.dataset.failedSrc!==url){
-      if(logo.getAttribute('src')!==url){logo.src=url;logo.onerror=()=>{logo.dataset.failedSrc=url;logo.hidden=true}}logo.hidden=false;
-    }else logo.hidden=true;
+    const logo=el('chartAssetLogo'),url=active[0]==='JTO'?'/jto-logo.svg':markets.get(active[1])?.image;
+    if(typeof url==='string'&&(url.startsWith('https://')||url==='/jto-logo.svg')){
+      if(logo.getAttribute('src')!==url){logo.src=url;logo.onerror=()=>{logo.hidden=true};logo.onload=()=>{if(logo.getAttribute('src')===url)logo.hidden=false}}
+      logo.hidden=false;
+    }else{logo.hidden=true;logo.removeAttribute('src')}
     const recorded=el('source').value==='recorded'&&recordings[active[0]];
     el('radioSubtitle').textContent=active[0]+' Market Briefing · '+(recorded?'Recorded':'Snapshot');
     syncTimeframe();syncRadio();
@@ -45,7 +46,7 @@
     const label=playing?'Pause Slushy Radio':paused?'Resume Slushy Radio':'Play Slushy Radio';
     el('dockPlay').setAttribute('aria-label',label);el('dockPlay').title=label;
     el('dockMute').title=muted?'Unmute radio':'Mute radio';
-    const headerMute=document.querySelector('.headerMute');if(headerMute){headerMute.textContent=muted?'Unmute':'Mute';headerMute.setAttribute('aria-pressed',String(muted));}
+    const navMute=document.querySelector('.navMute');if(navMute){navMute.textContent=muted?'Unmute':'Mute';navMute.setAttribute('aria-pressed',String(muted));navMute.setAttribute('aria-label',muted?'Unmute radio':'Mute radio');}
   }
   el('dockPlay').onclick=()=>{if(mode)el('pause').click();else listenRadio();syncRadio()};
   async function moveBriefing(direction){
@@ -65,22 +66,24 @@
   const radar=el('radarCard'), chart=el('chartSection'), radio=el('radioDesk');
   const positions=new Map();
   let page='radarCard', transition;
+  document.body.dataset.view=page;player.hidden=true;
   function navigate(id){
     if(!['radarCard','chartSection','dock'].includes(id))return;
     if(id===page)return;
     positions.set(page,(page==='dock'?radio:el(page)).scrollTop);
     transition?.cancel();
-    page=id;
+    page=id;document.body.dataset.view=id;
+    player.hidden=id!=='dock';
     radar.hidden=id!=='radarCard';
     chart.hidden=id!=='chartSection';
     radio.hidden=id!=='dock';
-    player.hidden=id!=='dock';
     for(const a of nav.querySelectorAll('a')){
       if(a.hash==='#'+id)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     }
     const target=id==='dock'?radio:el(id);
     target.scrollTop=positions.get(id)||0;
+    if(id==='chartSection')requestAnimationFrame(()=>{if(current)draw(current)});
     if(!reduced.matches)transition=target.animate([{opacity:0.25},{opacity:1}],{duration:280,easing:'ease-out'});
   }
   for(const a of nav.querySelectorAll('a'))a.addEventListener('click',e=>{
@@ -89,7 +92,7 @@
   el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))navigate('chartSection')});
   el('openRadar').onclick=()=>{navigate('radarCard');if(!el('scan').disabled)el('scan').click()};
   chart.hidden=true;radio.hidden=true;player.hidden=true;
-  const mute=document.createElement('button');mute.type='button';mute.className='headerMute';mute.textContent='Mute';mute.setAttribute('aria-label','Mute radio');mute.onclick=()=>{el('dockMute').click();syncRadio()};document.querySelector('main > header').append(mute);
+  const mute=document.createElement('button');mute.type='button';mute.className='navMute';mute.textContent='Mute';mute.setAttribute('aria-label','Mute radio');mute.onclick=()=>{el('dockMute').click();syncRadio()};nav.append(mute);
   nav.querySelector('a[href="#radarCard"]').setAttribute('aria-current','location');
   window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);

@@ -900,22 +900,67 @@
     main { padding: 4px 0 6px; }
     .tile > small + b + small { display: block; margin-top: 4px; font-size: 12px; }
   </style>
-  <main>
-    <nav id="views"></nav>
-    <nav id="metrics"></nav>
-    <nav id="times"></nav>
-    <p id="status">Loading market data…</p>
+  <style>
+#compactDetail{display:none}
+html.compact-radar,html.compact-radar body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.compact-radar main{height:100%;max-width:none;display:flex;flex-direction:column;gap:4px;padding:4px;overflow:hidden}
+html.compact-radar #radarControls{display:flex;flex-wrap:wrap;align-items:center;gap:3px;flex:none}
+html.compact-radar #radarControls nav{display:flex;gap:3px;margin:0;flex:none;flex-wrap:nowrap}
+html.compact-radar #radarControls button{font-size:clamp(10px,3.2vw,13px);padding:4px 6px;min-height:32px;border-radius:5px;white-space:nowrap}
+html.compact-radar #compactDetail{display:block;margin-left:auto}
+html.compact-radar.embedded-radar #compactDetail{display:none}
+html.compact-radar #status{flex:none;margin:0;font-size:10px;line-height:13px;overflow-wrap:anywhere;max-height:26px;overflow:hidden}
+html.compact-radar #stage{flex:1 1 0;min-height:0;min-width:0;padding:3px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+html.compact-radar #stage .orbit{flex:none;width:min(100%,var(--orbit-fit,100%),720px);aspect-ratio:1;margin:auto}
+html.compact-radar #stage .breadth{flex:none;font-size:10px;line-height:12px;margin:2px 0}
+html.compact-radar #stage .heads{flex:none;font-size:10px}
+html.compact-radar #stage .bars{flex:1 1 0;min-height:0;padding:3px 0;gap:2px;grid-auto-rows:minmax(0,1fr)}
+html.compact-radar #stage .pair{min-height:0;gap:6px}
+html.compact-radar #stage .bar{height:clamp(8px,3.5dvh,22px)}
+html.compact-radar #stage .tag{font-size:clamp(8px,2.7vw,12px);gap:2px;white-space:nowrap}
+html.compact-radar #stage .tag img{width:14px;height:14px}
+html.compact-radar #radarMore{display:none}
+html.compact-radar.details-open #stage{display:none}
+html.compact-radar.details-open #radarMore{display:block;flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
+html.compact-radar #detail{margin-top:2px;gap:4px}
+html.compact-radar .tile{padding:6px;min-width:100px}
+html.compact-radar .tile b{font-size:14px;margin-top:2px}
+html.compact-radar #radarMore nav{margin:6px 0;gap:4px}
+html.compact-radar #radarMore button{padding:6px;font-size:12px}
+html.compact-radar #radarMore>small{font-size:10px}
+</style><style>
+@media (orientation:landscape) and (max-height:650px){
+ html.compact-radar main{display:grid;grid-template-columns:minmax(0,1fr) clamp(124px,27%,190px);grid-template-rows:auto auto minmax(0,1fr);gap:3px 6px;align-items:start;padding:3px}
+ html.compact-radar #stage{grid-column:1;grid-row:1/4;height:100%;min-height:0;width:100%;align-self:stretch;padding:2px}
+ html.compact-radar #radarControls{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;gap:3px;width:100%}
+ html.compact-radar #radarControls nav{display:flex;width:100%;gap:2px}
+ html.compact-radar #radarControls button{flex:1;min-width:0;min-height:26px;font-size:10px;padding:3px;white-space:normal}
+ html.compact-radar #status{grid-column:2;grid-row:2;max-height:36px;font-size:9px;line-height:11px}
+ html.compact-radar #landscapeRadarSummary{display:flex;grid-column:2;grid-row:3;flex-direction:column;gap:4px;min-height:0;overflow:hidden;font-size:10px}
+ html.compact-radar #landscapeRadarSummary div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px;border-top:1px solid #263e50;padding-top:3px}
+ html.compact-radar #landscapeRadarSummary small{font-size:10px;color:#a5bdce}
+ html.compact-radar #landscapeRadarSummary b{color:#cde6ee;font-size:11px}
+ html.compact-radar #stage .breadth{font-size:9px;line-height:11px;margin:1px 0}
+ html.compact-radar #stage .bars{gap:1px;padding:1px 0}
+ html.compact-radar #stage .bar{height:clamp(6px,4dvh,17px)}
+ html.compact-radar #stage .tag{font-size:clamp(8px,1.8vw,11px)}
+ html.compact-radar #stage .tag img{width:12px;height:12px}
+ html.compact-radar.details-open #radarMore{grid-column:1;grid-row:1/4;align-self:stretch}
+}
+</style><main>
+    <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
+    <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
     <div class="stage" id="stage"></div>
-    <div class="detail" id="detail"></div>
+    <div id="radarMore"><div class="detail" id="detail"></div>
     <nav>
       <button id="motion">Pause motion</button>
       <button id="refresh">Refresh data</button>
     </nav>
     <small>
-      Relative performance uses the asset/SOL price ratio. Volume activity is 24h volume divided by market cap.
+      Relative performance uses the asset/SOL price ratio. Volume activity is 24h volume divided by market cap, or the mean daily turnover over the selected 7D or 30D window.
       Solana DEX figures come from CoinGecko onchain data for each token's top Solana pools.
       Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by CoinGecko.
-    </small>
+    </small></div>
   </main>
   <script>
     // Polar coordinates in tenths of a percent, clockwise from Jupiter.
@@ -1037,10 +1082,12 @@
       view = "Orbit",
       metric = "vs SOL",
       period = "24H",
-      selected = "JUP",
+      selected = "SOL",
       live = false;
     const periods = { "24H": "24h", "7D": "7d", "30D": "30d" },
-      fmt = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(2) + (snapshot ? "σ" : "%")),
+      fmt = (v) => (Number.isFinite(v) ? (v > 0 ? "+" : "") + v.toFixed(2) + (snapshot ? "σ" : "%") : "—"),
+      fmtVolume = (v) => Number.isFinite(v) ? v.toFixed(2) + "%" : "—",
+      fmtRadar = (v) => !snapshot && metric === "Volume activity" ? fmtVolume(v) : fmt(v),
       esc = (s) => String(s).replace(/[&<>"']/g, "");
     function nav(id, items, value, fn) {
       $(id).replaceChildren(
@@ -1059,6 +1106,11 @@
     function val(a) {
       return snapshot ? a.v : metric === "vs SOL" ? a.v : metric === "Volume activity" ? a.vol : null;
     }
+    let volumeHistory=null,volumeLoading=false,volumeFailed=false,volumeAttempt=0;
+    const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
+    function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return "Historical turnover unavailable";const asOf=volumeHistory?.asOf;const stamp=asOf&&Number.isFinite(Date.parse(asOf))?new Date(asOf).toLocaleString():"";return (volumeFailed?"Saved · refresh unavailable":"Daily turnover snapshots")+(stamp?" · "+stamp:"");}
+    async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
+    function selectRadarAsset(symbol){selected=symbol;showDetail();window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}))}
     function draw() {
       nav("views", ["Spectrum", "Orbit"], view, (x) => {
         view = x;
@@ -1111,13 +1163,12 @@
                 logo(a) +
                 a.n +
                 " " +
-                (a.n === "SOL" ? "Benchmark" : fmt(val(a))) +
+                (a.n === "SOL" ? "Benchmark" : fmtRadar(val(a))) +
                 "</span>";
               h.tabIndex = 0;
               h.setAttribute("role", "button");
               h.onclick = () => {
-                selected = a.n;
-                showDetail();
+                selectRadarAsset(a.n);
               };
               h.onkeydown = (e) => {
                 if (e.key === "Enter") h.click();
@@ -1171,15 +1222,14 @@
             img?.remove();
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
-          b.querySelector("span").textContent = fmt(val(a));
+          b.querySelector("span").textContent = fmtRadar(val(a));
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
-            selected = a.n;
+            selectRadarAsset(a.n);
             for (const token of o.querySelectorAll(".bubble")) {
               token.classList.toggle("selected", token === b);
               token.setAttribute("aria-pressed", String(token === b));
             }
-            showDetail();
           };
         }
         let sol = data.find((a) => a.n === "SOL");
@@ -1195,7 +1245,7 @@
         breadth.textContent =
           !list.length ? (loading ? "Loading market data…" : "No readings available")
           : metric === "Volume activity" && !snapshot
-            ? "Volume / market cap · non-directional"
+            ? volumeLabel()+" · non-directional"
             : list.filter((a) => val(a) < 0).length +
               " of " +
               list.length +
@@ -1210,14 +1260,14 @@
         '<div class="tile"><small>Selected asset</small><b>' +
         a.n +
         '</b></div><div class="tile"><small>' +
-        (snapshot ? "Unusual behavior" : "Relative to SOL") +
+        (snapshot ? "Unusual behavior" : period + " performance vs SOL") +
         '</small><b class="' +
         (a.v < 0 ? "pink" : "cyan") +
         '">' +
         fmt(a.v) +
-        '</b></div><div class="tile"><small>Volume / market cap</small><b>' +
-        fmt(a.vol) +
-        '</b></div><div class="tile"><small>Data mode</small><b>' +
+        '</b></div><div class="tile"><small>' + volumeLabel() + '</small><b>' +
+        fmtVolume(a.vol) +
+        '</b><small>' + esc(volumeNote(a)) + '</small></div><div class="tile"><small>Market data mode</small><b>' +
         mode() +
         "</b></div>";
     }
@@ -1234,7 +1284,7 @@
       const bench = byId.get(ids.SOL);
       const prices = Object.entries(ids).map(([n, id]) => {
         const row = byId.get(id);
-        const out = { n, logo: typeof row?.image === "string" ? row.image : "" };
+        const out = { n, logo: n==="JTO"?"/jto-logo.svg":typeof row?.image === "string" ? row.image : "" };
         for (const h of horizons) {
           const key = "price_change_percentage_" + periods[h] + "_in_currency";
           const sol = bench?.[key], change = row?.[key];
@@ -1279,9 +1329,9 @@
       data = Object.keys(ids).map((n, i) => {
         const asset = market?.rows[i];
         return {
-          n, logo: asset?.logo || "",
+          n, logo: n==="JTO"?"/jto-logo.svg":asset?.logo || "",
           v: snapshot ? sample[i] : asset?.[period] ?? null,
-          vol: snapshot ? null : asset?.vol ?? null
+          vol: snapshot ? null : period==="24H" ? asset?.vol ?? null : volumeHistory?.rows.get(ids[n])?.[period] ?? null
         };
       });
       let status;
@@ -1292,9 +1342,10 @@
       } else {
         const date = new Date(market.at);
         const time = date.toDateString() === new Date().toDateString() ? date.toLocaleTimeString() : date.toLocaleString();
-        const label = metric === "vs SOL" ? period + " vs SOL" : "Volume / market cap";
+        const label = metric === "vs SOL" ? period + " vs SOL" : volumeLabel();
         const source = mode() === "Saved" ? "Saved · CoinGecko" : "CoinGecko";
-        status = source + " · " + label + " · " + time;
+        status = source + " · " + label + " · " + (metric==="Volume activity"&&period!=="24H"&&volumeHistory?.asOf?new Date(volumeHistory.asOf).toLocaleTimeString():time);
+        if(metric==="Volume activity"&&period!=="24H"){if(volumeLoading)status="CoinGecko · Loading "+volumeLabel()+"…";else if(volumeFailed)status+=" · Historical refresh unavailable";else if(!volumeHistory)status+=" · Historical data unavailable";}
         if (loading) status += " · Refreshing…";
         else if (!live) status += " · Refresh unavailable";
       }
@@ -1304,6 +1355,7 @@
     function chooseMarket() {
       snapshot = false;
       const now = Date.now();
+      if(period!=="24H"&&(!volumeHistory||now-volumeHistory.at>=3600000))void loadVolumeHistory();
       if (!loading && (!market || !live || now - market.at >= freshFor) && now - lastAttempt >= 30000) {
         load();
       } else {
@@ -1347,7 +1399,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && !snapshot && !loading && mode() !== "Live") chooseMarket();
     });
-    $("refresh").onclick = load;
+    $("refresh").onclick = ()=>{if(period!=="24H"){volumeAttempt=0;void loadVolumeHistory()}void load()};
     $("motion").onclick = () => {
       paused = !paused;
       $("stage").classList.toggle("paused", paused);
@@ -1369,10 +1421,16 @@
   <script>
     (() => {
       const host = window.parent !== window ? window.parent : null;
+      const compactButton=$("compactDetail"),stageNode=$("stage");
+      if(host)document.documentElement.classList.add("embedded-radar");
+      function fitOrbit(){const h=stageNode.clientHeight;if(h>0){const breadth=stageNode.querySelector(".breadth");stageNode.style.setProperty("--orbit-fit",Math.max(1,h-(breadth?.offsetHeight||12)-8)+"px")}}
+      function compactDetail(open){document.documentElement.classList.toggle("details-open",open);compactButton.setAttribute("aria-expanded",String(open));compactButton.textContent=open?"Back to radar":"Details";requestAnimationFrame(fitOrbit)}
+      compactButton.onclick=()=>compactDetail(!document.documentElement.classList.contains("details-open"));
+      if("ResizeObserver" in window)new ResizeObserver(fitOrbit).observe(stageNode);
       const post = (message) => host?.postMessage(message, location.origin);
       const money = (v) => (Number.isFinite(v) ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(v) : "—");
       let onchain = {};
-      let lastSent = selected;
+      window.addEventListener("mf:user-selection",event=>{if(data.some(a=>a.n===event.detail))post({type:"mf:select",symbol:event.detail})});
 
       function tile(label, value, note, tone) {
         const box = document.createElement("div");
@@ -1392,6 +1450,7 @@
       }
 
       // Solana DEX activity for the selected token, from the radar scan (CoinGecko onchain data).
+      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+" · "+period,""],["Performance vs SOL",fmt(a.v)],["Volume activity",fmtVolume(a.vol)]]){const row=document.createElement("div"),label=document.createElement("small");label.textContent=name;row.append(label);if(value){const v=document.createElement("b");v.textContent=value;row.append(v)}summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
       const baseDetail = showDetail;
       showDetail = function () {
         baseDetail();
@@ -1411,20 +1470,20 @@
             tile("Solana pool liquidity", money(o.liquidityUsd), o.pools > 1 ? "Top " + o.pools + " Solana pools" : "Top Solana pool"),
           );
         }
-        if (symbol !== lastSent) {
-          lastSent = symbol;
-          post({ type: "mf:select", symbol });
-        }
+        postInfo();
       };
 
       window.addEventListener("message", (event) => {
         if (event.origin !== location.origin || event.source !== host) return;
         const m = event.data || {};
+        if(m.type==="mf:request-info"){showDetail();return}
+        if(m.type==="mf:refresh-info"){ $("refresh").click();showDetail();return }
+        if(m.type==="mf:toggle-motion"){ $("motion").click();postInfo();return }
+        if(m.type==="mf:compact"){document.documentElement.classList.toggle("compact-radar",!!m.enabled);if(!m.enabled)compactDetail(false);requestAnimationFrame(fitOrbit);return}
         if (m.type === "mf:onchain" && m.rows && typeof m.rows === "object") {
           onchain = m.rows;
           showDetail();
         } else if (m.type === "mf:selected" && data.some((a) => a.n === m.symbol)) {
-          lastSent = m.symbol;
           if (selected === m.symbol) return showDetail();
           selected = m.symbol;
           for (const b of document.querySelectorAll(".bubble")) {
