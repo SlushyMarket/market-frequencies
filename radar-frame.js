@@ -10,6 +10,7 @@
   'use strict';
   const frame = el('radarFrame');
   let ready = false;
+  const compact = window.matchMedia('(max-width: 900px), (orientation: landscape) and (max-height: 650px)');
   const send = (message) => { if (ready) frame.contentWindow?.postMessage(message, location.origin) };
 
   function onchainRows() {
@@ -19,6 +20,7 @@
     return rows;
   }
   function sync() {
+    send({ type: 'mf:compact', enabled: compact.matches });
     const rows = onchainRows();
     if (rows) send({ type: 'mf:onchain', rows });
     send({ type: 'mf:selected', symbol: active[0] });
@@ -31,7 +33,7 @@
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     const m = event.data || {};
     if (m.type === 'mf:ready') { ready = true; sync() }
-    else if (m.type === 'mf:height' && Number.isFinite(m.h)) frame.style.height = Math.max(320, Math.min(m.h, 4000)) + 'px';
+    else if (m.type === 'mf:height' && Number.isFinite(m.h) && !compact.matches) frame.style.height = Math.max(320, Math.min(m.h, 4000)) + 'px';
     else if (m.type === 'mf:select') {
       const a = assets.find((x) => x[0] === m.symbol);
       if (a) {
@@ -42,6 +44,7 @@
     }
   });
 
+  compact.addEventListener?.('change', () => { if (compact.matches) frame.style.removeProperty('height'); sync(); });
   new MutationObserver(() => send({ type: 'mf:selected', symbol: active[0] }))
     .observe(el('symbol'), { childList: true, characterData: true, subtree: true });
 })();
