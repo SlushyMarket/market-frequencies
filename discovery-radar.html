@@ -640,7 +640,7 @@
     .bubble img[alt=""] {
       flex: none;
     }
-    .bubble[data-asset="JTO"] img {
+    .bubble[data-asset="JTO"] > img {
       background: #e1faff;
       filter: brightness(9) saturate(0.22) contrast(1.15);
     }
@@ -947,6 +947,142 @@ html.compact-radar #radarMore>small{font-size:10px}
  html.compact-radar #stage .tag img{width:12px;height:12px}
  html.compact-radar.details-open #radarMore{grid-column:1;grid-row:1/4;align-self:stretch}
 }
+</style><style>
+/* Orbit combines V14 state-driven breathing with numeric market readings. */
+.bubble.sonar-orb .orb{animation:sonar-resonance var(--sonar-period,6s) ease-in-out infinite;transform:scale(var(--sonar-mid,1));}
+.bubble.sonar-orb.anchor .orb{animation:sonar-resonance var(--sonar-period,6s) ease-in-out infinite;}
+.bubble.sonar-orb span{font-size:.84em;line-height:1.1;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000;}
+.bubble.sonar-orb img{width:27%;max-height:27%;}
+.bubble.sonar-orb.anchor img{width:36%;max-height:36%;}
+.bubble.sonar-orb[data-sonar-level="unknown"] .orb,.bubble.sonar-orb[data-sonar-level="unknown"] .corona>i,.bubble.sonar-orb[data-sonar-level="unknown"] .orb::after{animation:none!important;transform:none;}
+.bubble.sonar-orb[data-sonar-level="unknown"] .orb{opacity:1;}
+@keyframes sonar-resonance{0%,100%{transform:scale(var(--sonar-lo,1))}50%{transform:scale(var(--sonar-hi,1))}}
+.stage.paused .bubble.sonar-orb .orb{animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce){.bubble.sonar-orb .orb{animation:none!important;transform:scale(var(--sonar-mid,1));}}
+html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);padding-inline:5px;}
+</style><style>
+/* Embedded desktop radar: plot and controls share one fixed-height workspace. */
+@media (min-width:700px) and (min-height:651px){
+ html.compact-radar main{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24%,270px);grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px;align-items:start;padding:8px}
+ html.compact-radar #stage{grid-column:1;grid-row:1/4;height:100%;min-height:0;width:100%;align-self:stretch}
+ html.compact-radar #radarControls{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;gap:7px;width:100%}
+ html.compact-radar #radarControls nav{display:flex;width:100%;gap:4px}
+ html.compact-radar #radarControls button{flex:1;min-width:0;font-size:12px;min-height:34px;white-space:normal;padding:4px 6px}
+ html.compact-radar #status{grid-column:2;grid-row:2;font-size:11px;line-height:15px;max-height:45px}
+ html.compact-radar #landscapeRadarSummary{display:flex;grid-column:2;grid-row:3;flex-direction:column;gap:8px;min-height:0;overflow:hidden;font-size:12px}
+ html.compact-radar #landscapeRadarSummary div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;border-top:1px solid #263e50;padding-top:7px}
+ html.compact-radar #landscapeRadarSummary small{font-size:12px;color:#a5bdce}
+ html.compact-radar #landscapeRadarSummary b{color:#cde6ee;font-size:14px}
+ html.compact-radar #stage .breadth{font-size:12px;line-height:15px;margin:2px 0}
+ html.compact-radar #stage .tag{font-size:clamp(10px,1.5vw,14px)}
+ html.compact-radar #stage .tag img{width:18px;height:18px}
+ html.compact-radar.details-open #radarMore{grid-column:1;grid-row:1/4;align-self:stretch}
+}
+</style><style>
+#desktopRadarLegend,.desktop-extra{display:none!important}
+@media (min-width:1000px) and (min-height:400px){
+ html.compact-radar main{display:grid;grid-template-columns:clamp(165px,17%,255px) minmax(0,1fr) clamp(165px,17%,255px);grid-template-rows:auto auto minmax(0,1fr);align-items:start;gap:10px 14px;padding:10px}
+ html.compact-radar #stage{grid-column:2;grid-row:1/4;width:100%;height:100%;min-width:0;min-height:0;align-self:stretch;background:transparent;border-color:transparent}
+ html.compact-radar #stage .orbit{width:min(100%,var(--orbit-fit,100%),1000px);margin:auto}
+ html.compact-radar #radarControls{grid-column:1;grid-row:1;flex-direction:column;align-items:stretch;width:100%;gap:7px;padding:9px;background:#09121d;border:1px solid #234052;border-radius:9px}
+ html.compact-radar #radarControls nav{display:flex;width:100%;gap:4px}
+ html.compact-radar #radarControls button{flex:1;min-width:0;min-height:34px;font-size:12px;white-space:normal;padding:4px}
+ html.compact-radar #status{grid-column:1;grid-row:2;font-size:11px;line-height:15px;max-height:45px;padding:0 5px}
+ html.compact-radar #desktopRadarLegend{display:block!important;grid-column:1;grid-row:3;padding:10px;border:1px solid #234052;border-radius:9px;background:#09121d;color:#a5bdce;font-size:12px;line-height:1.5}
+ html.compact-radar #desktopRadarLegend strong{color:#9ef5ff;font-size:13px}
+ html.compact-radar #desktopRadarLegend p{margin:5px 0 0}
+ html.compact-radar #landscapeRadarSummary{display:flex;grid-column:3;grid-row:1/4;flex-direction:column;gap:10px;min-height:0;max-height:100%;padding:10px;border:1px solid #234052;border-radius:9px;background:#09121d;overflow:auto}
+ html.compact-radar #landscapeRadarSummary div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 0 0;border-top:1px solid #263e50}
+ html.compact-radar #landscapeRadarSummary div:first-child{border:0;padding-top:0}
+ html.compact-radar #landscapeRadarSummary div:first-child small{font-size:16px;color:#9ef5ff;font-weight:650}
+ html.compact-radar #landscapeRadarSummary .desktop-extra{display:flex!important}
+ html.compact-radar #landscapeRadarSummary small{font-size:12px;color:#a5bdce}
+ html.compact-radar #landscapeRadarSummary b{font-size:19px;color:#e1f4ff}
+ html.compact-radar #stage .heads{font-size:12px}
+ html.compact-radar #stage .bars{width:100%;max-width:1050px;align-self:center;gap:4px;padding:5px 0}
+ html.compact-radar #stage .bar{height:clamp(10px,3.5dvh,24px)}
+ html.compact-radar #stage .tag{font-size:clamp(10px,1.2vw,14px)}
+ html.compact-radar #stage .tag img{width:17px;height:17px}
+ html.compact-radar.details-open #radarMore{grid-column:2;grid-row:1/4;align-self:stretch}
+}
+</style><style>
+/* Desktop option A: one centered control strip above either visualization. */
+@media (min-width:1000px) and (min-height:400px){
+ html.compact-radar main{grid-template-rows:auto auto minmax(0,1fr);gap:5px 14px;padding:5px 10px}
+ html.compact-radar #radarControls{grid-column:1/-1;grid-row:1;justify-self:center;align-self:start;display:flex;flex-direction:row;align-items:center;justify-content:center;flex-wrap:nowrap;width:max-content;max-width:100%;gap:10px;padding:4px 7px}
+ html.compact-radar #radarControls nav{width:max-content;flex:0 0 auto;gap:4px}
+ html.compact-radar #radarControls nav+nav{border-left:1px solid #234052;padding-left:10px}
+ html.compact-radar #radarControls button{flex:0 0 auto;width:auto;min-width:max-content;min-height:30px;padding:4px 13px;white-space:nowrap;box-sizing:border-box;font-size:12px}
+ html.compact-radar #stage{grid-column:2;grid-row:2/4;align-self:stretch;min-height:0;height:100%}
+ html.compact-radar #status{grid-column:3;grid-row:2;align-self:start;max-height:none;padding:4px 5px}
+ html.compact-radar #landscapeRadarSummary{grid-column:3;grid-row:3;align-self:start}
+ html.compact-radar.details-open #radarMore{grid-column:2;grid-row:2/4}
+}
+</style><style>
+/* Labels follow the same V14 phase as the glass, without changing layout or hit targets.
+   All motion is disabled for unknown states, pause, and reduced-motion preferences. */
+.bubble.sonar-orb:not([data-sonar-level="unknown"])>img{animation:sonar-logo-breath var(--sonar-period,6s) ease-in-out infinite;transform-origin:center}
+.bubble.sonar-orb:not([data-sonar-level="unknown"])>b,
+.bubble.sonar-orb:not([data-sonar-level="unknown"])>span{animation:sonar-text-breath var(--sonar-period,6s) ease-in-out infinite;transform-origin:center}
+@keyframes sonar-logo-breath{0%,100%{transform:scale(var(--logo-low,1))}50%{transform:scale(var(--logo-high,1))}}
+@keyframes sonar-text-breath{0%,100%{transform:scale(var(--text-low,1))}50%{transform:scale(var(--text-high,1))}}
+.stage.paused .bubble.sonar-orb>img,.stage.paused .bubble.sonar-orb>b,.stage.paused .bubble.sonar-orb>span{animation-play-state:paused}
+@media (min-width:1000px) and (hover:hover) and (pointer:fine){
+ .bubble:not(.neg):not(.anchor):not(.unknown) .orb{box-shadow:0 0 .48em rgb(var(--rim)/.78),0 0 1.8em rgb(var(--rim)/.39),0 0 2.6em rgb(var(--rim)/.13)}
+ .bubble.neg:not(.anchor) .orb{box-shadow:0 0 .46em #ff0dbdbb,0 .35em 1.32em #d2002b68,0 -.12em 1.58em #b408ed4d}
+ .bubble.anchor .orb{box-shadow:0 0 .24em #afd6ff99,-.16em .12em .92em #c409ff80,.2em -.12em .86em #008fffaa}
+ .orbit .lighting{filter:brightness(1.18) saturate(1.08)}
+ .bubble.sonar-orb:not([data-sonar-level="unknown"])>img{animation-name:sonar-desktop-logo}
+ .bubble.sonar-orb:not([data-sonar-level="unknown"])>b,.bubble.sonar-orb:not([data-sonar-level="unknown"])>span{animation-name:sonar-desktop-text}
+ @keyframes sonar-desktop-logo{0%,100%{transform:scale(var(--logo-low,1));filter:drop-shadow(0 0 0 transparent)}50%{transform:scale(var(--logo-high,1));filter:drop-shadow(0 0 2px rgb(var(--rim)/.4))}}
+ /* Preserve Jito's existing logo contrast treatment. */
+ .bubble[data-asset="JTO"].sonar-orb:not([data-sonar-level="unknown"])>img{animation-name:sonar-logo-breath}
+ @keyframes sonar-desktop-text{0%,100%{transform:scale(var(--text-low,1));text-shadow:0 1px 3px #000,0 0 4px #000}50%{transform:scale(var(--text-high,1));text-shadow:0 1px 3px #000,0 0 5px rgb(var(--rim)/.35)}}
+}
+@media(prefers-reduced-motion:reduce){
+ .bubble.sonar-orb>img,.bubble.sonar-orb>b,.bubble.sonar-orb>span{animation:none!important;transform:none!important}
+}
+</style><style>
+/* Volume brightness: fixed footprint, color family encodes performance, shade encodes turnover. */
+.turnover-vessel{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;display:none}
+.bubble.turnover-plasma[data-plasma-present="true"] .turnover-vessel{display:block}
+.turnover-cloud{position:absolute;left:50%;top:50%;width:var(--plasma-diameter,100%);height:var(--plasma-diameter,100%);transform:translate(-50%,-50%);border-radius:50%;isolation:isolate;overflow:hidden;--cloud-mask:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22cloud%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.018%20.038%22%20numOctaves%3D%224%22%20seed%3D%2217%22%20result%3D%22n%22%2F%3E%3CfeColorMatrix%20in%3D%22n%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%202.8%202.8%202.8%200%20-3.9%22%2F%3E%3C%2Ffilter%3E%3CradialGradient%20id%3D%22fade%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.65%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22black%22%2F%3E%3C%2FradialGradient%3E%3Cmask%20id%3D%22m%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23fade%29%22%2F%3E%3C%2Fmask%3E%3ClinearGradient%20id%3D%22color%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffffff%22%2F%3E%3Cstop%20offset%3D%22.42%22%20stop-color%3D%22%23ffffff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23ffffff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffffff%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22noise%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20filter%3D%22url%28%23cloud%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23color%29%22%20mask%3D%22url%28%23noise%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');
+background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(--volume-fill)*.6)) 0%,rgba(var(--volume-rgb),var(--volume-fill)) 40%,rgba(var(--volume-rgb),var(--volume-fill)) 78%,rgba(var(--volume-rgb),calc(var(--volume-fill)*.65)) 94%,transparent 100%);
+-webkit-mask-image:radial-gradient(circle closest-side,#000 0%,#000 78%,#000e 90%,#0008 97%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 0%,#000 78%,#000e 90%,#0008 97%,transparent 100%);}
+.turnover-cloud::before,.turnover-cloud::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgb(var(--volume-rgb));-webkit-mask:var(--cloud-mask) center/100% 100% no-repeat;mask:var(--cloud-mask) center/100% 100% no-repeat;opacity:var(--volume-light);mix-blend-mode:screen;animation:turnover-swirl 12s linear infinite}
+.turnover-cloud::after{inset:0;opacity:calc(var(--volume-light)*.55);animation:turnover-swirl-secondary 19s linear infinite}
+@keyframes turnover-swirl-secondary{from{transform:rotate(110deg)}to{transform:rotate(-250deg)}}
+@keyframes turnover-swirl{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.bubble.turnover-plasma>b,.bubble.turnover-plasma>span{position:relative;text-shadow:0 1px 3px #000,0 0 5px #000,0 0 8px #000}
+.bubble.turnover-plasma>span{color:#f1f8ff}
+.stage.paused .turnover-cloud::before,.stage.paused .turnover-cloud::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.turnover-cloud::before,.turnover-cloud::after{animation:none!important}}
+</style><style>
+/* Performance magnitude controls only the existing corona's strength and reach.
+   Inner gas, glass sizing, pulse timing, touch areas and SOL centerpiece are unchanged. */
+.bubble.performance-corona .corona>i:first-child::before{opacity:var(--flare-primary,1);filter:brightness(var(--flare-light,1))}
+.bubble.performance-corona .corona>i:nth-child(2)::before{opacity:var(--flare-secondary,1);transform:scale(var(--flare-reach,1));transform-origin:center;filter:brightness(var(--flare-light,1))}
+.bubble.performance-corona .corona>i::before{transition:opacity .45s ease,transform .45s ease,filter .45s ease}
+.stage.paused .bubble.performance-corona .corona>i::before{transition:none}
+@media(prefers-reduced-motion:reduce){.bubble.performance-corona .corona>i::before{transition:none!important}}
+</style><style>
+/* Extended plasma tongues remain attached to the moving glass rim. */
+.performance-tongues{display:none;position:absolute;left:-40%;top:-40%;width:180%;height:180%;overflow:visible;pointer-events:none;--tongue-color:#25dfff;--tongue-hot:#d2ffff}
+.bubble.neg .performance-tongues{--tongue-color:#ff176e;--tongue-hot:#ffd0ed}
+.bubble.performance-corona .performance-tongues{display:block;opacity:var(--tongue-opacity,0);animation:performance-flare-sway 8s ease-in-out infinite;transform-origin:50% 50%}
+.performance-tongues path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.performance-tongues .flare-soft{stroke:var(--tongue-color);stroke-width:calc(var(--tongue-width,1)*3);opacity:.64;filter:blur(1.4px)}
+.performance-tongues .flare-hot{stroke:var(--tongue-hot);stroke-width:var(--tongue-width,1);opacity:.9}
+.performance-tongues .flare-fork{stroke:var(--tongue-color);stroke-width:calc(var(--tongue-width,1)*.8);opacity:.8}
+@keyframes performance-flare-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.stage.paused .performance-tongues{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.performance-tongues{animation:none!important}}
+</style><style>
+/* Static, transparent per-token artwork. No nested image affected by JTO logo styles. */
+.bubble .orb>.symmetric-corona{position:absolute;inset:-50%;width:200%;height:200%;border:0;margin:0;padding:0;background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;pointer-events:none;animation:none!important;transform:none;filter:none}
+.bubble .orb>.symmetric-corona[hidden],.bubble .orb>.performance-tongues[hidden]{display:none!important}
+.bubble.performance-corona:not([data-corona-style="tendrils"]) .corona>i,.bubble.performance-corona:not([data-corona-style="tendrils"]) .orb::after{animation:none!important}
+.bubble.performance-corona:not([data-corona-style="tendrils"]) .corona{opacity:.40}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1103,6 +1239,315 @@ html.compact-radar #radarMore>small{font-size:10px}
     function logo(a) {
       return a.logo ? '<img alt="" src="' + esc(a.logo) + '" onerror="this.style.display=\'none\'">' : "";
     }
+    const sonarStates = new Map();
+    let sonarAsOf = null;
+    const sonarLabels = ["Tight","Compressing","Near range","Expanding","Expanded"];
+    const sonarProfiles = [
+      {lo:.64,hi:.82,seconds:4.5},
+      {lo:.74,hi:.94,seconds:5.5},
+      {lo:.86,hi:1.03,seconds:7},
+      {lo:.82,hi:1.15,seconds:4},
+      {lo:.91,hi:1.24,seconds:3.3}
+    ];
+    function sonarState(symbol){return snapshot?null:sonarStates.get(symbol)||null}
+    function applyVolumePlasma(b,a){
+      const enabled=view==="Orbit"&&!snapshot&&metric==="Volume activity";
+      const known=Number.isFinite(a.vol)&&a.vol>=0;
+      const percent=known?a.vol:0;
+      // Fixed, comparable visual scale: 0–50% daily turnover, saturated above 50%.
+      const intensity=Math.min(1,percent/50);
+      b.classList.toggle("turnover-plasma",enabled);
+      b.style.setProperty("--plasma-diameter","100%");
+      const palettes=a.n==="SOL"?[[57,19,133],[213,117,255]]:!Number.isFinite(a.v)||a.v===0?[[43,39,100],[172,157,255]]:a.v<0?[[151,0,35],[255,34,205]]:[[19,47,204],[0,245,255]];
+      const mix=(a,b)=>a.map((c,i)=>Math.round(c+(b[i]-c)*intensity)).join(",");
+      b.style.setProperty("--volume-rgb",mix(palettes[0],palettes[1]));
+      b.style.setProperty("--volume-light",String(.52+.48*intensity));
+      b.style.setProperty("--volume-fill",String(.22+.63*intensity));
+      b.dataset.plasmaTone=a.n==="SOL"?"anchor":!Number.isFinite(a.v)||a.v===0?"neutral":a.v<0?"negative":"positive";
+      b.dataset.plasmaPresent=String(enabled&&known&&percent>0);
+      if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · "+(a.n==="SOL"?"SOL benchmark":Number.isFinite(a.v)?"Relative performance "+fmt(a.v):"Relative performance unavailable")+(known&&a.vol>=50?" · maximum gas intensity (50%+ turnover)":"");b.setAttribute("aria-label",info);b.title=info;}
+    }
+    // Review links only. The approved original tendrils remain the default.
+    // Approved hackathon collection. A UTC day selects one style for all tokens.
+    const symmetricStyles=["tendrils","vortex","tempest"];
+    const dramaticStyles=["tempest","cosmic","wings","shards","photon"];
+    let coronaOverride=null;
+    try{
+      const requested=new URLSearchParams(window.parent!==window?window.parent.location.search:window.location.search).get("corona");
+      if(symmetricStyles.includes(requested))coronaOverride=requested;
+    }catch{}
+    const coronaEpoch=Date.UTC(2026,11,11);
+    const dailyCorona=(now=Date.now())=>coronaOverride||symmetricStyles[((Math.floor((now-coronaEpoch)/86400000)%3)+3)%3];
+    let symmetricStyle=dailyCorona();
+    function checkCoronaDay(){const next=dailyCorona();if(next!==symmetricStyle){symmetricStyle=next;draw();}}
+    const symmetricCache=new Map();
+    function dramaticGeometry(style,E,bearing,c,deep,hot,warm){
+ const tau=2*Math.PI,q=(u,v)=>[100+u*Math.cos(bearing)-v*Math.sin(bearing),100+u*Math.sin(bearing)+v*Math.cos(bearing)].map(x=>x.toFixed(2)).join(" "),p=(r,t)=>q(r*Math.cos(t),r*Math.sin(t)),poly=pts=>"M "+pts.join(" L ")+" Z",bloom=[],body=[],detail=[];
+ const path=(d,col,w,a=1)=>'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" opacity="'+a+'" stroke-linecap="round" stroke-linejoin="round"/>';
+ const fill=(d,col,a=1)=>'<path d="'+d+'" fill="'+col+'" opacity="'+a+'"/>';
+ const glow=(d,w,a=1,col=c)=>{bloom.push(path(d,col,w*4.2,a*.72));body.push(path(d,col,w*1.8,a*.95));detail.push(path(d,hot,w*.55,a));};
+ const ribbon=(curve,width,col,opacity=1)=>{const top=[],bottom=[],crest=[];for(let j=0;j<=40;j++){const t=j/40,w=width*Math.pow(Math.max(0,Math.sin(Math.PI*t)),.8);top.push(curve(t,w));bottom.push(curve(t,-w));crest.push(curve(t,w*.42));}const d=poly(top.concat(bottom.reverse()));bloom.push(fill(d,col,opacity*.8));body.push(fill(d,col,opacity*.65));glow("M "+crest.join(" L "),.46+.65*E,opacity,col);};
+ if(style==="tempest"||style==="cosmic"){
+   const n=style==="tempest"?2+Math.floor(3*E):2+Math.floor(2*E);
+   for(let k=0;k<n;k++){
+     const t0=k*tau/n-.8,span=style==="tempest"?1.8+1.1*E:3.3+1.25*E,reach=8+30*E;
+     const curve=(u,w)=>{const t=t0+span*u,r=48+reach*Math.pow(u,.87),off=7*E*u;return q(off+(r+w)*Math.cos(t),(r+w)*Math.sin(t));};
+     ribbon(curve,(style==="tempest"?2.8:4.2)+6*E,k%2?deep:c,.94);
+     for(let j=0;j<2+Math.floor(3*E);j++){const pts=[];for(let m=0;m<=24;m++){const u=m/24,t=t0+span*u+(j+1)*.055*Math.sin(Math.PI*u),r=48+reach*Math.pow(u,.87)+j*2.1*Math.sin(Math.PI*u);pts.push(q(7*E*u+r*Math.cos(t),r*Math.sin(t)));}glow("M "+pts.join(" L "),.20+.28*E,.52,style==="tempest"&&j%2===0?warm:c);}
+     if(style==="tempest"&&E>.27)for(let j=0;j<3;j++){const t=t0+span*(.4+j*.13),r=48+reach*(.4+j*.13);glow("M "+p(r,t)+" Q "+p(r+8*E,t+.16)+" "+p(Math.min(94,r+15*E),t+.34),.36+.35*E,.85,j===1?warm:c);}
+   }
+ }else if(style==="wings"){
+   const n=3+Math.floor(5*E);
+   for(const side of [-1,1])for(let k=n-1;k>=0;k--){const f=(k+1)/n,ang=side*(.23+1.12*f),u0=48*Math.cos(ang),v0=48*Math.sin(ang),du=(9+34*E)*(.55+.45*f),dv=(6+23*E)*f;
+     ribbon((t,w)=>q(u0+du*t+4*E*Math.sin(Math.PI*t)+w*.45,v0+side*(dv*t+10*E*Math.sin(Math.PI*t)+w)),(1.9+5.8*E)*(.70+.30*f),k%3===0?deep:c,.96-.24*f);}
+ }else if(style==="shards"){
+   const n=6+Math.floor(8*E);
+   for(let k=0;k<n;k++){const t=k*tau/n,outer=(1+Math.cos(t))/2,len=(4+37*E)*(.36+.64*outer)*(.62+.38*Math.abs(Math.cos(k*2.39))),w=.08+.09*E,sweep=.10*Math.sin(t),l=p(47,t-w),r=p(47,t+w),sl=p(49+len*.57,t-w*1.2+sweep),sr=p(49+len*.57,t+w*1.2+sweep),tip=p(49+len,t+sweep),ridge=p(49+len*.28,t),d=poly([l,sl,tip,sr,r]);bloom.push(fill(d,c,.85));body.push(fill(d,c,.72),fill(poly([l,sl,tip,ridge]),hot,.58),fill(poly([r,sr,tip,ridge]),deep,.72));detail.push(path(d,hot,.75,.96),path("M "+l+" L "+ridge+" L "+tip+" M "+ridge+" L "+r,hot,.52,.95));}
+ }else if(style==="photon"){
+   const n=2+Math.floor(4*E);
+   for(let k=0;k<n;k++){const f=(k+1)/n,t0=-1.65+k*.34,span=3.7+.7*E,rx=52+(6+30*E)*f,ry=40+(5+14*E)*f,off=(4+10*E)*f,tilt=.47; ribbon((u,w)=>{const t=t0+span*u,x=(rx+w)*Math.cos(t),y=(ry+w*.65)*Math.sin(t);return q(off+x*Math.cos(tilt)-y*Math.sin(tilt),x*Math.sin(tilt)+y*Math.cos(tilt));},(1.5+4.4*E)*(1-.42*f),k%3===0?deep:c,.95-.25*f);}
+ }
+ return {bloom,body,detail};
+}
+    function symmetricCoronaSvg(style,e,negative,rayCount=0,bearing=0){
+ const tau=Math.PI*2,c=negative?"#ff1788":"#00dfff",hot=negative?"#fff1fa":"#eaffff",deep=negative?"#9610e0":"#164dff",warm=negative?"#ff4827":"#53a8ff";
+ const p=(r,t)=>[100+r*Math.cos(t),100+r*Math.sin(t)].map(x=>x.toFixed(2)).join(" ");
+ const path=(d,stroke,w,op=1)=>'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" opacity="'+op+'" stroke-linecap="round" stroke-linejoin="round"/>';
+ const fill=(d,color,op=1)=>'<path d="'+d+'" fill="'+color+'" opacity="'+op+'"/>';
+ const poly=pts=>"M "+pts.join(" L ")+" Z";
+ const bloom=[],body=[],detail=[];
+ const glow=(d,w,op=1,hue=c)=>{bloom.push(path(d,hue,w*4.8,op*.7));body.push(path(d,hue,w*1.85,op*.93));detail.push(path(d,hot,w*.62,op));};
+ const E=Math.max(0,Math.min(1,e));
+ const defs='<defs><filter id="b" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="wide" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="5"/></filter><radialGradient id="flame" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="90"><stop offset=".52" stop-color="'+hot+'" stop-opacity=".92"/><stop offset=".60" stop-color="'+c+'"/><stop offset=".72" stop-color="'+warm+'" stop-opacity=".92"/><stop offset=".86" stop-color="'+deep+'" stop-opacity=".55"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="90"><stop offset=".53" stop-color="'+hot+'"/><stop offset=".61" stop-color="'+c+'"/><stop offset=".79" stop-color="'+c+'" stop-opacity=".7"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient><radialGradient id="mist"><stop offset=".52" stop-color="'+c+'" stop-opacity="0"/><stop offset=".60" stop-color="'+c+'" stop-opacity=".35"/><stop offset=".78" stop-color="'+deep+'" stop-opacity=".12"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient></defs>';
+ if(dramaticStyles.includes(style)){
+   const art=dramaticGeometry(style,E,bearing,c,deep,hot,warm);bloom.push(...art.bloom);body.push(...art.body);detail.push(...art.detail);
+ }else if(style==="solar"){
+   // Twelve evenly spaced sectors, each with an organic tapered flame, not a magnetic loop.
+   const n=12;
+   for(let k=0;k<n;k++){
+     const t=k*tau/n,reach=(5+30*E)*(.75+.25*Math.abs(Math.cos(k*2.61799))),w=.105+.07*E,tip=50+reach;
+     const d="M "+p(48,t-w)+" C "+p(55+reach*.30,t-w*1.8)+" "+p(tip-4,t-.15)+" "+p(tip,t+.025)+" C "+p(tip-8,t+.06)+" "+p(55+reach*.36,t+w*1.6)+" "+p(48,t+w)+" Z";
+     bloom.push(fill(d,c,.9));body.push(fill(d,"url(#flame)",.94));
+     const crest="M "+p(48,t-.03)+" Q "+p(51+reach*.55,t-.12)+" "+p(tip-3,t+.025);
+     glow(crest,.48+.7*E,.82);
+     if(E>.38){const d2="M "+p(49+reach*.30,t-.04)+" Q "+p(49+reach*.65,t+.10)+" "+p(49+reach*.80,t+.19);glow(d2,.34+.4*E,.70,warm);}
+   }
+ }else if(style==="pulsar"||style==="crystal"||style==="magnetic"){
+   // Sideways geometry uses the same token-local coordinate transform as the approved ripples.
+   const q=(u,v)=>[100+u*Math.cos(bearing)-v*Math.sin(bearing),100+u*Math.sin(bearing)+v*Math.cos(bearing)].map(x=>x.toFixed(2)).join(" ");
+   if(style==="pulsar"){
+     const n=Math.max(6,Math.min(22,Math.round(rayCount)));
+     for(let k=0;k<n;k++){
+       const t=k*tau/n,outer=(1+Math.cos(t))/2,rank=k%3===0?1:k%3===1?.82:.68;
+       const reach=(5+33*E)*rank*(.30+.70*outer);
+       const root=q(49*Math.cos(t),49*Math.sin(t));
+       const tip=q((49+reach)*Math.cos(t)+5*E*outer,(49+reach)*Math.sin(t)*(1+.12*outer));
+       const w=.020+.016*E;
+       const d=poly([q(48*Math.cos(t-w),48*Math.sin(t-w)),q((49+reach*.28)*Math.cos(t-w*.55),(49+reach*.28)*Math.sin(t-w*.55)),tip,q((49+reach*.28)*Math.cos(t+w*.55),(49+reach*.28)*Math.sin(t+w*.55)),q(48*Math.cos(t+w),48*Math.sin(t+w))]);
+       bloom.push(fill(d,c,.75));body.push(fill(d,"url(#beam)",.98));
+       detail.push(path("M "+root+" L "+tip,hot,.36+.55*E,.88));
+     }
+   }else if(style==="magnetic"){
+     // Two elongated, open sideways fans, with staggered offsets rather than closed rings.
+     const n=3+Math.floor(5*E);
+     for(const side of [-1,1])for(let k=0;k<n;k++){
+       const f=(k+1)/n,theta=.32+1.12*f,foot=49*Math.cos(theta),spread=49*Math.sin(theta);
+       const reach=49+(12+30*E)*f,wide=spread+(9+14*E)*f;
+       const d="M "+q(foot,side*spread)+" C "+q(foot+16,side*wide)+" "+q(reach,side*wide*.90)+" "+q(reach,side*wide*.37)+" C "+q(reach+3,side*wide*.12)+" "+q(60+5*f,side*(3+7*f))+" "+q(49,side*(2+4*f));
+       const hue=k%3===0?deep:c,alpha=.94-.44*f;
+       bloom.push(path(d,hue,4.1,alpha*.7));body.push(path(d,hue,1.3+.6*E,alpha));detail.push(path(d,hot,.48+.25*E,alpha));
+     }
+   }else{
+     // Faceted shards fan to either side of the outward axis, with no SOL-facing crown.
+     const n=5+Math.floor(5*E);
+     for(let k=0;k<n;k++){
+       const t=-1.26+2.52*(k+.5)/n,rank=.64+.36*Math.abs(Math.cos(k*2.11)),len=(9+36*E)*rank;
+       const w=.065+.08*E,sweep=.16*Math.sin(t),r=49+len;
+       const loc=(rad,ang)=>q(rad*Math.cos(ang)+Math.max(0,rad-49)*.10,rad*Math.sin(ang));
+       const l=loc(47,t-w),rr=loc(47,t+w),sl=loc(49+len*.62,t-w*1.4+sweep*.4),sr=loc(49+len*.62,t+w*1.4+sweep*.4),tip=loc(r,t+sweep),ridge=loc(49+len*.35,t+sweep*.3);
+       const d=poly([l,sl,tip,sr,rr]);
+       bloom.push(fill(d,c,.76));body.push(fill(d,"url(#flame)",.9));
+       body.push(fill(poly([l,sl,tip,ridge]),hot,.42),fill(poly([rr,sr,tip,ridge]),deep,.62));
+       detail.push(path(d,hot,.72,.96),path("M "+l+" L "+ridge+" L "+tip+" M "+ridge+" L "+rr,hot,.50,.88));
+     }
+   }
+ }else if(style==="waves"){
+   // Open sideways wave bands, expanding toward the outside of the orbit.
+   // Each band has its own tapered tips and follows the glass, not a global field.
+   const q=(u,v)=>[100+u*Math.cos(bearing)-v*Math.sin(bearing),100+u*Math.sin(bearing)+v*Math.cos(bearing)].map(x=>x.toFixed(2)).join(" ");
+   const count=2+Math.floor(5*E);
+   for(let k=0;k<count;k++){
+     const f=(k+1)/count,offset=(5+16*E)*f,rx=49+(4+13*E)*f,ry=50+(5+22*E)*f;
+     const span=1.55+.44*E,top=[],bottom=[],coreTop=[],coreBottom=[];
+     for(let j=0;j<=64;j++){
+       const u=j/64,t=(u-.5)*2*span+.12*f;
+       const envelope=Math.pow(Math.sin(Math.PI*u),.8);
+       const width=(.9+2.6*E)*(1-.30*f)*envelope;
+       const wave=(1+3.6*E)*f*Math.sin(t*2.15+.7*f);
+       const pos=(d)=>q(offset+(rx+wave+d)*Math.cos(t),(ry+wave+d)*Math.sin(t));
+       top.push(pos(width));bottom.push(pos(-width));
+       coreTop.push(pos(width*.18));coreBottom.push(pos(-width*.18));
+     }
+     const d=poly(top.concat(bottom.reverse())),core=poly(coreTop.concat(coreBottom.reverse()));
+     const hue=k%3===2?deep:c,alpha=.95-.42*f;
+     bloom.push(fill(d,hue,alpha*.85));body.push(fill(d,hue,alpha*.78));
+     detail.push(fill(core,hot,alpha*.97));
+   }
+ }else if(style==="ripples"||style==="vortex"){
+   // Sideways means a progressive outward offset and tangential stretch
+   // around each glass sphere, not a connection between assets.
+   const q=(u,v)=>[100+u*Math.cos(bearing)-v*Math.sin(bearing),100+u*Math.sin(bearing)+v*Math.cos(bearing)].map(x=>x.toFixed(2)).join(" ");
+   if(style==="ripples"){
+     const n=1+Math.floor(5*E);
+     for(let k=0;k<n;k++){
+       const f=(k+1)/n,offset=(4+15*E)*f,rx=51+(5+13*E)*f,ry=52+(7+21*E)*f;
+       const pts=[];
+       // Shift the center outward, spread the outer curves sideways.
+       for(let j=0;j<=96;j++){const t=j*tau/96;pts.push(q(offset+rx*Math.cos(t),ry*Math.sin(t)));}
+       const d=poly(pts),hue=k%2?deep:c,alpha=.96-.45*f,w=.65+.9*E;
+       bloom.push(path(d,hue,w*4.8,alpha*.75));body.push(path(d,hue,w*1.65,alpha));detail.push(path(d,hot,w*.5,alpha*.94));
+     }
+   }else{
+     // Three broad tapered swirls, offset toward the outside of the orbit.
+     const n=3+Math.floor(2*E);
+     for(let k=0;k<n;k++){
+       const base=k*tau/n,top=[],bottom=[],crest=[];
+       for(let j=0;j<=48;j++){
+         const u=j/48,t=base+u*(2.2+.65*E),r=49+(8+21*E)*u,offset=(4+9*E)*u;
+         const width=(2+8*E)*Math.sin(Math.PI*u);
+         const loc=(rr)=>q(offset+rr*Math.cos(t),(1+.12*u)*rr*Math.sin(t));
+         top.push(loc(r+width));bottom.push(loc(r));crest.push(loc(r+width*.76));
+       }
+       const d=poly(top.concat(bottom.reverse())),hue=k%2?deep:c;
+       bloom.push(fill(d,hue,.92));body.push(fill(d,"url(#flame)",.96));
+       glow("M "+crest.join(" L "),.70+1.15*E,.95,hue);
+     }
+   }
+ }
+
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">'+defs+'<circle cx="100" cy="100" r="89" fill="url(#mist)" opacity="'+(.22+.28*E)+'"/><g filter="url(#wide)" opacity=".65">'+bloom.join("")+'</g><g filter="url(#b)">'+bloom.join("")+'</g>'+body.join("")+detail.join("")+'</svg>';
+}
+    // Visual-only response; never feed this into values, rankings or orbit positioning.
+    function amplifiedPerformance(value){
+      const x=Math.abs(value);
+      if(!Number.isFinite(x))return 0;
+      const knots=[[0,0],[3,5],[4,7],[5,9],[7,11],[20,30],[30,50]];
+      for(let i=1;i<knots.length;i++){
+        const [a,b]=knots[i-1],[c,d]=knots[i];
+        if(x<=c)return b+(d-b)*(x-a)/(c-a);
+      }
+      return 50;
+    }
+    // Preserve the old artwork's geometry ceiling; give exceptional moves
+    // a bounded additional brightness and reach without more SVG paths.
+    function flareHeadroom(value,cap){
+      return Math.max(0,Math.min(1,(value-cap)/(50-cap)));
+    }
+    function applySymmetricCorona(b,a,enabled,strength,energy,visualReturn){
+      const layer=b.querySelector(".symmetric-corona"),original=b.querySelector(".performance-tongues");
+      if(!layer||!original)return;
+      original.hidden=true;
+      layer.hidden=!enabled||strength===0;
+      if(layer.hidden)return;
+      const isPulsar=symmetricStyle==="pulsar",cap=({"24H":10,"7D":20,"30D":40})[period]||10;
+      const dramatic=dramaticStyles.includes(symmetricStyle);
+      const visualEnergy=dramatic?Math.pow(Math.min(1,visualReturn/cap),.82):isPulsar?Math.sqrt(Math.min(1,visualReturn/cap)):energy;
+      const headroom=flareHeadroom(visualReturn,dramatic||isPulsar?cap:10);
+      layer.style.filter=headroom>0?'brightness('+ (1+.45*headroom) +')':'none';
+      layer.style.scale=String(1+.10*headroom);
+      const rays=isPulsar?Math.round(6+16*visualEnergy):0;
+      const angled=dramatic||["vortex","ripples","magnetic","crystal","pulsar","waves"].includes(symmetricStyle);
+      const bearing=angled?Math.atan2(Number(b.dataset.orbitY)-50,Number(b.dataset.orbitX)-50):0;
+      const step=Math.max(1,Math.round(visualEnergy*24)),key=symmetricStyle+":"+step+":"+rays+":"+(a.v<0?"neg":"pos")+":"+bearing.toFixed(3);
+      if(layer.dataset.key!==key){
+        let uri=symmetricCache.get(key);
+        if(!uri){uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(symmetricCoronaSvg(symmetricStyle,step/24,a.v<0,rays,bearing));if(symmetricCache.size>=256)symmetricCache.clear();symmetricCache.set(key,uri);}
+        layer.style.backgroundImage='url("'+uri+'")';
+        layer.dataset.key=key;
+      }
+      layer.style.opacity=String(dramatic?Math.min(1,.10+visualEnergy*1.28):Math.min(1,.08+visualEnergy*1.25));
+    }
+    // Seven magnitude bands; the 24H view uses the amplified value, both signs symmetrically.
+    const tendrilBands=[
+      {min:0,label:"Really small",count:2,reach:7,energy:.12,opacity:.38,width:.85,forks:0},
+      {min:1,label:"Small",count:4,reach:12,energy:.25,opacity:.57,width:1.02,forks:0},
+      {min:4,label:"Medium",count:6,reach:18,energy:.40,opacity:.73,width:1.18,forks:0},
+      {min:8,label:"Large",count:9,reach:24,energy:.55,opacity:.84,width:1.32,forks:3},
+      {min:12,label:"High",count:13,reach:29,energy:.70,opacity:.92,width:1.45,forks:6},
+      {min:20,label:"Extremely high",count:19,reach:35,energy:.86,opacity:.97,width:1.55,forks:13},
+      {min:30,label:"Insanely high",count:26,reach:41,energy:1,opacity:1,width:1.65,forks:26}
+    ];
+    function tendrilBand(value){
+      const x=Math.abs(value);
+      for(let i=tendrilBands.length-1;i>=0;i--)if(x>=tendrilBands[i].min)return tendrilBands[i];
+      return tendrilBands[0];
+    }
+    function applyPerformanceCorona(b,a){
+      const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
+      b.classList.toggle("performance-corona",enabled);
+      // Same amplified magnitude for both signs, with original style-specific geometry caps.
+      const visualReturn=enabled?amplifiedPerformance(a.v):0;
+      const headroom=flareHeadroom(visualReturn,10);
+      const strength=Math.min(1,visualReturn/10);
+      // Daily moves use the amplified value; weekly and monthly preserve the approved raw bands.
+      const band=tendrilBand(period==="24H"?visualReturn:a.v),isTendrils=symmetricStyle==="tendrils";
+      const energy=isTendrils?(enabled&&visualReturn>0?band.energy:0):Math.sqrt(strength);
+      b.style.setProperty("--flare-primary",String(.55+.45*energy));
+      b.style.setProperty("--flare-secondary",String(.12+.88*energy));
+      b.style.setProperty("--flare-reach",String(1+.12*energy+.06*headroom));
+      b.style.setProperty("--flare-light",String(1+.6*energy+.45*headroom));
+      b.dataset.coronaStyle=symmetricStyle;
+      if(symmetricStyle!=="tendrils"){applySymmetricCorona(b,a,enabled,strength,energy,visualReturn);return;}
+      const alternate=b.querySelector(".symmetric-corona");if(alternate)alternate.hidden=true;
+      const original=b.querySelector(".performance-tongues");if(original)original.hidden=false;
+      // Distinct, rim-anchored plasma tongues. Deterministic geometry, not random price motion.
+      const layer=b.querySelector(".performance-tongues");
+      if(layer){
+        const key=enabled&&visualReturn>0?band.label+":"+(a.v<0?"neg":"pos"):"off";
+        if(layer.dataset.key!==key){
+          layer.dataset.key=key;
+          if(!enabled||strength===0){layer.replaceChildren();}
+          else{
+            const n=band.count, seed=Object.keys(ids).indexOf(a.n)*.71;
+            const polar=(r,angle)=>[50+r*Math.cos(angle),50+r*Math.sin(angle)].map(x=>x.toFixed(2)).join(" ");
+            const paths=[];
+            for(let k=0;k<n;k++){
+              const angle=2*Math.PI*k/n+seed+.16*Math.sin(k*2.7+seed);
+              const reach=band.reach*(.65+.35*Math.abs(Math.sin(k*1.91+seed)));
+              const bend=.10*Math.sin(k*2.31+seed);
+              const d="M "+polar(47,angle)+" C "+polar(54+reach*.12,angle+bend)+" "+polar(49+reach*.68,angle-bend*.55)+" "+polar(50+reach,angle+bend*.35);
+              paths.push('<path class="flare-soft" d="'+d+'"/><path class="flare-hot" d="'+d+'"/>');
+              if(Math.floor((k+1)*band.forks/n)>Math.floor(k*band.forks/n)){const fork="M "+polar(49+reach*.36,angle+bend*.2)+" Q "+polar(50+reach*.65,angle+.12)+" "+polar(50+reach*.82,angle+.23);paths.push('<path class="flare-fork" d="'+fork+'"/>');}
+            }
+            layer.innerHTML=paths.join("");
+          }
+        }
+        layer.style.setProperty("--tongue-opacity",String(enabled&&visualReturn>0?band.opacity:0));
+        layer.style.setProperty("--tongue-width",String(band.width));
+        layer.style.scale="1";
+      }
+      if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · Corona: "+fmt(a.v)+" vs SOL"+(visualReturn>0?" · "+band.label+" intensity ("+band.count+" tendrils)":"");b.setAttribute("aria-label",info);b.title=info;}
+    }
+    function applySonarVisual(b,a){
+      const state=sonarState(a.n),on=view==="Orbit"&&!snapshot;
+      b.classList.toggle("sonar-orb",on);
+      if(!on){b.removeAttribute("data-sonar-level");b.querySelector("span").textContent=fmtRadar(val(a));b.setAttribute("aria-label",a.n+" "+fmtRadar(val(a)));b.removeAttribute("title");return;}
+      const profile=state&&sonarProfiles[state.level];
+      b.dataset.sonarLevel=profile?String(state.level):"unknown";
+      const isCore=a.n==="SOL",lo=profile?(isCore?Math.max(.84,profile.lo):profile.lo):1,hi=profile?(isCore?Math.min(1.10,profile.hi):profile.hi):1;
+      b.style.setProperty("--sonar-lo",lo);b.style.setProperty("--sonar-hi",hi);
+      b.style.setProperty("--sonar-mid",(lo+hi)/2);
+      b.style.setProperty("--sonar-period",(profile?.seconds||6)+"s");
+      // Scale the labels by a small fraction of the actual V14 glass motion.
+      b.style.setProperty("--logo-low",String(1+(lo-1)*.12));
+      b.style.setProperty("--logo-high",String(1+(hi-1)*.12));
+      b.style.setProperty("--text-low",String(1+(lo-1)*.07));
+      b.style.setProperty("--text-high",String(1+(hi-1)*.07));
+      b.querySelector("span").textContent=fmtRadar(val(a));
+      const name=profile?state.label:"Daily Sonar state unavailable";
+      const detail=a.n+" · "+name+" · "+(state?.day||sonarAsOf||"date unavailable")+" · "+period+" "+metric+": "+fmtRadar(val(a));
+      b.title=detail;b.setAttribute("aria-label",detail);
+    }
     function val(a) {
       return snapshot ? a.v : metric === "vs SOL" ? a.v : metric === "Volume activity" ? a.vol : null;
     }
@@ -1129,15 +1574,15 @@ html.compact-radar #radarMore>small{font-size:10px}
         max = Math.max(1, ...list.map((a) => Math.abs(val(a))));
       let stage = $("stage");
       stage.classList.toggle("paused", paused);
-      stage.classList.toggle("orbit-view", view === "Orbit");
+      stage.classList.toggle("orbit-view", view !== "Spectrum");
       // Preserve the lights and their animation phase during a data refresh.
-      const currentOrbit = view === "Orbit" && stage.querySelector(".orbit");
+      const currentOrbit = view !== "Spectrum" && stage.querySelector(".orbit");
       if (currentOrbit) {
         stage.querySelector(".breadth")?.remove();
       } else {
         stage.replaceChildren();
       }
-      if (!list.length && view !== "Orbit") {
+      if (!list.length && view === "Spectrum") {
         stage.textContent = "No data available for this metric.";
       } else if (view === "Spectrum") {
         stage.innerHTML =
@@ -1190,9 +1635,10 @@ html.compact-radar #radarMore>small{font-size:10px}
           const existing = o.querySelector('[data-asset="' + a.n + '"]');
           const b = existing || document.createElement("button");
           b.dataset.asset = a.n;
+          b.dataset.orbitX=String(x);b.dataset.orbitY=String(y);
           b.className =
             "bubble " +
-            (val(a) == null ? "unknown " : val(a) < 0 ? "neg " : "") +
+            ((metric==="Volume activity"&&!snapshot?a.v:val(a)) == null || val(a)==null ? "unknown " : (metric==="Volume activity"&&!snapshot?a.v:val(a)) < 0 ? "neg " : "") +
             (a.n === "SOL" ? "anchor " : "") +
             (a.n === selected ? "selected " : "") +
             (snapshot && a.n === "DRIFT" ? "standout" : "");
@@ -1211,7 +1657,7 @@ html.compact-radar #radarMore>small{font-size:10px}
           b.style.top = y + "%";
           b.style.width = b.style.height = size + "%";
           if (!existing) {
-            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="corona"><i></i><i></i></i></i><b>' + a.n + "</b><span></span>";
+            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="turnover-vessel"><i class="turnover-cloud"></i></i><i class="corona"><i></i><i></i></i><i class="symmetric-corona" aria-hidden="true" hidden></i><svg class="performance-tongues" viewBox="-40 -40 180 180" aria-hidden="true" focusable="false"></svg></i><b>' + a.n + "</b><span></span>";
             const corona = b.querySelector(".corona");
             corona.style.setProperty("--tide", (7 + (j * 1.37) % 5) + "s");
             corona.style.setProperty("--twist", (a.n === "SOL" ? 0 : (137 * j) % 360) + "deg");
@@ -1222,7 +1668,7 @@ html.compact-radar #radarMore>small{font-size:10px}
             img?.remove();
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
-          b.querySelector("span").textContent = fmtRadar(val(a));
+          applySonarVisual(b,a);applyVolumePlasma(b,a);applyPerformanceCorona(b,a);
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
@@ -1238,18 +1684,13 @@ html.compact-radar #radarMore>small{font-size:10px}
           .filter((a) => a.n !== "SOL")
           .forEach((a, i) => {
             let t = ((i * 40 - 90) * Math.PI) / 180;
-            bubble(a, 50 + 35.7 * Math.cos(t), 50 + 35.7 * Math.sin(t), 18);
+            const radius=symmetricStyle==="tendrils"?35.7:(dramaticStyles.includes(symmetricStyle)||["vortex","ripples","magnetic","crystal","pulsar","waves"].includes(symmetricStyle))?31.5:33.4;
+            bubble(a, 50 + radius * Math.cos(t), 50 + radius * Math.sin(t), 18);
           });
         let breadth = document.createElement("div");
         breadth.className = "breadth";
-        breadth.textContent =
-          !list.length ? (loading ? "Loading market data…" : "No readings available")
-          : metric === "Volume activity" && !snapshot
-            ? volumeLabel()+" · non-directional"
-            : list.filter((a) => val(a) < 0).length +
-              " of " +
-              list.length +
-              (snapshot ? " below usual-behavior baseline" : " underperforming SOL");
+        const readingSummary = !list.length ? (loading ? "Loading market data…" : "No readings available") : metric==="Volume activity"&&!snapshot ? "Gas shade = turnover · 0–50%+ · color family = vs SOL" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
+        breadth.textContent = !snapshot && list.length ? (metric==="Volume activity" ? "Gas glow = turnover · Color & flares = vs SOL · Breathing = compression" : "Color & flares = vs SOL · Breathing = compression") : readingSummary;
         stage.append(breadth);
       }
       showDetail();
@@ -1396,7 +1837,9 @@ html.compact-radar #radarMore>small{font-size:10px}
     window.addEventListener("online", () => {
       if (!snapshot && !loading && !live) load();
     });
+    setInterval(()=>{if(!document.hidden)checkCoronaDay()},30000);
     document.addEventListener("visibilitychange", () => {
+      if(!document.hidden)checkCoronaDay();
       if (document.visibilityState === "visible" && !snapshot && !loading && mode() !== "Live") chooseMarket();
     });
     $("refresh").onclick = ()=>{if(period!=="24H"){volumeAttempt=0;void loadVolumeHistory()}void load()};
@@ -1422,11 +1865,13 @@ html.compact-radar #radarMore>small{font-size:10px}
     (() => {
       const host = window.parent !== window ? window.parent : null;
       const compactButton=$("compactDetail"),stageNode=$("stage");
-      if(host)document.documentElement.classList.add("embedded-radar");
-      function fitOrbit(){const h=stageNode.clientHeight;if(h>0){const breadth=stageNode.querySelector(".breadth");stageNode.style.setProperty("--orbit-fit",Math.max(1,h-(breadth?.offsetHeight||12)-8)+"px")}}
+      if(host)document.documentElement.classList.add("embedded-radar","compact-radar");
+      function fitOrbit(){const h=stageNode.clientHeight;if(h>0){const breadth=stageNode.querySelector(".breadth");const cs=getComputedStyle(stageNode),bs=breadth?getComputedStyle(breadth):null;const reserve=(breadth?.offsetHeight||12)+(bs?parseFloat(bs.marginTop)+parseFloat(bs.marginBottom):0)+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+4;stageNode.style.setProperty("--orbit-fit",Math.max(1,h-reserve)+"px")}}
       function compactDetail(open){document.documentElement.classList.toggle("details-open",open);compactButton.setAttribute("aria-expanded",String(open));compactButton.textContent=open?"Back to radar":"Details";requestAnimationFrame(fitOrbit)}
       compactButton.onclick=()=>compactDetail(!document.documentElement.classList.contains("details-open"));
       if("ResizeObserver" in window)new ResizeObserver(fitOrbit).observe(stageNode);
+      new MutationObserver(()=>requestAnimationFrame(fitOrbit)).observe(stageNode,{childList:true});
+      requestAnimationFrame(fitOrbit);
       const post = (message) => host?.postMessage(message, location.origin);
       const money = (v) => (Number.isFinite(v) ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(v) : "—");
       let onchain = {};
@@ -1450,13 +1895,14 @@ html.compact-radar #radarMore>small{font-size:10px}
       }
 
       // Solana DEX activity for the selected token, from the radar scan (CoinGecko onchain data).
-      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+" · "+period,""],["Performance vs SOL",fmt(a.v)],["Volume activity",fmtVolume(a.vol)]]){const row=document.createElement("div"),label=document.createElement("small");label.textContent=name;row.append(label);if(value){const v=document.createElement("b");v.textContent=value;row.append(v)}summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
+      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+" · "+period,""],["Performance vs SOL",fmt(a.v)],["Volume activity",fmtVolume(a.vol)],["Compression Sonar · daily",sonarState(selected)?.label||"Unavailable"],["DEX buy share · 24H",Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+"%":"—"]]){const row=document.createElement("div"),label=document.createElement("small");label.textContent=name;row.append(label);if(value){const v=document.createElement("b");v.textContent=value;row.append(v)}if(name.startsWith("Compression Sonar")||name.startsWith("DEX buy"))row.className="desktop-extra";summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
       const baseDetail = showDetail;
       showDetail = function () {
         baseDetail();
         const symbol = (data.find((a) => a.n === selected) || data[0]).n;
         const o = onchain[symbol];
         const detail = $("detail");
+        const c=sonarState(symbol);detail.append(tile("Compression Sonar · daily",c?.label||"Unavailable",c?((c.day||sonarAsOf||"")+(Number.isFinite(c.compressedDays)?" · "+c.compressedDays+" compressed days":Number.isFinite(c.daysSinceRelease)?" · "+c.daysSinceRelease+" days since release":"")):"No daily state received"));
         if (!o) {
           detail.append(tile("Solana DEX · 24h", "—", "Loads with the radar scan"));
         } else if (symbol === "SOL" || !Number.isFinite(o.buyShare24h)) {
@@ -1479,7 +1925,9 @@ html.compact-radar #radarMore>small{font-size:10px}
         if(m.type==="mf:request-info"){showDetail();return}
         if(m.type==="mf:refresh-info"){ $("refresh").click();showDetail();return }
         if(m.type==="mf:toggle-motion"){ $("motion").click();postInfo();return }
-        if(m.type==="mf:compact"){document.documentElement.classList.toggle("compact-radar",!!m.enabled);if(!m.enabled)compactDetail(false);requestAnimationFrame(fitOrbit);return}
+        if(m.type==="mf:hello"){post({type:"mf:ready"});return}
+        if(m.type==="mf:compact"){document.documentElement.classList.toggle("compact-radar",!!host||!!m.enabled);requestAnimationFrame(fitOrbit);return}
+        if(m.type==="mf:compression"&&m.states&&typeof m.states==="object"){sonarStates.clear();sonarAsOf=typeof m.asOfDay==="string"?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&&Number.isInteger(c.level)&&c.level>=0&&c.level<=4&&typeof c.label==="string")sonarStates.set(symbol,c)}draw();return}
         if (m.type === "mf:onchain" && m.rows && typeof m.rows === "object") {
           onchain = m.rows;
           showDetail();
@@ -1502,4 +1950,16 @@ html.compact-radar #radarMore>small{font-size:10px}
       }
     })();
   </script>
-</html>
+<script>
+(function(){
+ let enabled=false;try{enabled=new URLSearchParams(window.location.search).get("fps")==="1"||(window.parent!==window&&new URLSearchParams(window.parent.location.search).get("fps")==="1");}catch{}
+ if(!enabled)return;
+ const run=()=>{
+  const el=document.createElement("div");el.setAttribute("role","status");el.style.cssText="position:fixed;right:6px;bottom:6px;z-index:9999;pointer-events:none;background:#08111e;color:#c4f9ff;border:1px solid #378ba0;border-radius:5px;font:11px system-ui;padding:5px 8px;max-width:90vw";
+  el.textContent="Frame pacing: sampling…";document.body.append(el);
+  const times=[];let start=null,last=null;
+  function tick(t){if(document.hidden){el.textContent="FPS test interrupted — reload with tab visible";return;}if(start===null)start=t;if(t-start>1000&&last!==null)times.push(t-last);last=t;if(t-start<8000){requestAnimationFrame(tick);return;}if(times.length<2){el.textContent="Frame pacing unavailable";return;}const sorted=times.slice().sort((a,b)=>a-b),mean=times.reduce((a,b)=>a+b,0)/times.length,p95=sorted[Math.floor(.95*(sorted.length-1))],slow=times.filter(t=>t>33.4).length;el.textContent="rAF "+(1000/mean).toFixed(0)+" fps · p95 "+p95.toFixed(1)+" ms · "+Math.round(slow/times.length*100)+"% >33ms";}
+  requestAnimationFrame(tick);
+ };if(document.readyState==="complete")setTimeout(run,3500);else window.addEventListener("load",()=>setTimeout(run,3500),{once:true});
+})();
+</script></html>
