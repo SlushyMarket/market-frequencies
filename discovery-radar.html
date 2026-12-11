@@ -1397,87 +1397,48 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
   }
   return defs+out.join("");
 }
-    function paintMagneticStill(canvas,tokens,cap){
-  const ctx=canvas.getContext("2d");
-  if(!ctx)return;
-  const size=canvas.width,scale=size/100;
-  ctx.clearRect(0,0,size,size);ctx.save();ctx.scale(scale,scale);
-  ctx.lineCap="round";ctx.lineJoin="round";
-  const tau=2*Math.PI,clamp=v=>Math.max(0,Math.min(1,v));
-  const samples=tokens.map((a,i)=>({angle:-Math.PI/2+i*tau/tokens.length,v:a.v}));
-  const dist=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
-  const sample=t=>{
-    const a=samples.reduce((best,x)=>!best||dist(x.angle,t)<dist(best.angle,t)?x:best,null);
-    const v=a&&Number.isFinite(a.v)?a.v:0;
-    return {rgb:v<0?[255,26,183]:v>0?[0,222,255]:[116,85,216],energy:Math.sqrt(clamp(Math.abs(v)/cap))};
-  };
-  const rgba=(rgb,a,white=0)=>"rgba("+rgb.map(v=>Math.round(v+(255-v)*white)).join(",")+","+clamp(a).toFixed(3)+")";
-  // Four curved flux lobes. Each opens toward the outer corner, and its
-  // returning branch curves behind the satellites rather than forming spokes.
-  for(let sector=0;sector<4;sector++){
-    const sx=sector%2===0?1:-1,sy=sector<2?-1:1;
-    const point=(u,v)=>[50+sx*u,50+sy*v];
-    const bearing=(u,v)=>Math.atan2(sy*v,sx*u);
-    const local=(u,v)=>sample(bearing(u,v));
-    const nodes=[[4,43],[16,46],[32,40],[43,24],[43,5]];
-    const energies=nodes.map(([u,v])=>local(u,v).energy),energy=Math.max(...energies);
-    if(energy===0)continue;
-    const n=6+Math.floor(7*energy);
-    const g0=point(5,43),g1=point(43,5);
-    const makeGradient=(white,alpha)=>{
-      const g=ctx.createLinearGradient(...g0,...g1);
-      for(let j=0;j<=12;j++){
-        const q=j/12,a=local(5+38*q,43-38*q);
-        g.addColorStop(q,rgba(a.rgb,alpha*(.2+.8*a.energy),white));
-      }
-      return g;
-    };
-    const color=makeGradient(0,1),core=makeGradient(.77,1),halo=makeGradient(0,.72);
-    for(let k=0;k<n;k++){
-      const q=k/(n-1);
-      const inner=12+q*1.2,outer=30+q*(13+3*energy),inset=8+q*2.5;
-      // Start near top token, bow outward to corner, wrap around side token,
-      // and return as a smooth curved inner branch hidden behind the glass.
-      ctx.beginPath();
-      ctx.moveTo(...point(1.8+q*2.1,inner+12));
-      ctx.bezierCurveTo(...point(1+q,outer+5),...point(outer*.60,outer+3),...point(outer*.86,outer*.70));
-      ctx.bezierCurveTo(...point(outer+7,outer*.36),...point(outer+4,4+q*1.2),...point(inner+12,1.8+q*2.1));
-      ctx.bezierCurveTo(...point(inner-1,2+q*1.5),...point(inset,inset),...point(1.8+q*2.1,inner+12));
-      ctx.closePath();
-      const fade=.96-.45*q,bright=.62+.38*energy;
-      ctx.globalAlpha=fade;ctx.strokeStyle=halo;ctx.lineWidth=1.25;ctx.shadowBlur=5*scale/4;ctx.shadowColor="rgba(75,65,255,.42)";ctx.stroke();
-      ctx.shadowBlur=0;ctx.strokeStyle=color;ctx.lineWidth=.38+.10*energy;ctx.globalAlpha=fade*bright;ctx.stroke();
-      ctx.strokeStyle=core;ctx.lineWidth=.12+.12*energy;ctx.globalAlpha=fade*(k%3===1?1:.62)*bright;ctx.stroke();
+    const magneticArtSource = "data:image/webp;base64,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";
+const magneticArtPositions={JUP:[49.8,18.2],BONK:[69.4,25.8],PYTH:[80.1,44.9],HNT:[75.9,63.3],PENGU:[60.5,76.6],JTO:[38.7,76.6],RAY:[23.8,63.3],ORCA:[19.7,44.9],DRIFT:[30.5,25.8]};
+let magneticArtPixels=null,magneticArtLoading=false;
+function drawGlobalMagnetic(orbit){
+  const enabled=currentCoronaStyle==="magnetic"&&!snapshot;
+  orbit.classList.toggle("global-magnetic-active",enabled);
+  let layer=orbit.querySelector(".global-magnetic");
+  if(!enabled){if(layer)layer.remove();return;}
+  if(!layer){layer=document.createElement("canvas");layer.className="global-magnetic";layer.width=layer.height=512;layer.setAttribute("aria-hidden","true");orbit.prepend(layer);}
+  if(!magneticArtPixels){
+    if(!magneticArtLoading){
+      magneticArtLoading=true;
+      const img=new Image();
+      img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=512;const ctx=c.getContext("2d");ctx.drawImage(img,0,0,512,512);magneticArtPixels=ctx.getImageData(0,0,512,512).data;magneticArtLoading=false;const current=orbit.isConnected?orbit:document.querySelector(".orbit");if(current)drawGlobalMagnetic(current);};
+      img.onerror=()=>{magneticArtLoading=false;console.warn("Magnetic art texture failed to decode");};
+      img.src=magneticArtSource;
     }
+    return;
   }
-  // A static vignette removes edge clipping without dimming the live tokens.
-  ctx.globalCompositeOperation="destination-in";ctx.globalAlpha=1;
-  const fade=ctx.createRadialGradient(50,50,43,50,50,70);
-  fade.addColorStop(0,"#fff");fade.addColorStop(1,"rgba(255,255,255,.25)");
-  ctx.fillStyle=fade;ctx.fillRect(0,0,100,100);ctx.restore();
+  const tokens=data.filter(a=>a.n!=="SOL"),cap=flareCaps[period]||10;
+  const key=period+":"+tokens.map(a=>a.n+":"+(Number.isFinite(a.v)?a.v.toFixed(2):"missing")).join("|");
+  if(layer.dataset.key===key)return;
+  const ctx=layer.getContext("2d");if(!ctx)return;
+  const size=512,im=ctx.createImageData(size,size),dest=im.data,clamp=v=>Math.max(0,Math.min(1,v));
+  const samples=tokens.map((a,i)=>{const pos=magneticArtPositions[a.n]||[50+33*Math.cos((i*40-90)*Math.PI/180),50+33*Math.sin((i*40-90)*Math.PI/180)];return {angle:Math.atan2(pos[1]-48.2,pos[0]-49.8),v:a.v};});
+  const palette=Array.from({length:720},(_,i)=>{
+    const t=i*Math.PI/360-Math.PI;
+    const near=samples.map(a=>({...a,d:Math.abs(Math.atan2(Math.sin(a.angle-t),Math.cos(a.angle-t)))})).sort((a,b)=>a.d-b.d).slice(0,2);
+    let rgb=[0,0,0],weight=0,energy=0;
+    for(const a of near){const w=1/Math.pow(.2+a.d,2),v=Number.isFinite(a.v)?a.v:0,c=v<0?[255,8,166]:v>0?[4,185,255]:[116,68,245];for(let j=0;j<3;j++)rgb[j]+=w*c[j];energy+=w*Math.sqrt(clamp(Math.abs(v)/cap));weight+=w;}
+    return {rgb:weight?rgb.map(v=>v/weight):[110,70,230],energy:weight?energy/weight:0};
+  });
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const i=(y*size+x)*4,m=magneticArtPixels[i]/255;
+    if(m<.018)continue;
+    const t=Math.atan2(y/size-.482,x/size-.498),c=palette[Math.min(719,Math.max(0,Math.floor((t+Math.PI)*360/Math.PI)))];
+    const white=Math.pow(m,2.4)*.90,alpha=clamp(Math.pow(m,.83)*(.50+.78*c.energy));
+    for(let j=0;j<3;j++)dest[i+j]=Math.round(c.rgb[j]+(255-c.rgb[j])*white);
+    dest[i+3]=Math.round(255*alpha);
+  }
+  ctx.putImageData(im,0,0);layer.dataset.key=key;
 }
-    function drawGlobalMagnetic(orbit){
-      const enabled=currentCoronaStyle==="magnetic"&&!snapshot;
-      orbit.classList.toggle("global-magnetic-active",enabled);
-      let layer=orbit.querySelector(".global-magnetic");
-      if(!enabled){if(layer)layer.remove();return;}
-      if(!layer){
-        layer=document.createElement("img");
-        layer.className="global-magnetic";
-        layer.alt="";
-        layer.setAttribute("aria-hidden","true");
-        layer.draggable=false;
-        orbit.prepend(layer);
-      }
-      const tokens=data.filter(a=>a.n!=="SOL"),cap=flareCaps[period]||10;
-      const key=period+":"+tokens.map(a=>a.n+":"+(Number.isFinite(a.v)?a.v.toFixed(2):"missing")).join("|");
-      if(layer.dataset.key!==key){
-        const canvas=document.createElement("canvas");canvas.width=canvas.height=960;
-        paintMagneticStill(canvas,tokens,cap);
-        layer.src=canvas.toDataURL("image/png");
-        layer.dataset.key=key;
-      }
-    }
     function applyPerformanceCorona(b,a){
       const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
       b.classList.toggle("performance-corona",enabled);
@@ -1653,11 +1614,12 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           };
         }
         let sol = data.find((a) => a.n === "SOL");
-        bubble(sol, 50, 50, 26.8);
+        bubble(sol, currentCoronaStyle==="magnetic"?49.8:50, currentCoronaStyle==="magnetic"?48.2:50, 26.8);
         data
           .filter((a) => a.n !== "SOL")
           .forEach((a, i) => {
             let t = ((i * 40 - 90) * Math.PI) / 180;
+            if(currentCoronaStyle==="magnetic"&&!snapshot&&magneticArtPositions[a.n]){const [x,y]=magneticArtPositions[a.n];bubble(a,x,y,17);return;}
             const outwardStyle=currentCoronaStyle==="magnetic"||currentCoronaStyle==="crystal";
             const radius=outwardStyle?33:35.7;
             bubble(a, 50 + radius * Math.cos(t), 50 + radius * Math.sin(t), outwardStyle?17:18);
