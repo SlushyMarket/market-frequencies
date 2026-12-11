@@ -137,7 +137,7 @@ body.prototype-ui[data-view="chartSection"] #navPreferences #navigationMode{max-
  body.prototype-ui[data-view="chartSection"] .chartCanvas{grid-column:1;grid-row:1}
  body.prototype-ui[data-view="chartSection"] .chartToolbar{grid-column:2;grid-row:1;flex-direction:column;align-self:center;height:auto;gap:4px}
  body.prototype-ui[data-view="chartSection"] .chartToolbar .chartTool{width:100%;min-height:48px}
- body.prototype-ui[data-view="chartSection"] #chartToolsPanel{right:70px;top:0;bottom:auto;max-height:100%}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel{grid-column:auto;grid-row:auto;left:auto;right:70px;top:0;bottom:auto;width:min(290px,calc(100% - 76px));max-height:100%;box-sizing:border-box;overflow:auto}
 }
 </style><style>
 body.prototype-ui[data-view="chartSection"] #chartToolsPanel #toggleOverview{accent-color:#39ff14;width:18px;height:18px;flex:none}
@@ -240,6 +240,74 @@ body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="be
  body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:24px;font-size:9px;padding:2px 4px}
  body.prototype-ui[data-view="radarCard"] #radarFrame{grid-column:1/-1;grid-row:2;align-self:stretch;height:100%!important;min-height:0;min-width:0}
 }
+</style><style>
+/* Desktop indicator overlay must use the workspace, not the legacy implicit third grid column. */
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .prototypeNav{order:-1;display:flex;flex:0 0 auto;max-height:none}
+ body.prototype-ui[data-view="chartSection"] .prototypeNav a,body.prototype-ui[data-view="chartSection"] .prototypeNav button{min-height:32px}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel .topline{display:flex;align-items:center;justify-content:space-between}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel .indicatorChoice{white-space:normal;overflow-wrap:normal;word-break:normal}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel[hidden]{display:none!important}
+}
+@media (min-width:1050px) and (min-height:651px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,23%,340px);grid-template-rows:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>.chartShell{grid-column:1;grid-row:1;min-width:0;min-height:0}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) #sonarPanel:not([hidden]){grid-column:2;grid-row:1;align-self:center;width:100%;min-width:0;box-sizing:border-box;max-height:100%;overflow:auto;padding:10px}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>#indicatorReading{grid-column:1/-1;grid-row:2}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>#volChart:not([hidden]){grid-column:1;grid-row:2}
+}
+</style><style>
+/* Keep normal desktop radar navigation inside the screen; only explicit details scroll. */
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui[data-view="radarCard"] main{max-width:none;width:100%;height:100dvh;padding:5px 8px;gap:5px;overflow:hidden}
+ body.prototype-ui[data-view="radarCard"] main>header{display:flex;align-items:center;min-height:0;margin:0;padding:0;gap:8px}
+ body.prototype-ui[data-view="radarCard"] main>header>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px}
+ body.prototype-ui[data-view="radarCard"] main>header h1{font-size:24px;line-height:1.2;margin:0}
+ body.prototype-ui[data-view="radarCard"] main>header .eyebrow{margin:0}
+ body.prototype-ui[data-view="radarCard"] main>.prototypeNav{flex:none;position:static;margin:0;padding:3px;gap:4px}
+ body.prototype-ui[data-view="radarCard"] main>.prototypeNav a{min-height:34px;padding:5px}
+ body.prototype-ui[data-view="radarCard"] #radarCard:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-template-rows:auto minmax(0,1fr);align-items:center;gap:5px;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;padding:7px;margin:0}
+ body.prototype-ui[data-view="radarCard"] #radarCard .radarHeader{grid-column:1;grid-row:1;min-width:0;margin:0;gap:6px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:18px}
+ body.prototype-ui[data-view="radarCard"] .radarHeaderActions{display:flex;align-items:center;gap:5px}
+ body.prototype-ui[data-view="radarCard"] #radarInfoButton,body.prototype-ui[data-view="radarCard"] #scan{display:block;min-height:34px;padding:5px 9px;font-size:12px}
+ body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){grid-column:2;grid-row:1;display:flex;min-width:0;gap:5px;margin:0;padding:5px}
+ body.prototype-ui[data-view="radarCard"] #standoutText{font-size:11px;line-height:15px;min-width:0}
+ body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:34px;padding:4px 7px;font-size:11px;white-space:normal}
+ body.prototype-ui[data-view="radarCard"] #radarFrame{display:block;grid-column:1/-1;grid-row:2;align-self:stretch;width:100%;height:100%!important;min-height:0;min-width:0;border:0;overflow:hidden}
+ body.prototype-ui[data-view="radarCard"] #radarCard>#radarExtra{display:none}
+ body.prototype-ui[data-view="radarCard"] .dashboardGrid>.selected{display:none}
+ body.prototype-ui[data-view="radarCard"] #radarInfoDialog .selected{display:block}
+}
+body.prototype-ui[data-view="chartSection"] #chartToolsPanel{grid-column:auto;grid-row:auto}
+@media (orientation:landscape) and (max-height:650px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace,body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace.indicators-open{grid-template-columns:52px minmax(0,1fr)}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas{grid-column:2;grid-row:1}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartToolbar{grid-column:1;grid-row:1}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel{left:58px;right:auto;top:0;bottom:auto;width:min(270px,calc(100% - 64px));max-height:100%;box-sizing:border-box}
+}
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace,body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace.indicators-open{grid-template-columns:66px minmax(0,1fr)}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas{grid-column:2;grid-row:1}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartToolbar{grid-column:1;grid-row:1}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel{left:72px;right:auto;top:0;bottom:auto;width:min(290px,calc(100% - 78px));max-height:100%;box-sizing:border-box}
+}
+</style><style>
+/* Compact centered primary navigation on desktop; preserve mobile and immersive layout. */
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui:not(.chart-immersive) main>.prototypeNav,
+ body.prototype-ui[data-view="radarCard"]:not(.chart-immersive) main>.prototypeNav,
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) main>.prototypeNav{
+ display:flex;flex:0 0 auto;align-self:center;align-items:center;justify-content:center;width:min(100%,740px);max-width:100%;margin-inline:auto;gap:4px;padding:3px;
+ }
+ body.prototype-ui:not(.chart-immersive) main>.prototypeNav>a,
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) main>.prototypeNav>a{
+ flex:1 1 0;min-width:0;min-height:32px;padding:4px 12px;text-align:center;white-space:nowrap;
+ }
+ body.prototype-ui:not(.chart-immersive) main>.prototypeNav>#openRadar{
+ flex:0 0 auto;min-width:0;min-height:32px;padding:4px 10px;white-space:nowrap;
+ }
+}
 </style></head><body class="prototype-ui overview-disabled"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Radio</a><button id="openRadar">Scan markets</button></nav>
@@ -260,7 +328,7 @@ body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="be
 <section id="onchainPanel" hidden><p class="muted">Solana DEX activity over the last 24 hours, from each token's top pools on GeckoTerminal.</p><div class="radarAxis"><span>Token</span><span>Buy share</span><span>Buys vs sells</span></div><div id="onchainResults"></div></section>
 </div></div>
 <div id="radarExtra"><p id="scanStatus" role="status">Ready to scan.</p>
-<details><summary>How to read the radar</summary><p class="radarIntro">Orbit and Spectrum show each token against SOL. vs SOL is the token's return relative to SOL over 24H, 7D or 30D, from the token/SOL price ratio: cyan and deep blue edges outperformed SOL, crimson and magenta edges underperformed. Volume activity is 24h trading volume divided by market cap, without direction. Select a token to see its Solana DEX activity over 24 hours and open it in Chart Labs. Today's standout is the token whose latest closed daily move against SOL was furthest from its usual pattern. Descriptive, not predictive.</p><small>Returns and volume come from CoinGecko market data. Solana DEX trades and liquidity come from CoinGecko onchain data for each token's top Solana pools; SOL shows 24h volume only, because its top pools mostly trade other tokens. If CoinGecko is briefly unavailable, the radar keeps the last successful reading for up to 24 hours and labels it Saved. Data provided by CoinGecko.</small></details>
+<details><summary>How to read the radar</summary><p class="radarIntro">Orbit and Spectrum show each token against SOL. vs SOL is the token's return relative to SOL over 24H, 7D or 30D, from the token/SOL price ratio: cyan and deep blue edges outperformed SOL, crimson and magenta edges underperformed. Volume activity is trading volume divided by market capitalization, without direction. The 24H view shows current 24-hour turnover; 7D and 30D show mean daily turnover for those periods. In Orbit, sphere breathing reflects the daily Compression Sonar V14 state, independently of the selected performance or volume period. In the Orbit volume view, gas shade represents turnover on a fixed 0–50% scale, with maximum intensity at 50% and above. Outperformers progress from deep blue to cyan; underperformers progress from deep crimson to magenta. SOL uses violet. Gas footprint is fixed relative to the sphere. The percentages are actual turnover, not price returns. In Orbit, corona strength and reach reflect the magnitude of relative performance versus SOL for the selected period, for both gains and losses. Electric Tendrils, Sideways Energy Vortex and Solar Tempest rotate every three days, one style per UTC day. Vortex and Tempest use a visual-only amplification curve: 3% actual relative performance looks like 5%, 4% like 7%, 5% like 9%, 7% like 11%, 20% like 30%, and 30% like 50%. Electric Tendrils applies the same visual amplification curve for 24H, while 7D and 30D retain raw absolute returns. The seven visual magnitude bands are: below 1%, 1% to below 4%, 4% to below 8%, 8% to below 12%, 12% to below 20%, 20% to below 30%, and 30% or higher, with 2, 4, 6, 9, 13, 19, and 26 main tendrils respectively; exact zero has no tendrils. Exact readings, positions and rankings are unchanged. The daily style itself is decorative, not a market signal. Gas glow represents turnover and breathing represents daily compression. These are descriptive visual encodings, not predictions. Select a token to see its Solana DEX activity over 24 hours and open it in Chart Labs. Today's standout is the token whose latest closed daily move against SOL was furthest from its usual pattern. Descriptive, not predictive.</p><small>Returns and volume come from CoinGecko market data. Solana DEX trades and liquidity come from CoinGecko onchain data for each token's top Solana pools; SOL shows 24h volume only, because its top pools mostly trade other tokens. If CoinGecko is briefly unavailable, the radar keeps the last successful reading for up to 24 hours and labels it Saved. Data provided by CoinGecko.</small></details>
 <details id="allAssets"><summary>All tokens</summary><nav class="dial" id="dial" aria-label="Asset frequencies"></nav></details></div>
 <dialog id="radarInfoDialog" aria-label="Market and radar information"><div class="radarInfoTop"><strong id="radarInfoTitle">Market & radar information</strong><button id="closeRadarInfo" type="button">Close</button></div><p id="radarInfoStatus" role="status">Waiting for radar data…</p><div id="radarInfoMetrics" aria-label="Selected asset metrics"></div><div id="radarInfoActions"><button id="radarInfoRefresh" type="button">Refresh data</button><button id="radarInfoMotion" type="button">Pause motion</button></div><div id="radarInfoContents"></div></dialog></section></div>
 <section class="panel chartPanel" id="chartSection" aria-labelledby="chartSectionTitle">
@@ -607,4 +675,4 @@ window.microHistory={render,renderDrawings,cancelNavigation(){drag=null;mapPinch
 stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!current?.candles?.length||window.chartTools?.mode()!=='pan')return;if(cross){block(e);return}const target=surface(e);if(!target||points.size>=2)return;points.set(e.pointerId,{x:e.clientX,y:e.clientY,surface:target});if(points.size!==2)return;const [a,b]=[...points.values()];if(a.surface===b.surface)return;endGesture();window.microHistory?.cancelNavigation?.();const n=current.candles.length,count=Math.min(n,viewCount);cross={data:current,distance:metrics(),count,center:n-viewOffset-count/2};manualView=true;target.setPointerCapture(e.pointerId);block(e)},capture);
 stage.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;const p=points.get(e.pointerId);p.x=e.clientX;p.y=e.clientY;if(!cross)return;block(e);if(points.size!==2||current!==cross.data)return;const n=current.candles.length,count=clampNav(Math.round(cross.count*cross.distance/metrics()),Math.min(8,n),n),offset=clampNav(Math.round(n-cross.center-count/2),0,n-count);if(count!==viewCount||offset!==viewOffset){viewCount=count;viewOffset=offset;draw(current,true)}},capture);
 for(const type of ['pointerup','pointercancel'])stage.addEventListener(type,e=>{if(!points.has(e.pointerId))return;points.delete(e.pointerId);if(!cross)return;block(e);if(!points.size)finish()},capture);window.addEventListener('blur',finish);window.addEventListener('overviewvisibilitychange',finish);document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
-})();</script><script>(()=>{const dlg=el('radarInfoDialog'),contents=el('radarInfoContents'),selected=document.querySelector('.selected'),extra=el('radarExtra'),compact=window.matchMedia('(max-width:900px), (orientation:landscape) and (max-height:650px)');function sync(){if(compact.matches){if(selected.parentElement!==contents)contents.append(selected,extra)}else{if(dlg.open)dlg.close();if(selected.parentElement===contents){document.querySelector('.dashboardGrid').prepend(selected);el('radarCard').insertBefore(extra,dlg)}}}const frame=el('radarFrame'),metrics=el('radarInfoMetrics'),title=el('radarInfoTitle'),status=el('radarInfoStatus'),motion=el('radarInfoMotion');const post=type=>frame.contentWindow?.postMessage({type},location.origin);window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;const m=e.data;if(m?.type!=='mf:info'||!Array.isArray(m.tiles)||!['24H','7D','30D'].includes(m.period)||!assets.some(a=>a[0]===m.symbol))return;title.textContent=m.symbol+' · '+m.period+' market details';status.textContent=typeof m.status==='string'?m.status.slice(0,300):'';metrics.replaceChildren();for(const t of m.tiles.slice(0,10)){if(!t||typeof t.label!=='string'||typeof t.value!=='string')continue;const box=document.createElement('div'),label=document.createElement('small'),value=document.createElement('b');box.className='radarInfoTile';label.textContent=t.label.slice(0,100);value.textContent=t.value.slice(0,100);if(['cyan','pink'].includes(t.tone))value.className=t.tone;box.append(label,value);if(typeof t.note==='string'&&t.note){const note=document.createElement('small');note.textContent=t.note.slice(0,250);box.append(note)}metrics.append(box)}motion.textContent=m.paused?'Resume motion':'Pause motion'});el('radarInfoButton').onclick=()=>{if(!dlg.open)dlg.showModal();post('mf:request-info')};el('closeRadarInfo').onclick=()=>dlg.close();el('radarInfoRefresh').onclick=()=>post('mf:refresh-info');motion.onclick=()=>post('mf:toggle-motion');compact.addEventListener?.('change',sync);sync()})();</script></body></html>
+})();</script><script>(()=>{const dlg=el('radarInfoDialog'),contents=el('radarInfoContents'),selected=document.querySelector('.selected'),extra=el('radarExtra'),compact=window.matchMedia('(max-width:900px), (orientation:landscape) and (max-height:650px)');function sync(){const useDialog=compact.matches||document.body.dataset.view==='radarCard';if(useDialog){if(selected.parentElement!==contents)contents.append(selected,extra)}else{if(dlg.open)dlg.close();if(selected.parentElement===contents){document.querySelector('.dashboardGrid').prepend(selected);el('radarCard').insertBefore(extra,dlg)}}}const frame=el('radarFrame'),metrics=el('radarInfoMetrics'),title=el('radarInfoTitle'),status=el('radarInfoStatus'),motion=el('radarInfoMotion');const post=type=>frame.contentWindow?.postMessage({type},location.origin);window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;const m=e.data;if(m?.type!=='mf:info'||!Array.isArray(m.tiles)||!['24H','7D','30D'].includes(m.period)||!assets.some(a=>a[0]===m.symbol))return;title.textContent=m.symbol+' · '+m.period+' market details';status.textContent=typeof m.status==='string'?m.status.slice(0,300):'';metrics.replaceChildren();for(const t of m.tiles.slice(0,10)){if(!t||typeof t.label!=='string'||typeof t.value!=='string')continue;const box=document.createElement('div'),label=document.createElement('small'),value=document.createElement('b');box.className='radarInfoTile';label.textContent=t.label.slice(0,100);value.textContent=t.value.slice(0,100);if(['cyan','pink'].includes(t.tone))value.className=t.tone;box.append(label,value);if(typeof t.note==='string'&&t.note){const note=document.createElement('small');note.textContent=t.note.slice(0,250);box.append(note)}metrics.append(box)}motion.textContent=m.paused?'Resume motion':'Pause motion'});el('radarInfoButton').onclick=()=>{if(!dlg.open)dlg.showModal();post('mf:request-info')};el('closeRadarInfo').onclick=()=>dlg.close();el('radarInfoRefresh').onclick=()=>post('mf:refresh-info');motion.onclick=()=>post('mf:toggle-motion');compact.addEventListener?.('change',sync);new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-view']});sync()})();</script></body></html>
