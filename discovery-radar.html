@@ -961,6 +961,24 @@ html.compact-radar #radarMore>small{font-size:10px}
 .stage.paused .bubble.sonar-orb .orb{animation-play-state:paused;}
 @media(prefers-reduced-motion:reduce){.bubble.sonar-orb .orb{animation:none!important;transform:scale(var(--sonar-mid,1));}}
 html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);padding-inline:5px;}
+</style><style>
+/* Liquid depth is turnover percentage, never an estimate of actual pool liquidity.
+   Keep the original glass rim, corona, layout and Sonar transform intact. */
+.volume-vessel{display:none;position:absolute;inset:5%;border-radius:50%;overflow:hidden;pointer-events:none;isolation:isolate}
+.bubble.liquid-orb .volume-vessel{display:block}
+.volume-liquid{position:absolute;bottom:0;left:0;right:0;height:var(--liquid-fill,0%);overflow:hidden;
+ background:linear-gradient(180deg,rgba(90,245,255,.73) 0%,rgba(0,185,238,.48) 18%,rgba(5,64,170,.54) 75%,rgba(15,30,95,.65) 100%);
+ box-shadow:inset 0 1px 0 rgba(190,255,255,.92),inset 0 -3px 8px rgba(33,87,255,.42);
+ transition:height .6s ease-in-out}
+.volume-liquid::before{content:"";position:absolute;inset:0 0 auto;height:clamp(1px,.25em,4px);background:linear-gradient(90deg,transparent,#c4ffff 40%,#53eaff 75%,transparent);opacity:.85}
+.volume-liquid::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 25% 65% at 22% 40%,#c4ffff30,transparent 90%),radial-gradient(ellipse 35% 90% at 80% 90%,#1965ff50,transparent 95%)}
+.bubble.liquid-orb[data-volume-state="unknown"] .volume-vessel{display:none}
+.bubble.liquid-orb[data-volume-state="empty"] .volume-liquid{box-shadow:none}
+.bubble.liquid-orb[data-volume-state="overflow"] .volume-vessel{box-shadow:inset 0 0 0 1px #b5ffff}
+.bubble.liquid-orb b,.bubble.liquid-orb span{position:relative;text-shadow:0 1px 3px #000,0 0 4px #000,0 0 7px #000}
+.bubble.sonar-orb.liquid-orb[data-volume-state="unknown"] span::after{content:" · —";color:#aab8c7}
+.stage.paused .volume-liquid{transition:none}
+@media(prefers-reduced-motion:reduce){.volume-liquid{transition:none}}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1128,6 +1146,13 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
       {lo:.91,hi:1.24,seconds:3.3}
     ];
     function sonarState(symbol){return snapshot?null:sonarStates.get(symbol)||null}
+    function applyLiquidVisual(b,a){
+      const enabled=!snapshot&&metric==="Volume activity",known=Number.isFinite(a.vol)&&a.vol>=0;
+      b.classList.toggle("liquid-orb",enabled);
+      b.dataset.volumeState=known?(a.vol>100?"overflow":a.vol===0?"empty":"known"):"unknown";
+      b.style.setProperty("--liquid-fill",(known?Math.min(100,a.vol):0)+"%");
+      if(enabled){const label=(b.getAttribute("aria-label")||a.n)+" · "+volumeLabel()+": "+(known?fmtVolume(a.vol):"Unavailable")+(known&&a.vol>100?" · liquid display capped at 100%":"");b.setAttribute("aria-label",label);b.title=label;}
+    }
     function applySonarVisual(b,a){
       const state=sonarState(a.n),on=view==="Resonance"&&!snapshot;
       b.classList.toggle("sonar-orb",on);
@@ -1251,7 +1276,7 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
           b.style.top = y + "%";
           b.style.width = b.style.height = size + "%";
           if (!existing) {
-            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="corona"><i></i><i></i></i></i><b>' + a.n + "</b><span></span>";
+            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="volume-vessel"><i class="volume-liquid"></i></i><i class="corona"><i></i><i></i></i></i><b>' + a.n + "</b><span></span>";
             const corona = b.querySelector(".corona");
             corona.style.setProperty("--tide", (7 + (j * 1.37) % 5) + "s");
             corona.style.setProperty("--twist", (a.n === "SOL" ? 0 : (137 * j) % 360) + "deg");
@@ -1262,7 +1287,7 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
             img?.remove();
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
-          applySonarVisual(b,a);
+          applySonarVisual(b,a);applyLiquidVisual(b,a);
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
@@ -1283,10 +1308,10 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
         let breadth = document.createElement("div");
         breadth.className = "breadth";
         breadth.textContent =
-          view === "Resonance" && !snapshot ? (sonarAsOf ? "Daily V14 state · "+sonarAsOf+" · size = compression / expansion" : "Waiting for daily Sonar states…") :
+          view === "Resonance" && !snapshot ? (sonarAsOf ? "Daily V14 · "+sonarAsOf+" · "+(metric==="Volume activity"?"fill = turnover (max 100%)":"size = compression / expansion") : "Waiting for daily Sonar states…") :
           !list.length ? (loading ? "Loading market data…" : "No readings available")
           : metric === "Volume activity" && !snapshot
-            ? volumeLabel()+" · non-directional"
+            ? volumeLabel()+" · fill height 0–100% · — unavailable"
             : list.filter((a) => val(a) < 0).length +
               " of " +
               list.length +
