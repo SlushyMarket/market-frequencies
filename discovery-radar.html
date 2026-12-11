@@ -928,9 +928,28 @@ html.compact-radar .tile b{font-size:14px;margin-top:2px}
 html.compact-radar #radarMore nav{margin:6px 0;gap:4px}
 html.compact-radar #radarMore button{padding:6px;font-size:12px}
 html.compact-radar #radarMore>small{font-size:10px}
+</style><style>
+@media (orientation:landscape) and (max-height:650px){
+ html.compact-radar main{display:grid;grid-template-columns:minmax(0,1fr) clamp(124px,27%,190px);grid-template-rows:auto auto minmax(0,1fr);gap:3px 6px;align-items:start;padding:3px}
+ html.compact-radar #stage{grid-column:1;grid-row:1/4;height:100%;min-height:0;width:100%;align-self:stretch;padding:2px}
+ html.compact-radar #radarControls{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;gap:3px;width:100%}
+ html.compact-radar #radarControls nav{display:flex;width:100%;gap:2px}
+ html.compact-radar #radarControls button{flex:1;min-width:0;min-height:26px;font-size:10px;padding:3px;white-space:normal}
+ html.compact-radar #status{grid-column:2;grid-row:2;max-height:36px;font-size:9px;line-height:11px}
+ html.compact-radar #landscapeRadarSummary{display:flex;grid-column:2;grid-row:3;flex-direction:column;gap:4px;min-height:0;overflow:hidden;font-size:10px}
+ html.compact-radar #landscapeRadarSummary div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px;border-top:1px solid #263e50;padding-top:3px}
+ html.compact-radar #landscapeRadarSummary small{font-size:10px;color:#a5bdce}
+ html.compact-radar #landscapeRadarSummary b{color:#cde6ee;font-size:11px}
+ html.compact-radar #stage .breadth{font-size:9px;line-height:11px;margin:1px 0}
+ html.compact-radar #stage .bars{gap:1px;padding:1px 0}
+ html.compact-radar #stage .bar{height:clamp(6px,4dvh,17px)}
+ html.compact-radar #stage .tag{font-size:clamp(8px,1.8vw,11px)}
+ html.compact-radar #stage .tag img{width:12px;height:12px}
+ html.compact-radar.details-open #radarMore{grid-column:1;grid-row:1/4;align-self:stretch}
+}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
-    <p id="status">Loading market data…</p>
+    <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
     <div class="stage" id="stage"></div>
     <div id="radarMore"><div class="detail" id="detail"></div>
     <nav>
@@ -1404,7 +1423,7 @@ html.compact-radar #radarMore>small{font-size:10px}
       const host = window.parent !== window ? window.parent : null;
       const compactButton=$("compactDetail"),stageNode=$("stage");
       if(host)document.documentElement.classList.add("embedded-radar");
-      function fitOrbit(){const h=stageNode.clientHeight;if(h>0)stageNode.style.setProperty("--orbit-fit",Math.max(1,h-24)+"px")}
+      function fitOrbit(){const h=stageNode.clientHeight;if(h>0){const breadth=stageNode.querySelector(".breadth");stageNode.style.setProperty("--orbit-fit",Math.max(1,h-(breadth?.offsetHeight||12)-8)+"px")}}
       function compactDetail(open){document.documentElement.classList.toggle("details-open",open);compactButton.setAttribute("aria-expanded",String(open));compactButton.textContent=open?"Back to radar":"Details";requestAnimationFrame(fitOrbit)}
       compactButton.onclick=()=>compactDetail(!document.documentElement.classList.contains("details-open"));
       if("ResizeObserver" in window)new ResizeObserver(fitOrbit).observe(stageNode);
@@ -1431,7 +1450,7 @@ html.compact-radar #radarMore>small{font-size:10px}
       }
 
       // Solana DEX activity for the selected token, from the radar scan (CoinGecko onchain data).
-      function postInfo(){const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
+      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+" · "+period,""],["Performance vs SOL",fmt(a.v)],["Volume activity",fmtVolume(a.vol)]]){const row=document.createElement("div"),label=document.createElement("small");label.textContent=name;row.append(label);if(value){const v=document.createElement("b");v.textContent=value;row.append(v)}summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
       const baseDetail = showDetail;
       showDetail = function () {
         baseDetail();
