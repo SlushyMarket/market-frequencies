@@ -640,7 +640,7 @@
     .bubble img[alt=""] {
       flex: none;
     }
-    .bubble[data-asset="JTO"] img {
+    .bubble[data-asset="JTO"] > img {
       background: #e1faff;
       filter: brightness(9) saturate(0.22) contrast(1.15);
     }
@@ -1079,10 +1079,11 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 @media(prefers-reduced-motion:reduce){.performance-tongues{animation:none!important}}
 </style><style>
 /* One static image per token, composited with the existing breathing glass. */
-.bubble .orb>.corona-sprite{position:absolute;display:block;inset:-50%;width:200%;height:200%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;object-fit:contain;pointer-events:none;user-select:none;filter:none;transform:none;animation:none!important}
-.bubble .orb>.corona-sprite[hidden]{display:none!important}
-.bubble.performance-corona .corona>i,.bubble.performance-corona .orb::after{animation:none!important}
-.bubble.performance-corona .corona{opacity:.7}
+.bubble .orb>.corona-sprite{position:absolute;display:block;inset:-50%;width:200%;height:200%;margin:0;padding:0;border:0;border-radius:0;background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat;pointer-events:none;user-select:none;filter:none;transform:none;animation:none!important}
+.bubble .orb>.corona-sprite[hidden],.bubble .orb>.original-tendrils[hidden]{display:none!important}
+.bubble.performance-corona:not([data-corona-style="tendrils"]) .corona>i,.bubble.performance-corona:not([data-corona-style="tendrils"]) .orb::after{animation:none!important}
+.bubble.performance-corona:not([data-corona-style="tendrils"]) .corona{opacity:.7}
+.bubble.performance-corona[data-corona-style="magnetic"] .corona,.bubble.performance-corona[data-corona-style="crystal"] .corona,.bubble.performance-corona[data-corona-style="pulsar"] .corona{opacity:.24}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1318,23 +1319,24 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
      glow("M "+pts.join(" L "),.6+1.1*E,.86);
    }
  }else if(style==="magnetic"){
-   // Broad outward loops attached to the two sides of the outer rim. No central spokes.
-   const count=2+Math.floor(6*E);
-   for(let k=0;k<count;k++){
-     const q=(k+1)/count,spread=25+20*q,foot=Math.sqrt(49*49-spread*spread);
-     const ext=50+(9+35*E)*q,wide=spread+7*E*q;
-     const d="M "+xy(foot,-spread)+" C "+xy(ext*.77,-wide*1.08)+" "+xy(ext,-wide*.7)+" "+xy(ext,0)+" C "+xy(ext,wide*.7)+" "+xy(ext*.77,wide*1.08)+" "+xy(foot,spread);
-     lines.push(path(d,k%2?deep:c,3.3,.62));shapes.push(path(d,k%2?deep:c,1.15,.92),path(d,hot,.38,.82-q*.3));
+   // Two open, swept-back flux lobes fan from the outward rim; no concentric circles.
+   const count=3+Math.floor(7*E);
+   for(const side of [-1,1])for(let k=0;k<count;k++){
+     const q=(k+1)/count,spread=15+30*q,foot=Math.sqrt(49*49-spread*spread);
+     const extent=56+(8+29*E)*q,wide=spread+8+10*E*q;
+     const d="M "+xy(foot,side*spread)+" C "+xy(foot+8,side*wide)+" "+xy(extent,side*wide*.8)+" "+xy(extent,side*wide*.37)+" C "+xy(extent,side*wide*.1)+" "+xy(58+5*q,side*(3+8*q))+" "+xy(49,side*(2+3*q));
+     const op=(.96-.31*q),hue=k%3===0?deep:c;
+     lines.push(path(d,hue,3.2,op*.72));shapes.push(path(d,hue,1.3,op),path(d,hot,.52,op*.9));
    }
  }else if(style==="crystal"){
-   // All roots and tips lie in the outward hemisphere. Longer central shards form a fan.
-   const count=3+Math.floor(5*E);
+   // Broad, asymmetric rear crown. Every base and tip is confined to the outward half.
+   const count=4+Math.floor(5*E);
    for(let k=0;k<count;k++){
-     const angle=-1.27+2.54*(k+.5)/count,t=bearing+angle+.025*Math.sin(seed+k*3);
-     const len=(9+40*E)*(.61+.39*Math.cos(angle))*(.72+.28*Math.abs(Math.sin(seed+k*2.19)));
-     const w=.07+.11*E,l=p(48,t-w),r=p(48,t+w),sl=p(49+len*.61,t-w*1.1),sr=p(49+len*.61,t+w*1.1),tip=p(49+len,t),ridge=p(49+len*.36,t);
-     facet([l,sl,tip,sr,r]);shapes.push(filled(poly([l,sl,tip,ridge]),hot,.38),filled(poly([r,sr,tip,ridge]),deep,.58),path("M "+l+" L "+ridge+" L "+tip+" M "+ridge+" L "+r,hot,.58,.94));
-     if(E>.55&&k%2===0){const a=t+.17,rr=57+len;facet([p(rr-2,a-.035),p(rr+4,a),p(rr-1,a+.04)]);}
+     const off=-1.13+2.26*(k+.5)/count,t=bearing+off+.035*Math.sin(seed+k*3);
+     const len=(10+37*E)*(.72+.28*Math.cos(off))*(.68+.32*Math.abs(Math.sin(seed+k*2.19)));
+     const w=.11+.10*E,l=p(47,t-w),r=p(47,t+w),sl=p(49+len*.54,t-w*1.18),sr=p(49+len*.54,t+w*1.18),tip=p(49+len,t),ridge=p(49+len*.30,t);
+     facet([l,sl,tip,sr,r]);shapes.push(filled(poly([l,sl,tip,ridge]),hot,.48),filled(poly([r,sr,tip,ridge]),deep,.61),path("M "+l+" L "+ridge+" L "+tip+" M "+ridge+" L "+r,hot,.83,1));
+     if(E>.5&&k%3===0){const a=t+.12,rr=Math.min(92,54+len);facet([p(rr-3,a-.035),p(rr+3,a),p(rr-1,a+.055)]);}
    }
  }else if(style==="pulsar"){
    const count=Math.ceil(8+25*E);
@@ -1345,8 +1347,47 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
      if(k%5===0)glow("M "+p(49,t)+" L "+p(50+len,t),.4+.5*E,.8);
    }
  }
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400"><defs><filter id="b" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2.3"/></filter><filter id="b2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="facet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+hot+'"/><stop offset=".32" stop-color="'+c+'"/><stop offset=".72" stop-color="'+deep+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient><radialGradient id="flame" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="91"><stop offset=".5" stop-color="'+c+'" stop-opacity=".12"/><stop offset=".63" stop-color="'+hot+'"/><stop offset=".77" stop-color="'+c+'" stop-opacity=".85"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient><radialGradient id="ray" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="95"><stop offset=".5" stop-color="'+hot+'"/><stop offset=".7" stop-color="'+c+'"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient></defs><g filter="url(#b2)" opacity=".65">'+lines.join("")+'</g><g filter="url(#b)">'+lines.join("")+'</g>'+shapes.join("")+'</svg>';
+ const directional=style==="magnetic"||style==="crystal"||style==="pulsar";
+ const clip=directional?'<clipPath id="rear"><rect x="100" y="-50" width="150" height="300" transform="rotate('+(bearing*180/Math.PI)+' 100 100)"/></clipPath>':"";
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400"><defs>'+clip+'<filter id="b" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2.3"/></filter><filter id="b2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="facet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+hot+'"/><stop offset=".32" stop-color="'+c+'"/><stop offset=".72" stop-color="'+deep+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient><radialGradient id="flame" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="91"><stop offset=".5" stop-color="'+c+'" stop-opacity=".12"/><stop offset=".63" stop-color="'+hot+'"/><stop offset=".77" stop-color="'+c+'" stop-opacity=".85"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient><radialGradient id="ray" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="95"><stop offset=".5" stop-color="'+hot+'"/><stop offset=".7" stop-color="'+c+'"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient></defs><g'+(directional?' clip-path="url(#rear)"':"")+'><g filter="url(#b2)" opacity=".65">'+lines.join("")+'</g><g filter="url(#b)">'+lines.join("")+'</g>'+shapes.join("")+'</g></svg>';
 }
+    function applyOriginalTendrils(b,a){
+      const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
+      b.classList.toggle("performance-corona",enabled);
+      // Identical absolute-return scale for both signs and every selected horizon.
+      const strength=enabled?Math.min(1,Math.abs(a.v)/10):0;
+      const energy=Math.sqrt(strength);
+      b.style.setProperty("--flare-primary",String(.55+.45*energy));
+      b.style.setProperty("--flare-secondary",String(.12+.88*energy));
+      b.style.setProperty("--flare-reach",String(1+.12*energy));
+      b.style.setProperty("--flare-light",String(1+.6*energy));
+      // Distinct, rim-anchored plasma tongues. Deterministic geometry, not random price motion.
+      const layer=b.querySelector(".original-tendrils");
+      if(layer){
+        const key=enabled?String(Math.round(strength*100))+":"+(a.v<0?"neg":"pos"):"off";
+        if(layer.dataset.key!==key){
+          layer.dataset.key=key;
+          if(!enabled||strength===0){layer.replaceChildren();}
+          else{
+            const n=Math.ceil(3+9*energy), seed=Object.keys(ids).indexOf(a.n)*.71;
+            const polar=(r,angle)=>[50+r*Math.cos(angle),50+r*Math.sin(angle)].map(x=>x.toFixed(2)).join(" ");
+            const paths=[];
+            for(let k=0;k<n;k++){
+              const angle=2*Math.PI*k/n+seed+.16*Math.sin(k*2.7+seed);
+              const reach=(5+28*energy)*(.65+.35*Math.abs(Math.sin(k*1.91+seed)));
+              const bend=.10*Math.sin(k*2.31+seed);
+              const d="M "+polar(47,angle)+" C "+polar(54+reach*.12,angle+bend)+" "+polar(49+reach*.68,angle-bend*.55)+" "+polar(50+reach,angle+bend*.35);
+              paths.push('<path class="flare-soft" d="'+d+'"/><path class="flare-hot" d="'+d+'"/>');
+              if(energy>.35){const fork="M "+polar(49+reach*.36,angle+bend*.2)+" Q "+polar(50+reach*.65,angle+.12)+" "+polar(50+reach*.82,angle+.23);paths.push('<path class="flare-fork" d="'+fork+'"/>');}
+            }
+            layer.innerHTML=paths.join("");
+          }
+        }
+        layer.style.setProperty("--tongue-opacity",String(.10+.90*energy));
+        layer.style.setProperty("--tongue-width",String(.7+1.4*energy));
+      }
+      if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · Corona: "+fmt(a.v)+" vs SOL"+(strength===1?" · maximum flare (10%+)":"");b.setAttribute("aria-label",info);b.title=info;}
+    }
     function applyPerformanceCorona(b,a){
       const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
       b.classList.toggle("performance-corona",enabled);
@@ -1355,7 +1396,11 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       b.style.setProperty("--flare-secondary",String(.12+.88*energy));
       b.style.setProperty("--flare-reach",String(1+.12*energy));
       b.style.setProperty("--flare-light",String(1+.6*energy));
-      const layer=b.querySelector(".corona-sprite");if(!layer)return;
+      const layer=b.querySelector(".corona-sprite"),original=b.querySelector(".original-tendrils");if(!layer||!original)return;
+      b.dataset.coronaStyle=coronaStyle;
+      original.hidden=coronaStyle!=="tendrils"||!enabled||strength===0;
+      if(coronaStyle==="tendrils"){layer.hidden=true;applyOriginalTendrils(b,a);return;}
+      original.replaceChildren();delete original.dataset.key;
       const bearing=Math.atan2(Number(b.dataset.orbitY)-50,Number(b.dataset.orbitX)-50),index=Object.keys(ids).indexOf(a.n);
       const step=Math.max(1,Math.round(energy*24)),key=coronaStyle+":"+step+":"+index+":"+(a.v<0?"neg":"pos")+":"+bearing.toFixed(3);
       layer.hidden=!enabled||strength===0;
@@ -1363,7 +1408,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         layer.dataset.key=key;
         let uri=coronaCache.get(key);
         if(!uri){uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(coronaSprite(coronaStyle,step/24,index,a.v<0,bearing));if(coronaCache.size>240)coronaCache.clear();coronaCache.set(key,uri);}
-        layer.src=uri;
+        layer.style.backgroundImage='url("'+uri+'")';
       }
       layer.style.opacity=String(Math.min(1,energy*1.6));
     }
@@ -1497,7 +1542,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           b.style.top = y + "%";
           b.style.width = b.style.height = size + "%";
           if (!existing) {
-            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="turnover-vessel"><i class="turnover-cloud"></i></i><i class="corona"><i></i><i></i></i><img class="corona-sprite" alt="" aria-hidden="true" draggable="false" hidden></i><b>' + a.n + "</b><span></span>";
+            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="turnover-vessel"><i class="turnover-cloud"></i></i><i class="corona"><i></i><i></i></i><i class="corona-sprite" aria-hidden="true" hidden></i><svg class="performance-tongues original-tendrils" viewBox="-40 -40 180 180" aria-hidden="true" focusable="false" hidden></svg></i><b>' + a.n + "</b><span></span>";
             const corona = b.querySelector(".corona");
             corona.style.setProperty("--tide", (7 + (j * 1.37) % 5) + "s");
             corona.style.setProperty("--twist", (a.n === "SOL" ? 0 : (137 * j) % 360) + "deg");
@@ -1525,8 +1570,8 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           .forEach((a, i) => {
             let t = ((i * 40 - 90) * Math.PI) / 180;
             const outward=coronaStyle==="crystal"||coronaStyle==="magnetic"||coronaStyle==="pulsar";
-            const radius=outward?31.5:33.8;
-            bubble(a, 50 + radius * Math.cos(t), 50 + radius * Math.sin(t), 17.2);
+            const radius=outward?31.5:coronaStyle==="tendrils"?35.7:33.8;
+            bubble(a, 50 + radius * Math.cos(t), 50 + radius * Math.sin(t), coronaStyle==="tendrils"?18:17.2);
           });
         let breadth = document.createElement("div");
         breadth.className = "breadth";
