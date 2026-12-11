@@ -900,13 +900,38 @@
     main { padding: 4px 0 6px; }
     .tile > small + b + small { display: block; margin-top: 4px; font-size: 12px; }
   </style>
-  <main>
-    <nav id="views"></nav>
-    <nav id="metrics"></nav>
-    <nav id="times"></nav>
+  <style>
+#compactDetail{display:none}
+html.compact-radar,html.compact-radar body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.compact-radar main{height:100%;max-width:none;display:flex;flex-direction:column;gap:4px;padding:4px;overflow:hidden}
+html.compact-radar #radarControls{display:flex;flex-wrap:wrap;align-items:center;gap:3px;flex:none}
+html.compact-radar #radarControls nav{display:flex;gap:3px;margin:0;flex:none;flex-wrap:nowrap}
+html.compact-radar #radarControls button{font-size:clamp(10px,3.2vw,13px);padding:4px 6px;min-height:32px;border-radius:5px;white-space:nowrap}
+html.compact-radar #compactDetail{display:block;margin-left:auto}
+html.compact-radar #status{flex:none;margin:0;font-size:10px;line-height:13px;overflow-wrap:anywhere;max-height:26px;overflow:hidden}
+html.compact-radar #stage{flex:1 1 0;min-height:0;min-width:0;padding:3px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+html.compact-radar #stage .orbit{flex:none;width:min(100%,var(--orbit-fit,100%),720px);aspect-ratio:1;margin:auto}
+html.compact-radar #stage .breadth{flex:none;font-size:10px;line-height:12px;margin:2px 0}
+html.compact-radar #stage .heads{flex:none;font-size:10px}
+html.compact-radar #stage .bars{flex:1 1 0;min-height:0;padding:3px 0;gap:2px;grid-auto-rows:minmax(0,1fr)}
+html.compact-radar #stage .pair{min-height:0;gap:6px}
+html.compact-radar #stage .bar{height:clamp(8px,3.5dvh,22px)}
+html.compact-radar #stage .tag{font-size:clamp(8px,2.7vw,12px);gap:2px;white-space:nowrap}
+html.compact-radar #stage .tag img{width:14px;height:14px}
+html.compact-radar #radarMore{display:none}
+html.compact-radar.details-open #stage{display:none}
+html.compact-radar.details-open #radarMore{display:block;flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain}
+html.compact-radar #detail{margin-top:2px;gap:4px}
+html.compact-radar .tile{padding:6px;min-width:100px}
+html.compact-radar .tile b{font-size:14px;margin-top:2px}
+html.compact-radar #radarMore nav{margin:6px 0;gap:4px}
+html.compact-radar #radarMore button{padding:6px;font-size:12px}
+html.compact-radar #radarMore>small{font-size:10px}
+</style><main>
+    <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p>
     <div class="stage" id="stage"></div>
-    <div class="detail" id="detail"></div>
+    <div id="radarMore"><div class="detail" id="detail"></div>
     <nav>
       <button id="motion">Pause motion</button>
       <button id="refresh">Refresh data</button>
@@ -915,7 +940,7 @@
       Relative performance uses the asset/SOL price ratio. Volume activity is 24h volume divided by market cap, or the mean daily turnover over the selected 7D or 30D window.
       Solana DEX figures come from CoinGecko onchain data for each token's top Solana pools.
       Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by CoinGecko.
-    </small>
+    </small></div>
   </main>
   <script>
     // Polar coordinates in tenths of a percent, clockwise from Jupiter.
@@ -1373,6 +1398,11 @@
   <script>
     (() => {
       const host = window.parent !== window ? window.parent : null;
+      const compactButton=$("compactDetail"),stageNode=$("stage");
+      function fitOrbit(){const h=stageNode.clientHeight;if(h>0)stageNode.style.setProperty("--orbit-fit",Math.max(1,h-24)+"px")}
+      function compactDetail(open){document.documentElement.classList.toggle("details-open",open);compactButton.setAttribute("aria-expanded",String(open));compactButton.textContent=open?"Back to radar":"Details";requestAnimationFrame(fitOrbit)}
+      compactButton.onclick=()=>compactDetail(!document.documentElement.classList.contains("details-open"));
+      if("ResizeObserver" in window)new ResizeObserver(fitOrbit).observe(stageNode);
       const post = (message) => host?.postMessage(message, location.origin);
       const money = (v) => (Number.isFinite(v) ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(v) : "—");
       let onchain = {};
@@ -1421,6 +1451,7 @@
       window.addEventListener("message", (event) => {
         if (event.origin !== location.origin || event.source !== host) return;
         const m = event.data || {};
+        if(m.type==="mf:compact"){document.documentElement.classList.toggle("compact-radar",!!m.enabled);if(!m.enabled)compactDetail(false);requestAnimationFrame(fitOrbit);return}
         if (m.type === "mf:onchain" && m.rows && typeof m.rows === "object") {
           onchain = m.rows;
           showDetail();
