@@ -1005,13 +1005,13 @@ background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee
 /* Keep the center clear: a compact logo above, ticker below, no state words.
    The plasma is clipped to a circular projected area proportional to turnover. */
 .bubble.sonar-orb span{display:none}
-.bubble.sonar-orb.liquid-orb img{position:absolute;top:18%;left:50%;transform:translateX(-50%);width:24%;max-height:24%;margin:0}
-.bubble.sonar-orb.liquid-orb.anchor img{width:30%;max-height:30%;top:14%}
-.bubble.sonar-orb.liquid-orb b{position:absolute;top:64%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1em}
+.bubble.sonar-orb.liquid-orb img{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:24%;max-height:24%;margin:0}
+.bubble.sonar-orb.liquid-orb.anchor img{width:30%;max-height:30%;top:20%}
+.bubble.sonar-orb.liquid-orb b{position:absolute;top:59%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1em}
 .bubble.sonar-orb.liquid-orb[data-volume-state="unknown"] b::after{content:" · —";color:#b6b9cb;font-size:.7em}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas{isolation:isolate;overflow:hidden;opacity:var(--gas-energy,0);background:radial-gradient(circle,#f5ceff 0%,#ef9aff 7%,#b32dffb8 22%,#921bff85 46%,#5708c450 69%,transparent 100%);}
+.bubble.liquid-orb[data-volume-style="gas"] .volume-gas{isolation:isolate;overflow:hidden;opacity:var(--gas-energy,0);background:radial-gradient(circle closest-side,#f5ceff 0%,#ef9aff 7%,#b32dffb8 22%,#921bff85 46%,#5708c450 69%,transparent 100%);-webkit-mask-image:radial-gradient(circle closest-side,#000 0%,#000 46%,rgba(0,0,0,.9) 58%,rgba(0,0,0,.52) 76%,rgba(0,0,0,.12) 93%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 0%,#000 46%,rgba(0,0,0,.9) 58%,rgba(0,0,0,.52) 76%,rgba(0,0,0,.12) 93%,transparent 100%);}
 .bubble.liquid-orb[data-volume-style="gas"] .volume-gas::before{mix-blend-mode:screen;opacity:1}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas::after{mix-blend-mode:screen;opacity:.8}
+.bubble.liquid-orb[data-volume-style="gas"] .volume-gas::after{mix-blend-mode:screen;opacity:.62}
 .bubble.liquid-orb[data-volume-style="gas"][data-volume-state="overflow"] .volume-vessel{box-shadow:inset 0 0 0 1px #f2c3ff}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
