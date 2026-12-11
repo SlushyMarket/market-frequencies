@@ -1105,17 +1105,12 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 .stage.paused .art-field-flow,.stage.paused .art-crystal-growth{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.art-field-flow{animation:none!important;opacity:0!important}.art-crystal-growth{animation:none!important;transform:none!important}}
 </style><style>
-/* Magnetic concept: ecosystem-scale field lines beneath every glass sphere. */
-.global-magnetic{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:hidden;pointer-events:none}
-.orbit.global-magnetic-active .lighting{opacity:.18}
-.global-magnetic path,.global-magnetic ellipse{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.global-field-bloom{stroke:var(--field-color);stroke-width:1.05;opacity:.94;filter:blur(.48px)}
-.global-field-line{stroke:var(--field-color);stroke-width:.38;opacity:1}
-.global-field-ray{stroke-width:.19;fill:none;filter:drop-shadow(0 0 .2px currentColor)}
-.global-field-glint{stroke:var(--field-hot);stroke-width:.28;stroke-dasharray:39 61;opacity:1;animation:global-field-flow 8s linear var(--field-delay,0s) infinite}
-@keyframes global-field-flow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-.stage.paused .global-field-glint{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.global-field-glint{animation:none!important;opacity:.35}}
+/* Static rasterized magnetic field: no per-frame SVG filters or path animation. */
+.global-magnetic{position:absolute;inset:0;width:100%;height:100%;z-index:0;object-fit:contain;pointer-events:none;user-select:none}
+.orbit.global-magnetic-active .lighting{display:none}
+.orbit.global-magnetic-active .corona>i,.orbit.global-magnetic-active .orb::after{animation:none!important}
+.orbit.global-magnetic-active .performance-tongues{display:none!important}
+.orbit.global-magnetic-active .bubble.sonar-orb>img,.orbit.global-magnetic-active .bubble.sonar-orb>b,.orbit.global-magnetic-active .bubble.sonar-orb>span{animation-name:sonar-text-breath;filter:none}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1402,50 +1397,64 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
   }
   return defs+out.join("");
 }
-    function magneticFieldArtwork(tokens,cap){
-  const defs=[],out=[],tau=Math.PI*2,clamp=v=>Math.max(0,Math.min(1,v));
+    function paintMagneticStill(canvas,tokens,cap){
+  const ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const size=canvas.width,scale=size/100;
+  ctx.clearRect(0,0,size,size);ctx.save();ctx.scale(scale,scale);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  const tau=2*Math.PI,clamp=v=>Math.max(0,Math.min(1,v));
   const samples=tokens.map((a,i)=>({angle:-Math.PI/2+i*tau/tokens.length,v:a.v}));
   const dist=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
   const sample=t=>{
-    const neighbors=samples.slice().sort((a,b)=>dist(a.angle,t)-dist(b.angle,t)).slice(0,2);
-    if(!neighbors.length)return {rgb:[95,74,205],energy:0};
-    let rgb=[0,0,0],energy=0,weight=0;
-    for(const a of neighbors){
-      const w=1/Math.pow(.13+dist(a.angle,t),2),v=Number.isFinite(a.v)?a.v:0;
-      const c=v<0?[255,24,178]:v>0?[0,222,255]:[95,74,205];
-      for(let k=0;k<3;k++)rgb[k]+=c[k]*w;
-      energy+=Math.sqrt(clamp(Math.abs(v)/cap))*w;weight+=w;
-    }
-    return {rgb:rgb.map(v=>v/weight),energy:energy/weight};
+    const a=samples.reduce((best,x)=>!best||dist(x.angle,t)<dist(best.angle,t)?x:best,null);
+    const v=a&&Number.isFinite(a.v)?a.v:0;
+    return {rgb:v<0?[255,26,183]:v>0?[0,222,255]:[116,85,216],energy:Math.sqrt(clamp(Math.abs(v)/cap))};
   };
-  const color=(rgb,white=0)=>"rgb("+rgb.map(v=>Math.round(v+(255-v)*white)).join(",")+")";
-  // Four independent nested closed flux lobes, oriented diagonally. These are
-  // not orbital rings: each lobe has its own center and its own outer curve.
+  const rgba=(rgb,a,white=0)=>"rgba("+rgb.map(v=>Math.round(v+(255-v)*white)).join(",")+","+clamp(a).toFixed(3)+")";
+  // Four curved flux lobes. Each opens toward the outer corner, and its
+  // returning branch curves behind the satellites rather than forming spokes.
   for(let sector=0;sector<4;sector++){
-    const t=-Math.PI/4+sector*Math.PI/2,ct=Math.cos(t),st=Math.sin(t);
-    const qpt=(u,v)=>[50+u*ct-v*st,50+u*st+v*ct];
-    const maxE=Math.max(...[-.7,-.35,0,.35,.7].map(x=>sample(t+x).energy));
-    const count=5+Math.floor(8*maxE),id="magnetic-lobe-"+sector;
-    const [x1,y1]=qpt(30,-27),[x2,y2]=qpt(30,27);
-    for(const [suffix,white] of [["color",0],["hot",.62]]){
-      let stops="";
+    const sx=sector%2===0?1:-1,sy=sector<2?-1:1;
+    const point=(u,v)=>[50+sx*u,50+sy*v];
+    const bearing=(u,v)=>Math.atan2(sy*v,sx*u);
+    const local=(u,v)=>sample(bearing(u,v));
+    const nodes=[[4,43],[16,46],[32,40],[43,24],[43,5]];
+    const energies=nodes.map(([u,v])=>local(u,v).energy),energy=Math.max(...energies);
+    if(energy===0)continue;
+    const n=6+Math.floor(7*energy);
+    const g0=point(5,43),g1=point(43,5);
+    const makeGradient=(white,alpha)=>{
+      const g=ctx.createLinearGradient(...g0,...g1);
       for(let j=0;j<=12;j++){
-        const u=j/12,a=sample(t+(u-.5)*1.55);
-        stops+='<stop offset="'+u+'" stop-color="'+color(a.rgb,white)+'" stop-opacity="'+(.24+.76*a.energy).toFixed(3)+'"/>';
+        const q=j/12,a=local(5+38*q,43-38*q);
+        g.addColorStop(q,rgba(a.rgb,alpha*(.2+.8*a.energy),white));
       }
-      defs.push('<linearGradient id="'+id+'-'+suffix+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">'+stops+'</linearGradient>');
-    }
-    for(let k=0;k<count;k++){
-      const q=k/(count-1),c=30+5*q,ar=10+q*(9+3*maxE),br=10+q*(14+3*maxE);
-      const [x,y]=qpt(c,0),rot=t*180/Math.PI;
-      const props='cx="'+x.toFixed(3)+'" cy="'+y.toFixed(3)+'" rx="'+ar.toFixed(3)+'" ry="'+br.toFixed(3)+'" transform="rotate('+rot+' '+x.toFixed(3)+' '+y.toFixed(3)+')"';
-      out.push('<g opacity="'+(.98-.32*q).toFixed(3)+'" style="--field-color:url(#'+id+'-color);--field-hot:url(#'+id+'-hot)"><ellipse class="global-field-bloom" '+props+'/><ellipse class="global-field-line" '+props+'/><ellipse class="global-field-glint" '+props+' pathLength="100" style="--field-delay:'+(-sector*.72-k*.48).toFixed(2)+'s"/></g>');
+      return g;
+    };
+    const color=makeGradient(0,1),core=makeGradient(.77,1),halo=makeGradient(0,.72);
+    for(let k=0;k<n;k++){
+      const q=k/(n-1);
+      const inner=12+q*1.2,outer=30+q*(13+3*energy),inset=8+q*2.5;
+      // Start near top token, bow outward to corner, wrap around side token,
+      // and return as a smooth curved inner branch hidden behind the glass.
+      ctx.beginPath();
+      ctx.moveTo(...point(1.8+q*2.1,inner+12));
+      ctx.bezierCurveTo(...point(1+q,outer+5),...point(outer*.60,outer+3),...point(outer*.86,outer*.70));
+      ctx.bezierCurveTo(...point(outer+7,outer*.36),...point(outer+4,4+q*1.2),...point(inner+12,1.8+q*2.1));
+      ctx.bezierCurveTo(...point(inner-1,2+q*1.5),...point(inset,inset),...point(1.8+q*2.1,inner+12));
+      ctx.closePath();
+      const fade=.96-.45*q,bright=.62+.38*energy;
+      ctx.globalAlpha=fade;ctx.strokeStyle=halo;ctx.lineWidth=1.25;ctx.shadowBlur=5*scale/4;ctx.shadowColor="rgba(75,65,255,.42)";ctx.stroke();
+      ctx.shadowBlur=0;ctx.strokeStyle=color;ctx.lineWidth=.38+.10*energy;ctx.globalAlpha=fade*bright;ctx.stroke();
+      ctx.strokeStyle=core;ctx.lineWidth=.12+.12*energy;ctx.globalAlpha=fade*(k%3===1?1:.62)*bright;ctx.stroke();
     }
   }
-  // Fade the inner edge, so the four lobes sit behind the glass and do not
-  // form bright spokes at the SOL sphere.
-  defs.push('<radialGradient id="magnetic-inner-fade"><stop offset="0" stop-color="black"/><stop offset=".25" stop-color="black"/><stop offset=".39" stop-color="white"/><stop offset=".96" stop-color="white"/><stop offset="1" stop-color="#cfcfcf"/></radialGradient><mask id="magnetic-clear-center" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#magnetic-inner-fade)"/></mask>');
-  return "<defs>"+defs.join("")+'</defs><g mask="url(#magnetic-clear-center)">'+out.join("")+"</g>";
+  // A static vignette removes edge clipping without dimming the live tokens.
+  ctx.globalCompositeOperation="destination-in";ctx.globalAlpha=1;
+  const fade=ctx.createRadialGradient(50,50,43,50,50,70);
+  fade.addColorStop(0,"#fff");fade.addColorStop(1,"rgba(255,255,255,.25)");
+  ctx.fillStyle=fade;ctx.fillRect(0,0,100,100);ctx.restore();
 }
     function drawGlobalMagnetic(orbit){
       const enabled=currentCoronaStyle==="magnetic"&&!snapshot;
@@ -1453,16 +1462,21 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       let layer=orbit.querySelector(".global-magnetic");
       if(!enabled){if(layer)layer.remove();return;}
       if(!layer){
-        layer=document.createElementNS("http://www.w3.org/2000/svg","svg");
-        layer.setAttribute("class","global-magnetic");
-        layer.setAttribute("viewBox","0 0 100 100");
+        layer=document.createElement("img");
+        layer.className="global-magnetic";
+        layer.alt="";
         layer.setAttribute("aria-hidden","true");
-        layer.setAttribute("focusable","false");
+        layer.draggable=false;
         orbit.prepend(layer);
       }
       const tokens=data.filter(a=>a.n!=="SOL"),cap=flareCaps[period]||10;
-      const key=period+":"+tokens.map(a=>a.n+":"+a.v).join("|");
-      if(layer.dataset.key!==key){layer.dataset.key=key;layer.innerHTML=magneticFieldArtwork(tokens,cap);}
+      const key=period+":"+tokens.map(a=>a.n+":"+(Number.isFinite(a.v)?a.v.toFixed(2):"missing")).join("|");
+      if(layer.dataset.key!==key){
+        const canvas=document.createElement("canvas");canvas.width=canvas.height=960;
+        paintMagneticStill(canvas,tokens,cap);
+        layer.src=canvas.toDataURL("image/png");
+        layer.dataset.key=key;
+      }
     }
     function applyPerformanceCorona(b,a){
       const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
