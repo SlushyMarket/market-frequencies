@@ -43,6 +43,23 @@
 .prototype-ui[data-view="chartSection"] .chartToolbar{gap:4px}
 .prototype-ui[data-view="chartSection"] #chartHint{font-size:10px}
 .prototype-ui[data-view="dock"] #dock:not([hidden]){flex:none;height:auto;min-height:112px;max-height:none}
+</style><style>
+/* Chart Labs only: black and neon-green terminal palette. */
+body.prototype-ui[data-view="chartSection"]{background:#000;color:#b9d9b8}
+body.prototype-ui[data-view="chartSection"] main{background:#000}
+.prototype-ui[data-view="chartSection"] .prototypeNav,.prototype-ui[data-view="chartSection"] #chartSection,.prototype-ui[data-view="chartSection"] .chartToolbar,.prototype-ui[data-view="chartSection"] #chartTouch,.prototype-ui[data-view="chartSection"] #chartToolsPanel,.prototype-ui[data-view="chartSection"] #sonarPanel{background:#000!important;border:1px solid #255a22!important;box-shadow:none!important}
+.prototype-ui[data-view="chartSection"] #chartSection{border-radius:10px}
+.prototype-ui[data-view="chartSection"] .chartTitle,.prototype-ui[data-view="chartSection"] .chartTitle svg,.prototype-ui[data-view="chartSection"] .chartAssetPicker select,.prototype-ui[data-view="chartSection"] #resetChart,.prototype-ui[data-view="chartSection"] #chartToolsPanel strong,.prototype-ui[data-view="chartSection"] #sonarHeading{color:#39ff14!important}
+.prototype-ui[data-view="chartSection"] .chartAssetPicker{border-color:#255a22}
+.prototype-ui[data-view="chartSection"] .chartTool,.prototype-ui[data-view="chartSection"] .timeframePills button,.prototype-ui[data-view="chartSection"] .prototypeNav a,.prototype-ui[data-view="chartSection"] .prototypeNav button,.prototype-ui[data-view="chartSection"] .chartPanel button,.prototype-ui[data-view="chartSection"] .chartPanel select{background:#060d05!important;color:#8cda83!important;border-color:#255a22!important;box-shadow:none!important}
+.prototype-ui[data-view="chartSection"] .chartTool[aria-pressed=true],.prototype-ui[data-view="chartSection"] .chartTool[aria-expanded=true],.prototype-ui[data-view="chartSection"] .timeframePills button[aria-pressed=true],.prototype-ui[data-view="chartSection"] .prototypeNav a[aria-current]{background:#10260b!important;color:#39ff14!important;border-color:#39ff14!important;box-shadow:0 0 7px #39ff1433!important}
+.prototype-ui[data-view="chartSection"] #chart{background:#000!important}
+.prototype-ui[data-view="chartSection"] #chart line[stroke="#344252"]{stroke:#20331c}
+.prototype-ui[data-view="chartSection"] #chart text[fill="#a0afbf"]{fill:#96ba8e}
+.prototype-ui[data-view="chartSection"] #chartHint,.prototype-ui[data-view="chartSection"] #chartToolStatus,.prototype-ui[data-view="chartSection"] .chartPanel small,.prototype-ui[data-view="chartSection"] .chartPanel summary{color:#8bad83!important}
+.prototype-ui[data-view="chartSection"] .chartPanel input{accent-color:#39ff14}
+.prototype-ui[data-view="chartSection"] .chartToolbar{border-radius:8px}
+.prototype-ui[data-view="chartSection"] #chartTouch{border-radius:8px}
 </style></head><body class="prototype-ui"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Radio</a><button id="openRadar">Scan markets</button></nav>
@@ -107,7 +124,7 @@ function drawVolatility(all,start,end,W,right){const root=el('volChart');root.re
 function axisPrice(v,step){const digits=Math.min(12,Math.max(0,Math.ceil(-Math.log10(Math.max(step,1e-12)))+1));return '$'+v.toFixed(digits)}
 function draw(d){current=d;const chart=el('chart'),W=Math.max(160,chart.clientWidth),H=Math.max(120,chart.clientHeight),top=18,bottom=H-32,plotHeight=bottom-top,right=W-Math.min(88,Math.max(58,W*.22));chart.setAttribute('viewBox',`0 0 ${W} ${H}`);chart.setAttribute('preserveAspectRatio','xMidYMid meet');const all=d.candles;const end=Math.max(1,all.length-Math.min(viewOffset,Math.max(0,all.length-viewCount)));const c=all.slice(Math.max(0,end-viewCount),end);drawVolatility(all,Math.max(0,end-viewCount),end,W,right);const vr=volatilityRadar(all.slice(0,end),chartTf==='1d'?86400000:chartTf==='1h'?3600000:14400000);el('volatilityReading').textContent=vr?'Volatility · '+volatilityLabel(vr)+' · '+vr.latest.toFixed(2)+'% per '+chartTf+' candle (6-candle window)':'Volatility · insufficient history';const prior=all.slice(-21,-1),s=Math.min(...prior.map(x=>x[3])),r=Math.max(...prior.map(x=>x[2]));const low=Math.min(...c.map(x=>x[3])),high=Math.max(...c.map(x=>x[2])),pad=(high-low||high*.01)*.08;const y=v=>bottom-(v-low+pad)/(high-low+2*pad)*plotHeight;const step=(right-8)/c.length;chartGeometry={W,H,top,bottom,right,step,start:end-c.length,end,y,priceAt:py=>low-pad+(bottom-py)*(high-low+2*pad)/plotHeight};el('chart').replaceChildren();for(let i=0;i<5;i++){const v=low+(high-low)*i/4;svg('line',{x1:8,x2:right,y1:y(v),y2:y(v),stroke:'#344252','stroke-dasharray':'3 5'});svg('text',{x:right+5,y:y(v)+4,fill:'#a0afbf','font-size':12},axisPrice(v,(high-low)/4))}
 if(window.sonarChart?.enabled)window.sonarChart.overlay(all,end,c.length,step,y);
-c.forEach((a,i)=>{const x=8+step*(i+.5),color=a[4]>=a[1]?'#00e5ff':'#ff36c7';svg('line',{x1:x,x2:x,y1:y(a[2]),y2:y(a[3]),stroke:color});svg('rect',{class:'candle-body',x:x-step*.32,y:Math.min(y(a[1]),y(a[4])),width:step*.64,height:Math.max(1,Math.abs(y(a[1])-y(a[4]))),fill:color})});
+c.forEach((a,i)=>{const x=8+step*(i+.5),color=a[4]>=a[1]?'#39ff14':'#f04465';svg('line',{x1:x,x2:x,y1:y(a[2]),y2:y(a[3]),stroke:color});svg('rect',{class:'candle-body',x:x-step*.32,y:Math.min(y(a[1]),y(a[4])),width:step*.64,height:Math.max(1,Math.abs(y(a[1])-y(a[4]))),fill:color})});
 
 svg('text',{x:8,y:H-6,fill:'#a0afbf','font-size':12},new Date(c[0][0]).toLocaleDateString());svg('text',{x:right,y:H-6,fill:'#a0afbf','font-size':12,'text-anchor':'end'},new Date(c[c.length-1][0]).toLocaleDateString());
 el('support').textContent='Recent low '+usd(s);el('resistance').textContent='Recent high '+usd(r);el('chartStatus').textContent=c.length+' of '+all.length+' candles · Last candle '+new Date(all[all.length-1][0]).toLocaleString()+' · Retrieved '+new Date(d.retrievedAt).toLocaleString();renderRadio();window.chartTools?.render();}
