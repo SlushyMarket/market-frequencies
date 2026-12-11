@@ -1268,13 +1268,18 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · "+(a.n==="SOL"?"SOL benchmark":Number.isFinite(a.v)?"Relative performance "+fmt(a.v):"Relative performance unavailable")+(known&&a.vol>=50?" · maximum gas intensity (50%+ turnover)":"");b.setAttribute("aria-label",info);b.title=info;}
     }
     // Review links only. The approved original tendrils remain the default.
-    const symmetricStyles=["tendrils","solar","pulsar","vortex","ripples","magnetic","crystal","waves","tempest","cosmic","wings","shards","photon"];
+    // Approved hackathon collection. A UTC day selects one style for all tokens.
+    const symmetricStyles=["tendrils","vortex","tempest"];
     const dramaticStyles=["tempest","cosmic","wings","shards","photon"];
-    let symmetricStyle="tendrils";
+    let coronaOverride=null;
     try{
       const requested=new URLSearchParams(window.parent!==window?window.parent.location.search:window.location.search).get("corona");
-      if(symmetricStyles.includes(requested))symmetricStyle=requested;
+      if(symmetricStyles.includes(requested))coronaOverride=requested;
     }catch{}
+    const coronaEpoch=Date.UTC(2026,11,11);
+    const dailyCorona=(now=Date.now())=>coronaOverride||symmetricStyles[((Math.floor((now-coronaEpoch)/86400000)%3)+3)%3];
+    let symmetricStyle=dailyCorona();
+    function checkCoronaDay(){const next=dailyCorona();if(next!==symmetricStyle){symmetricStyle=next;draw();}}
     const symmetricCache=new Map();
     function dramaticGeometry(style,E,bearing,c,deep,hot,warm){
  const tau=2*Math.PI,q=(u,v)=>[100+u*Math.cos(bearing)-v*Math.sin(bearing),100+u*Math.sin(bearing)+v*Math.cos(bearing)].map(x=>x.toFixed(2)).join(" "),p=(r,t)=>q(r*Math.cos(t),r*Math.sin(t)),poly=pts=>"M "+pts.join(" L ")+" Z",bloom=[],body=[],detail=[];
@@ -1455,6 +1460,8 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       b.style.setProperty("--flare-light",String(1+.6*energy));
       b.dataset.coronaStyle=symmetricStyle;
       if(symmetricStyle!=="tendrils"){applySymmetricCorona(b,a,enabled,strength,energy);return;}
+      const alternate=b.querySelector(".symmetric-corona");if(alternate)alternate.hidden=true;
+      const original=b.querySelector(".performance-tongues");if(original)original.hidden=false;
       // Distinct, rim-anchored plasma tongues. Deterministic geometry, not random price motion.
       const layer=b.querySelector(".performance-tongues");
       if(layer){
@@ -1791,7 +1798,9 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     window.addEventListener("online", () => {
       if (!snapshot && !loading && !live) load();
     });
+    setInterval(()=>{if(!document.hidden)checkCoronaDay()},30000);
     document.addEventListener("visibilitychange", () => {
+      if(!document.hidden)checkCoronaDay();
       if (document.visibilityState === "visible" && !snapshot && !loading && mode() !== "Live") chooseMarket();
     });
     $("refresh").onclick = ()=>{if(period!=="24H"){volumeAttempt=0;void loadVolumeHistory()}void load()};
