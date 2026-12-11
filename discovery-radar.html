@@ -912,7 +912,7 @@
       <button id="refresh">Refresh data</button>
     </nav>
     <small>
-      Relative performance uses the asset/SOL price ratio. Volume activity is 24h volume divided by market cap.
+      Relative performance uses the asset/SOL price ratio. Volume activity is 24h volume divided by market cap, or the mean daily turnover over the selected 7D or 30D window.
       Solana DEX figures come from CoinGecko onchain data for each token's top Solana pools.
       Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by CoinGecko.
     </small>
@@ -1037,7 +1037,7 @@
       view = "Orbit",
       metric = "vs SOL",
       period = "24H",
-      selected = "JUP",
+      selected = "SOL",
       live = false;
     const periods = { "24H": "24h", "7D": "7d", "30D": "30d" },
       fmt = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(2) + (snapshot ? "σ" : "%")),
@@ -1059,6 +1059,10 @@
     function val(a) {
       return snapshot ? a.v : metric === "vs SOL" ? a.v : metric === "Volume activity" ? a.vol : null;
     }
+    let volumeHistory=null,volumeLoading=false,volumeFailed=false,volumeAttempt=0;
+    const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
+    async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
+    function selectRadarAsset(symbol){selected=symbol;showDetail();window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}))}
     function draw() {
       nav("views", ["Spectrum", "Orbit"], view, (x) => {
         view = x;
@@ -1116,8 +1120,7 @@
               h.tabIndex = 0;
               h.setAttribute("role", "button");
               h.onclick = () => {
-                selected = a.n;
-                showDetail();
+                selectRadarAsset(a.n);
               };
               h.onkeydown = (e) => {
                 if (e.key === "Enter") h.click();
@@ -1174,12 +1177,11 @@
           b.querySelector("span").textContent = fmt(val(a));
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
-            selected = a.n;
+            selectRadarAsset(a.n);
             for (const token of o.querySelectorAll(".bubble")) {
               token.classList.toggle("selected", token === b);
               token.setAttribute("aria-pressed", String(token === b));
             }
-            showDetail();
           };
         }
         let sol = data.find((a) => a.n === "SOL");
@@ -1215,7 +1217,7 @@
         (a.v < 0 ? "pink" : "cyan") +
         '">' +
         fmt(a.v) +
-        '</b></div><div class="tile"><small>Volume / market cap</small><b>' +
+        '</b></div><div class="tile"><small>' + volumeLabel() + '</small><b>' +
         fmt(a.vol) +
         '</b></div><div class="tile"><small>Data mode</small><b>' +
         mode() +
@@ -1281,7 +1283,7 @@
         return {
           n, logo: asset?.logo || "",
           v: snapshot ? sample[i] : asset?.[period] ?? null,
-          vol: snapshot ? null : asset?.vol ?? null
+          vol: snapshot ? null : period==="24H" ? asset?.vol ?? null : volumeHistory?.rows.get(ids[n])?.[period] ?? null
         };
       });
       let status;
@@ -1292,9 +1294,10 @@
       } else {
         const date = new Date(market.at);
         const time = date.toDateString() === new Date().toDateString() ? date.toLocaleTimeString() : date.toLocaleString();
-        const label = metric === "vs SOL" ? period + " vs SOL" : "Volume / market cap";
+        const label = metric === "vs SOL" ? period + " vs SOL" : volumeLabel();
         const source = mode() === "Saved" ? "Saved · CoinGecko" : "CoinGecko";
-        status = source + " · " + label + " · " + time;
+        status = source + " · " + label + " · " + (metric==="Volume activity"&&period!=="24H"&&volumeHistory?.asOf?new Date(volumeHistory.asOf).toLocaleTimeString():time);
+        if(metric==="Volume activity"&&period!=="24H"){if(volumeLoading)status="CoinGecko · Loading "+volumeLabel()+"…";else if(volumeFailed)status+=" · Historical refresh unavailable";else if(!volumeHistory)status+=" · Historical data unavailable";}
         if (loading) status += " · Refreshing…";
         else if (!live) status += " · Refresh unavailable";
       }
@@ -1304,6 +1307,7 @@
     function chooseMarket() {
       snapshot = false;
       const now = Date.now();
+      if(metric==="Volume activity"&&period!=="24H"&&(!volumeHistory||now-volumeHistory.at>=3600000))void loadVolumeHistory();
       if (!loading && (!market || !live || now - market.at >= freshFor) && now - lastAttempt >= 30000) {
         load();
       } else {
@@ -1347,7 +1351,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && !snapshot && !loading && mode() !== "Live") chooseMarket();
     });
-    $("refresh").onclick = load;
+    $("refresh").onclick = ()=>{if(metric==="Volume activity"&&period!=="24H"){volumeAttempt=0;void loadVolumeHistory()}void load()};
     $("motion").onclick = () => {
       paused = !paused;
       $("stage").classList.toggle("paused", paused);
@@ -1372,7 +1376,7 @@
       const post = (message) => host?.postMessage(message, location.origin);
       const money = (v) => (Number.isFinite(v) ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(v) : "—");
       let onchain = {};
-      let lastSent = selected;
+      window.addEventListener("mf:user-selection",event=>{if(data.some(a=>a.n===event.detail))post({type:"mf:select",symbol:event.detail})});
 
       function tile(label, value, note, tone) {
         const box = document.createElement("div");
@@ -1411,10 +1415,7 @@
             tile("Solana pool liquidity", money(o.liquidityUsd), o.pools > 1 ? "Top " + o.pools + " Solana pools" : "Top Solana pool"),
           );
         }
-        if (symbol !== lastSent) {
-          lastSent = symbol;
-          post({ type: "mf:select", symbol });
-        }
+
       };
 
       window.addEventListener("message", (event) => {
@@ -1424,7 +1425,6 @@
           onchain = m.rows;
           showDetail();
         } else if (m.type === "mf:selected" && data.some((a) => a.n === m.symbol)) {
-          lastSent = m.symbol;
           if (selected === m.symbol) return showDetail();
           selected = m.symbol;
           for (const b of document.querySelectorAll(".bubble")) {
