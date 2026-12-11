@@ -1107,11 +1107,12 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 </style><style>
 /* Magnetic concept: ecosystem-scale field lines beneath every glass sphere. */
 .global-magnetic{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:hidden;pointer-events:none}
-.orbit.global-magnetic-active .lighting{opacity:.28}
+.orbit.global-magnetic-active .lighting{opacity:.18}
 .global-magnetic path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.global-field-bloom{stroke:var(--field-color);stroke-width:1.2;opacity:.65;filter:blur(.65px)}
-.global-field-line{stroke:var(--field-color);stroke-width:.34;opacity:.95;filter:drop-shadow(0 0 .22px var(--field-color))}
-.global-field-glint{stroke:var(--field-hot);stroke-width:.22;stroke-dasharray:23 77;opacity:.85;animation:global-field-flow 8s linear var(--field-delay,0s) infinite}
+.global-field-bloom{stroke:var(--field-color);stroke-width:.9;opacity:.8;filter:blur(.42px)}
+.global-field-line{stroke:var(--field-color);stroke-width:.32;opacity:1}
+.global-field-ray{stroke-width:.19;fill:none;filter:drop-shadow(0 0 .2px currentColor)}
+.global-field-glint{stroke:var(--field-hot);stroke-width:.25;stroke-dasharray:33 67;opacity:1;animation:global-field-flow 8s linear var(--field-delay,0s) infinite}
 @keyframes global-field-flow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 .stage.paused .global-field-glint{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.global-field-glint{animation:none!important;opacity:.35}}
@@ -1402,26 +1403,44 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
   return defs+out.join("");
 }
     function magneticFieldArtwork(tokens,cap){
-  const out=[];const clamp=(v)=>Math.max(0,Math.min(1,v));
-  for(const [i,a] of tokens.entries()){
-    if(!Number.isFinite(a.v)||a.v===0)continue;
-    const strength=clamp(Math.abs(a.v)/cap),e=Math.sqrt(strength);
-    const t=(i*40-90)*Math.PI/180;
-    const p=(u,v)=>[50+u*Math.cos(t)-v*Math.sin(t),50+u*Math.sin(t)+v*Math.cos(t)].map(x=>x.toFixed(3)).join(" ");
-    const hue=a.v<0?"#ff1a9d":"#00e6ff",hot=a.v<0?"#ffd5f7":"#d8ffff";
-    const count=3+Math.floor(7*e),opacity=.12+.83*e;
-    // Each long field loop starts near SOL, surrounds the token's sector and returns to SOL.
-    // All coordinates are in the square radar, not in a token-sized SVG.
+  const out=[],defs=[],tau=Math.PI*2,clamp=v=>Math.max(0,Math.min(1,v));
+  const pt=(r,t)=>[50+r*Math.cos(t),50+r*Math.sin(t)];
+  const xy=(x,y)=>[x,y].map(v=>v.toFixed(3)).join(" ");
+  const p=(r,t)=>xy(...pt(r,t));
+  const angleDist=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+  const samples=tokens.map((a,i)=>({angle:-Math.PI/2+i*tau/tokens.length,v:a.v}));
+  const nearest=t=>samples.reduce((best,a)=>!best||angleDist(a.angle,t)<angleDist(best.angle,t)?a:best,null);
+  const sample=t=>{const a=nearest(t);const v=a&&Number.isFinite(a.v)?a.v:0;return {color:v<0?"#ff27bb":v>0?"#00deff":"#6f64c8",hot:v<0?"#ffc9f2":v>0?"#c6ffff":"#b1a8ff",energy:Math.sqrt(clamp(Math.abs(v)/cap))}};
+  // Four broad outer lobes. No path originates at, passes through, or returns to SOL.
+  for(let sector=0;sector<4;sector++){
+    const t0=-Math.PI/2+sector*Math.PI/2,t1=t0+Math.PI/2,mid=(t0+t1)/2;
+    const [x1,y1]=pt(37,t0),[x2,y2]=pt(37,t1);
+    const gradient=id=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">';
+    const stops=Array.from({length:9},(_,j)=>sample(t0+(t1-t0)*j/8));
+    const maxEnergy=Math.max(...stops.map(a=>a.energy));
+    const colorId="magnetic-color-"+sector,hotId="magnetic-hot-"+sector;
+    defs.push(gradient(colorId)+stops.map((a,j)=>'<stop offset="'+j/8+'" stop-color="'+a.color+'" stop-opacity="'+(.15+.85*a.energy).toFixed(3)+'"/>').join("")+"</linearGradient>");
+    defs.push(gradient(hotId)+stops.map((a,j)=>'<stop offset="'+j/8+'" stop-color="'+a.hot+'" stop-opacity="'+(.08+.92*a.energy).toFixed(3)+'"/>').join("")+"</linearGradient>");
+    const count=5+Math.floor(8*maxEnergy);
     for(let k=0;k<count;k++){
-      const q=(k+1)/count,reach=37+(4+8*e)*q,side=8+(7+6*e)*q;
-      const foot=2.1+q*2.5,neck=16+4*q;
-      const d="M "+p(11.4,-foot)+" C "+p(neck,-side*.38)+" "+p(reach*.67,-side)+" "+p(reach*.88,-side*.78)+" C "+p(reach+3,-side*.49)+" "+p(reach+3,side*.49)+" "+p(reach*.88,side*.78)+" C "+p(reach*.67,side)+" "+p(neck,side*.38)+" "+p(11.4,foot);
-      out.push('<g opacity="'+(opacity*(.98-.22*q)).toFixed(3)+'" style="--field-color:'+hue+';--field-hot:'+hot+'">');
-      out.push('<path class="global-field-bloom" d="'+d+'"/><path class="global-field-line" d="'+d+'"/><path class="global-field-glint" d="'+d+'" pathLength="100" style="--field-delay:'+(-i*.43-k*.58).toFixed(2)+'s"/>');
-      out.push('</g>');
+      const q=k/(count-1),r=34+9*q;
+      // Cubic sweeps bulge towards the outer corner, never towards the center.
+      const shoulder=40+q*(7+9*maxEnergy);
+      const crest=37+q*(8+8*maxEnergy);
+      const d="M "+p(r,t0)+" C "+p(shoulder,t0+.16)+" "+p(crest,mid-.23)+" "+p(crest,mid)+" S "+p(shoulder,t1-.16)+" "+p(r,t1);
+      const alpha=(.96-.38*q).toFixed(3);
+      out.push('<g opacity="'+alpha+'" style="--field-color:url(#'+colorId+');--field-hot:url(#'+hotId+')"><path class="global-field-bloom" d="'+d+'"/><path class="global-field-line" d="'+d+'"/><path class="global-field-glint" d="'+d+'" pathLength="100" style="--field-delay:'+(-sector*.7-k*.46).toFixed(2)+'s"/></g>');
     }
   }
-  return out.join("");
+  // A very fine outward fan at the cardinal gaps, behind the spheres.
+  for(let sector=0;sector<4;sector++){
+    const t=-Math.PI/2+sector*Math.PI/2,a=sample(t);
+    for(let j=-3;j<=3;j++){
+      const off=j*.036,d="M "+p(40,t+off*.5)+" Q "+p(45,t+off)+" "+p(49,t+off*1.5);
+      out.push('<path class="global-field-ray" d="'+d+'" stroke="'+a.color+'" opacity="'+(.12+.55*a.energy).toFixed(3)+'"/>');
+    }
+  }
+  return "<defs>"+defs.join("")+"</defs>"+out.join("");
 }
     function drawGlobalMagnetic(orbit){
       const enabled=currentCoronaStyle==="magnetic"&&!snapshot;
