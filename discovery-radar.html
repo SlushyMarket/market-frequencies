@@ -908,6 +908,7 @@ html.compact-radar #radarControls{display:flex;flex-wrap:wrap;align-items:center
 html.compact-radar #radarControls nav{display:flex;gap:3px;margin:0;flex:none;flex-wrap:nowrap}
 html.compact-radar #radarControls button{font-size:clamp(10px,3.2vw,13px);padding:4px 6px;min-height:32px;border-radius:5px;white-space:nowrap}
 html.compact-radar #compactDetail{display:block;margin-left:auto}
+html.compact-radar.embedded-radar #compactDetail{display:none}
 html.compact-radar #status{flex:none;margin:0;font-size:10px;line-height:13px;overflow-wrap:anywhere;max-height:26px;overflow:hidden}
 html.compact-radar #stage{flex:1 1 0;min-height:0;min-width:0;padding:3px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 html.compact-radar #stage .orbit{flex:none;width:min(100%,var(--orbit-fit,100%),720px);aspect-ratio:1;margin:auto}
@@ -1065,7 +1066,9 @@ html.compact-radar #radarMore>small{font-size:10px}
       selected = "SOL",
       live = false;
     const periods = { "24H": "24h", "7D": "7d", "30D": "30d" },
-      fmt = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(2) + (snapshot ? "σ" : "%")),
+      fmt = (v) => (Number.isFinite(v) ? (v > 0 ? "+" : "") + v.toFixed(2) + (snapshot ? "σ" : "%") : "—"),
+      fmtVolume = (v) => Number.isFinite(v) ? v.toFixed(2) + "%" : "—",
+      fmtRadar = (v) => !snapshot && metric === "Volume activity" ? fmtVolume(v) : fmt(v),
       esc = (s) => String(s).replace(/[&<>"']/g, "");
     function nav(id, items, value, fn) {
       $(id).replaceChildren(
@@ -1085,7 +1088,8 @@ html.compact-radar #radarMore>small{font-size:10px}
       return snapshot ? a.v : metric === "vs SOL" ? a.v : metric === "Volume activity" ? a.vol : null;
     }
     let volumeHistory=null,volumeLoading=false,volumeFailed=false,volumeAttempt=0;
-    const volumeLabel=()=>period==="24H"||metric!=="Volume activity"?"24h volume / market cap":period+" average daily turnover";
+    const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
+    function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return "Historical turnover unavailable";const asOf=volumeHistory?.asOf;const stamp=asOf&&Number.isFinite(Date.parse(asOf))?new Date(asOf).toLocaleString():"";return (volumeFailed?"Saved · refresh unavailable":"Daily turnover snapshots")+(stamp?" · "+stamp:"");}
     async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
     function selectRadarAsset(symbol){selected=symbol;showDetail();window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}))}
     function draw() {
@@ -1140,7 +1144,7 @@ html.compact-radar #radarMore>small{font-size:10px}
                 logo(a) +
                 a.n +
                 " " +
-                (a.n === "SOL" ? "Benchmark" : fmt(val(a))) +
+                (a.n === "SOL" ? "Benchmark" : fmtRadar(val(a))) +
                 "</span>";
               h.tabIndex = 0;
               h.setAttribute("role", "button");
@@ -1199,7 +1203,7 @@ html.compact-radar #radarMore>small{font-size:10px}
             img?.remove();
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
-          b.querySelector("span").textContent = fmt(val(a));
+          b.querySelector("span").textContent = fmtRadar(val(a));
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
@@ -1237,14 +1241,14 @@ html.compact-radar #radarMore>small{font-size:10px}
         '<div class="tile"><small>Selected asset</small><b>' +
         a.n +
         '</b></div><div class="tile"><small>' +
-        (snapshot ? "Unusual behavior" : "Relative to SOL") +
+        (snapshot ? "Unusual behavior" : period + " performance vs SOL") +
         '</small><b class="' +
         (a.v < 0 ? "pink" : "cyan") +
         '">' +
         fmt(a.v) +
         '</b></div><div class="tile"><small>' + volumeLabel() + '</small><b>' +
-        fmt(a.vol) +
-        '</b></div><div class="tile"><small>Data mode</small><b>' +
+        fmtVolume(a.vol) +
+        '</b><small>' + esc(volumeNote(a)) + '</small></div><div class="tile"><small>Market data mode</small><b>' +
         mode() +
         "</b></div>";
     }
@@ -1308,7 +1312,7 @@ html.compact-radar #radarMore>small{font-size:10px}
         return {
           n, logo: n==="JTO"?"/jto-logo.svg":asset?.logo || "",
           v: snapshot ? sample[i] : asset?.[period] ?? null,
-          vol: snapshot ? null : period==="24H"||metric!=="Volume activity" ? asset?.vol ?? null : volumeHistory?.rows.get(ids[n])?.[period] ?? null
+          vol: snapshot ? null : period==="24H" ? asset?.vol ?? null : volumeHistory?.rows.get(ids[n])?.[period] ?? null
         };
       });
       let status;
@@ -1332,7 +1336,7 @@ html.compact-radar #radarMore>small{font-size:10px}
     function chooseMarket() {
       snapshot = false;
       const now = Date.now();
-      if(metric==="Volume activity"&&period!=="24H"&&(!volumeHistory||now-volumeHistory.at>=3600000))void loadVolumeHistory();
+      if(period!=="24H"&&(!volumeHistory||now-volumeHistory.at>=3600000))void loadVolumeHistory();
       if (!loading && (!market || !live || now - market.at >= freshFor) && now - lastAttempt >= 30000) {
         load();
       } else {
@@ -1376,7 +1380,7 @@ html.compact-radar #radarMore>small{font-size:10px}
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && !snapshot && !loading && mode() !== "Live") chooseMarket();
     });
-    $("refresh").onclick = ()=>{if(metric==="Volume activity"&&period!=="24H"){volumeAttempt=0;void loadVolumeHistory()}void load()};
+    $("refresh").onclick = ()=>{if(period!=="24H"){volumeAttempt=0;void loadVolumeHistory()}void load()};
     $("motion").onclick = () => {
       paused = !paused;
       $("stage").classList.toggle("paused", paused);
@@ -1399,6 +1403,7 @@ html.compact-radar #radarMore>small{font-size:10px}
     (() => {
       const host = window.parent !== window ? window.parent : null;
       const compactButton=$("compactDetail"),stageNode=$("stage");
+      if(host)document.documentElement.classList.add("embedded-radar");
       function fitOrbit(){const h=stageNode.clientHeight;if(h>0)stageNode.style.setProperty("--orbit-fit",Math.max(1,h-24)+"px")}
       function compactDetail(open){document.documentElement.classList.toggle("details-open",open);compactButton.setAttribute("aria-expanded",String(open));compactButton.textContent=open?"Back to radar":"Details";requestAnimationFrame(fitOrbit)}
       compactButton.onclick=()=>compactDetail(!document.documentElement.classList.contains("details-open"));
@@ -1426,6 +1431,7 @@ html.compact-radar #radarMore>small{font-size:10px}
       }
 
       // Solana DEX activity for the selected token, from the radar scan (CoinGecko onchain data).
+      function postInfo(){const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
       const baseDetail = showDetail;
       showDetail = function () {
         baseDetail();
@@ -1445,12 +1451,15 @@ html.compact-radar #radarMore>small{font-size:10px}
             tile("Solana pool liquidity", money(o.liquidityUsd), o.pools > 1 ? "Top " + o.pools + " Solana pools" : "Top Solana pool"),
           );
         }
-
+        postInfo();
       };
 
       window.addEventListener("message", (event) => {
         if (event.origin !== location.origin || event.source !== host) return;
         const m = event.data || {};
+        if(m.type==="mf:request-info"){showDetail();return}
+        if(m.type==="mf:refresh-info"){ $("refresh").click();showDetail();return }
+        if(m.type==="mf:toggle-motion"){ $("motion").click();postInfo();return }
         if(m.type==="mf:compact"){document.documentElement.classList.toggle("compact-radar",!!m.enabled);if(!m.enabled)compactDetail(false);requestAnimationFrame(fitOrbit);return}
         if (m.type === "mf:onchain" && m.rows && typeof m.rows === "object") {
           onchain = m.rows;
