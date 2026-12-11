@@ -1005,6 +1005,20 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
  html.compact-radar #stage .tag img{width:17px;height:17px}
  html.compact-radar.details-open #radarMore{grid-column:2;grid-row:1/4;align-self:stretch}
 }
+</style><style>
+/* Desktop option A: one centered control strip above either visualization. */
+@media (min-width:1000px) and (min-height:400px){
+ html.compact-radar main{grid-template-rows:auto minmax(0,1fr);gap:5px 14px;padding:5px 10px}
+ html.compact-radar #radarControls{grid-column:1/-1;grid-row:1;justify-self:center;align-self:start;display:flex;flex-direction:row;align-items:center;justify-content:center;flex-wrap:nowrap;width:max-content;max-width:100%;gap:10px;padding:4px 7px}
+ html.compact-radar #radarControls nav{width:auto;flex:none;gap:3px}
+ html.compact-radar #radarControls nav+nav{border-left:1px solid #234052;padding-left:10px}
+ html.compact-radar #radarControls button{min-height:29px;padding:4px 12px;white-space:nowrap}
+ html.compact-radar #stage{grid-column:2;grid-row:2;align-self:stretch;min-height:0;height:100%}
+ html.compact-radar #status{grid-column:1;grid-row:2;align-self:end;max-height:none;padding:6px}
+ html.compact-radar #desktopRadarLegend{grid-column:1;grid-row:2;align-self:start}
+ html.compact-radar #landscapeRadarSummary{grid-column:3;grid-row:2;align-self:start}
+ html.compact-radar.details-open #radarMore{grid-column:2;grid-row:2}
+}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><aside id="desktopRadarLegend" hidden><strong>Reading the radar</strong><p id="desktopRadarLegendText"></p></aside><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
