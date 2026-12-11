@@ -1467,7 +1467,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       }
       layer.style.opacity=String(dramatic?Math.min(1,.10+visualEnergy*1.28):Math.min(1,.08+visualEnergy*1.25));
     }
-    // Seven fixed magnitude bands, shared across time horizons and both signs.
+    // Seven magnitude bands; the 24H view uses the amplified value, both signs symmetrically.
     const tendrilBands=[
       {min:0,label:"Really small",count:2,reach:7,energy:.12,opacity:.38,width:.85,forks:0},
       {min:1,label:"Small",count:4,reach:12,energy:.25,opacity:.57,width:1.02,forks:0},
@@ -1489,7 +1489,8 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       const visualReturn=enabled?amplifiedPerformance(a.v):0;
       const headroom=flareHeadroom(visualReturn,10);
       const strength=Math.min(1,visualReturn/10);
-      const band=tendrilBand(a.v),isTendrils=symmetricStyle==="tendrils";
+      // Daily moves use the amplified value; weekly and monthly preserve the approved raw bands.
+      const band=tendrilBand(period==="24H"?visualReturn:a.v),isTendrils=symmetricStyle==="tendrils";
       const energy=isTendrils?(enabled&&visualReturn>0?band.energy:0):Math.sqrt(strength);
       b.style.setProperty("--flare-primary",String(.55+.45*energy));
       b.style.setProperty("--flare-secondary",String(.12+.88*energy));
