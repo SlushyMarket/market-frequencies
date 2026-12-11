@@ -64,21 +64,24 @@
   const radar=el('radarCard'), chart=el('chartSection'), radio=el('radioDesk');
   const positions=new Map();
   let page='radarCard', transition;
+  document.body.dataset.view=page;player.hidden=true;
   function navigate(id){
     if(!['radarCard','chartSection','dock'].includes(id))return;
     if(id===page)return;
     positions.set(page,(page==='dock'?radio:el(page)).scrollTop);
     transition?.cancel();
-    page=id;
+    page=id;document.body.dataset.view=id;
+    player.hidden=id!=='dock';
     radar.hidden=id!=='radarCard';
     chart.hidden=id!=='chartSection';
-    radio.hidden=true;
+    radio.hidden=id!=='dock';
     for(const a of nav.querySelectorAll('a')){
       if(a.hash==='#'+id)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     }
     const target=id==='dock'?radio:el(id);
     target.scrollTop=positions.get(id)||0;
+    if(id==='chartSection')requestAnimationFrame(()=>{if(current)draw(current)});
     if(!reduced.matches)transition=target.animate([{opacity:0.25},{opacity:1}],{duration:280,easing:'ease-out'});
   }
   for(const a of nav.querySelectorAll('a'))a.addEventListener('click',e=>{
@@ -87,7 +90,6 @@
   el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))navigate('chartSection')});
   el('openRadar').onclick=()=>{navigate('radarCard');if(!el('scan').disabled)el('scan').click()};
   chart.hidden=true;radio.hidden=true;
-  const settings=document.createElement('button');settings.type='button';settings.textContent='Radio settings';settings.setAttribute('aria-expanded','false');settings.onclick=()=>{const open=radio.hidden;radio.hidden=!open;settings.setAttribute('aria-expanded',String(open));};player.querySelector('.radioIdentity').append(settings);settings.className='radioSettingsButton';
   nav.querySelector('a[href="#radarCard"]').setAttribute('aria-current','location');
   window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);
