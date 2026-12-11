@@ -1077,6 +1077,16 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 @keyframes performance-flare-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 .stage.paused .performance-tongues{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.performance-tongues{animation:none!important}}
+</style><style>
+/* Static rim geometry: no live blur or filter per particle; the parent glass still breathes. */
+.bubble.performance-corona .performance-tongues[data-rim-style]:not([data-rim-style="tendrils"]){animation:none!important}
+.performance-tongues .rim-art-halo{stroke:var(--tongue-color);opacity:.14}
+.performance-tongues .rim-art-color{stroke:var(--tongue-color);opacity:.7}
+.performance-tongues .rim-art-hot{stroke:var(--tongue-hot);opacity:1}
+.performance-tongues .rim-crystal-outline{stroke:var(--tongue-color);opacity:.36}
+.performance-tongues .rim-crystal{stroke:var(--tongue-hot);stroke-width:.65}
+.performance-tongues .rim-facet{stroke:var(--tongue-color);stroke-width:.25}
+.performance-tongues .rim-facet-edge{stroke:var(--tongue-hot);stroke-width:.5;opacity:.9}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1261,6 +1271,48 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       b.dataset.plasmaPresent=String(enabled&&known&&percent>0);
       if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · "+(a.n==="SOL"?"SOL benchmark":Number.isFinite(a.v)?"Relative performance "+fmt(a.v):"Relative performance unavailable")+(known&&a.vol>=50?" · maximum gas intensity (50%+ turnover)":"");b.setAttribute("aria-label",info);b.title=info;}
     }
+    // Temporary review links: no in-app controls or automatic rotation until approved.
+    const rimStyles=["tendrils","arcs","photons","crown"];
+    let rimExperiment="tendrils";
+    try{const style=new URLSearchParams(window.parent!==window?window.parent.location.search:window.location.search).get("corona");if(rimStyles.includes(style))rimExperiment=style;}catch{}
+    function renderRimExperiment(style,e,index,negative){
+  const tau=Math.PI*2,seed=index*.71,out=[];
+  const pt=(r,t)=>[50+r*Math.cos(t),50+r*Math.sin(t)].map(x=>x.toFixed(2)).join(" ");
+  const path=(d,cls,extra="")=>out.push('<path class="'+cls+'" d="'+d+'" '+extra+'/>');
+  const polygon=points=>points.map((p,j)=>(j?"L ":"M ")+p).join(" ")+" Z";
+  const glow=(d,w)=>{path(d,"rim-art-halo",'stroke-width="'+(w*6).toFixed(2)+'"');path(d,"rim-art-color",'stroke-width="'+(w*2.8).toFixed(2)+'"');path(d,"rim-art-hot",'stroke-width="'+w.toFixed(2)+'"');};
+  const color=negative?"#ff198a":"#00dfff",deep=negative?"#920045":"#1246c8",hot=negative?"#ffe5f7":"#e7ffff";
+  const id="rimfacet"+index;
+  if(style==="arcs"){
+    const n=Math.ceil(2+6*e);
+    for(let k=0;k<n;k++){
+      const t=seed+k*tau/n+.12*Math.sin(k*2.7),reach=(5+25*e)*(.7+.3*Math.abs(Math.sin(k*1.9+seed))),span=.14+.17*e;
+      const d="M "+pt(49,t-span)+" C "+pt(50+reach*.8,t-span*1.45)+" "+pt(50+reach,t+span*.6)+" "+pt(49,t+span);
+      glow(d,.55+.95*e);
+      if(e>.5){const inner="M "+pt(49,t-span*.78)+" Q "+pt(50+reach*.55,t)+" "+pt(49,t+span*.65);glow(inner,.35+.28*e);}
+    }
+  }else if(style==="photons"){
+    const n=Math.ceil(7+34*e);
+    for(let k=0;k<n;k++){
+      const t=seed+k*2.399963,frac=(k*.61803398875)%1,r=51+(4+24*e)*frac;
+      const x=50+r*Math.cos(t),y=50+r*Math.sin(t),size=(.45+1.5*e)*(.45+.55*Math.abs(Math.sin(k*1.7+seed))),a=.4+.6*(1-frac);
+      out.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+(size*3).toFixed(2)+'" fill="'+color+'" opacity="'+(.10*a).toFixed(2)+'"/><circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+(size*1.65).toFixed(2)+'" fill="'+color+'" opacity="'+(.34*a).toFixed(2)+'"/><circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+size.toFixed(2)+'" fill="'+hot+'" opacity="'+a.toFixed(2)+'"/>');
+      if(k%9===0&&e>.38){const d="M "+pt(r-2.4*e,t)+" L "+pt(r+2.4*e,t);glow(d,.45);}
+    }
+  }else if(style==="crown"){
+    out.push('<defs><linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="'+hot+'"/><stop offset=".32" stop-color="'+color+'"/><stop offset=".7" stop-color="'+deep+'"/><stop offset="1" stop-color="'+color+'"/></linearGradient></defs>');
+    const n=Math.ceil(3+9*e);
+    for(let k=0;k<n;k++){
+      const t=seed+k*tau/n+.07*Math.sin(k*3),len=(6+24*e)*(.6+.4*Math.abs(Math.sin(k*1.9+seed))),w=.045+.07*e;
+      const l=pt(49,t-w),r=pt(49,t+w),sl=pt(49+len*.64,t-w*1.25),sr=pt(49+len*.64,t+w*1.25),tip=pt(49+len,t),ridge=pt(49+len*.38,t);
+      const d=polygon([l,sl,tip,sr,r]);path(d,"rim-crystal-outline",'stroke-width="2.6"');path(d,"rim-crystal",'style="fill:url(#'+id+')"');
+      path(polygon([l,sl,tip,ridge]),"rim-facet",'style="fill:'+hot+';fill-opacity:.42"');
+      path(polygon([r,sr,tip,ridge]),"rim-facet",'style="fill:'+deep+';fill-opacity:.5"');
+      path("M "+l+" L "+ridge+" L "+tip+" M "+ridge+" L "+r,"rim-facet-edge");
+    }
+  }
+  return out.join("");
+}
     function applyPerformanceCorona(b,a){
       const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
       b.classList.toggle("performance-corona",enabled);
@@ -1274,10 +1326,12 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       // Distinct, rim-anchored plasma tongues. Deterministic geometry, not random price motion.
       const layer=b.querySelector(".performance-tongues");
       if(layer){
-        const key=enabled?String(Math.round(strength*100))+":"+(a.v<0?"neg":"pos"):"off";
+        layer.dataset.rimStyle=rimExperiment;
+        const key=enabled?rimExperiment+":"+String(Math.round(strength*100))+":"+(a.v<0?"neg":"pos"):"off";
         if(layer.dataset.key!==key){
           layer.dataset.key=key;
           if(!enabled||strength===0){layer.replaceChildren();}
+          else if(rimExperiment!=="tendrils"){layer.innerHTML=renderRimExperiment(rimExperiment,energy,Object.keys(ids).indexOf(a.n),a.v<0);}
           else{
             const n=Math.ceil(3+9*energy), seed=Object.keys(ids).indexOf(a.n)*.71;
             const polar=(r,angle)=>[50+r*Math.cos(angle),50+r*Math.sin(angle)].map(x=>x.toFixed(2)).join(" ");
