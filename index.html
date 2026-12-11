@@ -292,6 +292,22 @@ body.prototype-ui[data-view="chartSection"] #chartToolsPanel{grid-column:auto;gr
  body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartToolbar{grid-column:1;grid-row:1}
  body.prototype-ui[data-view="chartSection"] #chartToolsPanel{left:72px;right:auto;top:0;bottom:auto;width:min(290px,calc(100% - 78px));max-height:100%;box-sizing:border-box}
 }
+</style><style>
+/* Compact centered primary navigation on desktop; preserve mobile and immersive layout. */
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui:not(.chart-immersive) main>.prototypeNav,
+ body.prototype-ui[data-view="radarCard"]:not(.chart-immersive) main>.prototypeNav,
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) main>.prototypeNav{
+ display:flex;flex:0 0 auto;align-self:center;align-items:center;justify-content:center;width:min(100%,740px);max-width:100%;margin-inline:auto;gap:4px;padding:3px;
+ }
+ body.prototype-ui:not(.chart-immersive) main>.prototypeNav>a,
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) main>.prototypeNav>a{
+ flex:1 1 0;min-width:0;min-height:32px;padding:4px 12px;text-align:center;white-space:nowrap;
+ }
+ body.prototype-ui:not(.chart-immersive) main>.prototypeNav>#openRadar{
+ flex:0 0 auto;min-width:0;min-height:32px;padding:4px 10px;white-space:nowrap;
+ }
+}
 </style></head><body class="prototype-ui overview-disabled"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Radio</a><button id="openRadar">Scan markets</button></nav>
