@@ -192,6 +192,23 @@ body.prototype-ui[data-view="chartSection"] #sonarPanel .sonarAbout[open]{max-he
 @media (max-height:650px){
  body.prototype-ui[data-view="chartSection"] #sonarPanel:not([hidden]){flex:0 1 auto;max-height:48%;overflow:auto;overscroll-behavior:contain}
 }
+</style><style>
+/* Landscape Sonar: preserve chart height; use the horizontal space for the meter. */
+@media (orientation:landscape) and (max-height:650px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(178px,30%,260px);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:5px}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>.chartShell{grid-column:1;grid-row:1;min-width:0;min-height:0}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) #sonarPanel:not([hidden]){grid-column:2;grid-row:1;align-self:center;width:100%;max-height:100%;min-width:0;overflow:auto;padding:5px}
+ body.prototype-ui[data-view="chartSection"] #sonarPanel .sonarTop{gap:1px}
+ body.prototype-ui[data-view="chartSection"] #sonarHeading{font-size:11px}
+ body.prototype-ui[data-view="chartSection"] #sonarReading{font-size:10px;line-height:12px;min-height:0}
+ body.prototype-ui[data-view="chartSection"] #sonarPanel .sonarHead{gap:1px 4px}
+ body.prototype-ui[data-view="chartSection"] #sonarTitle,body.prototype-ui[data-view="chartSection"] #sonarTimings{font-size:10px;line-height:12px}
+ body.prototype-ui[data-view="chartSection"] #sonarWave{height:112px;min-height:112px}
+ body.prototype-ui[data-view="chartSection"] #sonarPanel .sonarControls{gap:2px 4px;margin:3px 0 0}
+ body.prototype-ui[data-view="chartSection"] #sonarPanel .sonarControls label{min-height:26px;font-size:10px}
+ body.prototype-ui[data-view="chartSection"] #sonarPanel .sonarControls #sonarPlay,body.prototype-ui[data-view="chartSection"] #sonarPanel .sonarControls #sonarRestore:not([hidden]){min-height:30px;font-size:11px;padding:3px 5px}
+ body.prototype-ui[data-view="chartSection"] #sonarPanel .sonarAbout{font-size:9px}
+}
 </style></head><body class="prototype-ui overview-disabled"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Radio</a><button id="openRadar">Scan markets</button></nav>
