@@ -1060,7 +1060,7 @@
       return snapshot ? a.v : metric === "vs SOL" ? a.v : metric === "Volume activity" ? a.vol : null;
     }
     let volumeHistory=null,volumeLoading=false,volumeFailed=false,volumeAttempt=0;
-    const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
+    const volumeLabel=()=>period==="24H"||metric!=="Volume activity"?"24h volume / market cap":period+" average daily turnover";
     async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
     function selectRadarAsset(symbol){selected=symbol;showDetail();window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}))}
     function draw() {
@@ -1197,7 +1197,7 @@
         breadth.textContent =
           !list.length ? (loading ? "Loading market data…" : "No readings available")
           : metric === "Volume activity" && !snapshot
-            ? "Volume / market cap · non-directional"
+            ? volumeLabel()+" · non-directional"
             : list.filter((a) => val(a) < 0).length +
               " of " +
               list.length +
@@ -1283,7 +1283,7 @@
         return {
           n, logo: asset?.logo || "",
           v: snapshot ? sample[i] : asset?.[period] ?? null,
-          vol: snapshot ? null : period==="24H" ? asset?.vol ?? null : volumeHistory?.rows.get(ids[n])?.[period] ?? null
+          vol: snapshot ? null : period==="24H"||metric!=="Volume activity" ? asset?.vol ?? null : volumeHistory?.rows.get(ids[n])?.[period] ?? null
         };
       });
       let status;
