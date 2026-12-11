@@ -45,6 +45,7 @@
     const label=playing?'Pause Slushy Radio':paused?'Resume Slushy Radio':'Play Slushy Radio';
     el('dockPlay').setAttribute('aria-label',label);el('dockPlay').title=label;
     el('dockMute').title=muted?'Unmute radio':'Mute radio';
+    const headerMute=document.querySelector('.headerMute');if(headerMute){headerMute.textContent=muted?'Unmute':'Mute';headerMute.setAttribute('aria-pressed',String(muted));}
   }
   el('dockPlay').onclick=()=>{if(mode)el('pause').click();else listenRadio();syncRadio()};
   async function moveBriefing(direction){
@@ -59,8 +60,38 @@
   for(const event of ['play','pause','ended','error'])audio.addEventListener(event,syncRadio);
   new MutationObserver(syncAsset).observe(el('radioTitle'),{childList:true,characterData:true,subtree:true});
 
-  el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))el('chartSection').scrollIntoView({behavior:'smooth'})});
-  window.prototypeUI={syncAsset,syncRadio,chartMessage};
+  const nav=document.querySelector('.prototypeNav');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const radar=el('radarCard'), chart=el('chartSection'), radio=el('radioDesk');
+  const positions=new Map();
+  let page='radarCard', transition;
+  function navigate(id){
+    if(!['radarCard','chartSection','dock'].includes(id))return;
+    if(id===page)return;
+    positions.set(page,(page==='dock'?radio:el(page)).scrollTop);
+    transition?.cancel();
+    page=id;
+    radar.hidden=id!=='radarCard';
+    chart.hidden=id!=='chartSection';
+    radio.hidden=id!=='dock';
+    player.hidden=id!=='dock';
+    for(const a of nav.querySelectorAll('a')){
+      if(a.hash==='#'+id)a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    }
+    const target=id==='dock'?radio:el(id);
+    target.scrollTop=positions.get(id)||0;
+    if(!reduced.matches)transition=target.animate([{opacity:0.25},{opacity:1}],{duration:280,easing:'ease-out'});
+  }
+  for(const a of nav.querySelectorAll('a'))a.addEventListener('click',e=>{
+    const id=a.hash.slice(1);if(!el(id))return;e.preventDefault();navigate(id);
+  });
+  el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))navigate('chartSection')});
+  el('openRadar').onclick=()=>{navigate('radarCard');if(!el('scan').disabled)el('scan').click()};
+  chart.hidden=true;radio.hidden=true;player.hidden=true;
+  const mute=document.createElement('button');mute.type='button';mute.className='headerMute';mute.textContent='Mute';mute.setAttribute('aria-label','Mute radio');mute.onclick=()=>{el('dockMute').click();syncRadio()};document.querySelector('main > header').append(mute);
+  nav.querySelector('a[href="#radarCard"]').setAttribute('aria-current','location');
+  window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);
   syncAsset();drawDiscoveryPlot();chartMessage(chartLoadState.state,chartLoadState.detail);
   // One initial scan populates the discovery card; audio starts only on a Play action.
