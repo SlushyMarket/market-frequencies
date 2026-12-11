@@ -1467,6 +1467,21 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       }
       layer.style.opacity=String(dramatic?Math.min(1,.10+visualEnergy*1.28):Math.min(1,.08+visualEnergy*1.25));
     }
+    // Seven fixed magnitude bands, shared across time horizons and both signs.
+    const tendrilBands=[
+      {min:0,label:"Really small",count:2,reach:7,energy:.12,opacity:.38,width:.85,forks:0},
+      {min:1,label:"Small",count:4,reach:12,energy:.25,opacity:.57,width:1.02,forks:0},
+      {min:4,label:"Medium",count:6,reach:18,energy:.40,opacity:.73,width:1.18,forks:0},
+      {min:8,label:"Large",count:9,reach:24,energy:.55,opacity:.84,width:1.32,forks:3},
+      {min:12,label:"High",count:13,reach:29,energy:.70,opacity:.92,width:1.45,forks:6},
+      {min:20,label:"Extremely high",count:19,reach:35,energy:.86,opacity:.97,width:1.55,forks:13},
+      {min:30,label:"Insanely high",count:26,reach:41,energy:1,opacity:1,width:1.65,forks:26}
+    ];
+    function tendrilBand(value){
+      const x=Math.abs(value);
+      for(let i=tendrilBands.length-1;i>=0;i--)if(x>=tendrilBands[i].min)return tendrilBands[i];
+      return tendrilBands[0];
+    }
     function applyPerformanceCorona(b,a){
       const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
       b.classList.toggle("performance-corona",enabled);
@@ -1474,7 +1489,8 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       const visualReturn=enabled?amplifiedPerformance(a.v):0;
       const headroom=flareHeadroom(visualReturn,10);
       const strength=Math.min(1,visualReturn/10);
-      const energy=Math.sqrt(strength);
+      const band=tendrilBand(a.v),isTendrils=symmetricStyle==="tendrils";
+      const energy=isTendrils?(enabled&&visualReturn>0?band.energy:0):Math.sqrt(strength);
       b.style.setProperty("--flare-primary",String(.55+.45*energy));
       b.style.setProperty("--flare-secondary",String(.12+.88*energy));
       b.style.setProperty("--flare-reach",String(1+.12*energy+.06*headroom));
@@ -1486,30 +1502,30 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       // Distinct, rim-anchored plasma tongues. Deterministic geometry, not random price motion.
       const layer=b.querySelector(".performance-tongues");
       if(layer){
-        const key=enabled?String(Math.round(strength*100))+":"+(a.v<0?"neg":"pos"):"off";
+        const key=enabled&&visualReturn>0?band.label+":"+(a.v<0?"neg":"pos"):"off";
         if(layer.dataset.key!==key){
           layer.dataset.key=key;
           if(!enabled||strength===0){layer.replaceChildren();}
           else{
-            const n=Math.ceil(3+9*energy), seed=Object.keys(ids).indexOf(a.n)*.71;
+            const n=band.count, seed=Object.keys(ids).indexOf(a.n)*.71;
             const polar=(r,angle)=>[50+r*Math.cos(angle),50+r*Math.sin(angle)].map(x=>x.toFixed(2)).join(" ");
             const paths=[];
             for(let k=0;k<n;k++){
               const angle=2*Math.PI*k/n+seed+.16*Math.sin(k*2.7+seed);
-              const reach=(5+28*energy)*(.65+.35*Math.abs(Math.sin(k*1.91+seed)));
+              const reach=band.reach*(.65+.35*Math.abs(Math.sin(k*1.91+seed)));
               const bend=.10*Math.sin(k*2.31+seed);
               const d="M "+polar(47,angle)+" C "+polar(54+reach*.12,angle+bend)+" "+polar(49+reach*.68,angle-bend*.55)+" "+polar(50+reach,angle+bend*.35);
               paths.push('<path class="flare-soft" d="'+d+'"/><path class="flare-hot" d="'+d+'"/>');
-              if(energy>.35){const fork="M "+polar(49+reach*.36,angle+bend*.2)+" Q "+polar(50+reach*.65,angle+.12)+" "+polar(50+reach*.82,angle+.23);paths.push('<path class="flare-fork" d="'+fork+'"/>');}
+              if(Math.floor((k+1)*band.forks/n)>Math.floor(k*band.forks/n)){const fork="M "+polar(49+reach*.36,angle+bend*.2)+" Q "+polar(50+reach*.65,angle+.12)+" "+polar(50+reach*.82,angle+.23);paths.push('<path class="flare-fork" d="'+fork+'"/>');}
             }
             layer.innerHTML=paths.join("");
           }
         }
-        layer.style.setProperty("--tongue-opacity",String(.10+.90*energy));
-        layer.style.setProperty("--tongue-width",String((.7+1.4*energy)*(1+.25*headroom)));
-        layer.style.scale=String(1+.10*headroom);
+        layer.style.setProperty("--tongue-opacity",String(enabled&&visualReturn>0?band.opacity:0));
+        layer.style.setProperty("--tongue-width",String(band.width));
+        layer.style.scale="1";
       }
-      if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · Corona: "+fmt(a.v)+" vs SOL"+(visualReturn===50?" · maximum visual amplification":"");b.setAttribute("aria-label",info);b.title=info;}
+      if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · Corona: "+fmt(a.v)+" vs SOL"+(visualReturn>0?" · "+band.label+" intensity ("+band.count+" tendrils)":"");b.setAttribute("aria-label",info);b.title=info;}
     }
     function applySonarVisual(b,a){
       const state=sonarState(a.n),on=view==="Orbit"&&!snapshot;
