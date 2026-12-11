@@ -947,6 +947,20 @@ html.compact-radar #radarMore>small{font-size:10px}
  html.compact-radar #stage .tag img{width:12px;height:12px}
  html.compact-radar.details-open #radarMore{grid-column:1;grid-row:1/4;align-self:stretch}
 }
+</style><style>
+/* Resonance is an optional view of the original glass spheres. State, not return,
+   controls the geometry. The existing percentage modes are kept unchanged. */
+.bubble.sonar-orb .orb{animation:sonar-resonance var(--sonar-period,6s) ease-in-out infinite;transform:scale(var(--sonar-mid,1));}
+.bubble.sonar-orb.anchor .orb{animation:sonar-resonance var(--sonar-period,6s) ease-in-out infinite;}
+.bubble.sonar-orb span,.bubble.sonar-orb.anchor span{font-size:.66em;line-height:1.05;color:#e3f2ff;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000;}
+.bubble.sonar-orb img{width:27%;max-height:27%;}
+.bubble.sonar-orb.anchor img{width:36%;max-height:36%;}
+.bubble.sonar-orb[data-sonar-level="unknown"] .orb,.bubble.sonar-orb[data-sonar-level="unknown"] .corona>i,.bubble.sonar-orb[data-sonar-level="unknown"] .orb::after{animation:none!important;transform:none;}
+.bubble.sonar-orb[data-sonar-level="unknown"] .orb{opacity:.55;}
+@keyframes sonar-resonance{0%,100%{transform:scale(var(--sonar-lo,1))}50%{transform:scale(var(--sonar-hi,1))}}
+.stage.paused .bubble.sonar-orb .orb{animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce){.bubble.sonar-orb .orb{animation:none!important;transform:scale(var(--sonar-mid,1));}}
+html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);padding-inline:5px;}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1079,7 +1093,7 @@ html.compact-radar #radarMore>small{font-size:10px}
     let paused = false,
       snapshot = false;
     let data = Object.keys(ids).map((n, i) => ({ n, v: null, logo: "", vol: null })),
-      view = "Orbit",
+      view = "Resonance",
       metric = "vs SOL",
       period = "24H",
       selected = "SOL",
@@ -1103,6 +1117,32 @@ html.compact-radar #radarMore>small{font-size:10px}
     function logo(a) {
       return a.logo ? '<img alt="" src="' + esc(a.logo) + '" onerror="this.style.display=\'none\'">' : "";
     }
+    const sonarStates = new Map();
+    let sonarAsOf = null;
+    const sonarLabels = ["Tight","Compressing","Near range","Expanding","Expanded"];
+    const sonarProfiles = [
+      {lo:.64,hi:.82,seconds:4.5},
+      {lo:.74,hi:.94,seconds:5.5},
+      {lo:.86,hi:1.03,seconds:7},
+      {lo:.82,hi:1.15,seconds:4},
+      {lo:.91,hi:1.24,seconds:3.3}
+    ];
+    function sonarState(symbol){return snapshot?null:sonarStates.get(symbol)||null}
+    function applySonarVisual(b,a){
+      const state=sonarState(a.n),on=view==="Resonance"&&!snapshot;
+      b.classList.toggle("sonar-orb",on);
+      if(!on){b.removeAttribute("data-sonar-level");b.querySelector("span").textContent=fmtRadar(val(a));b.setAttribute("aria-label",a.n+" "+fmtRadar(val(a)));b.removeAttribute("title");return;}
+      const profile=state&&sonarProfiles[state.level];
+      b.dataset.sonarLevel=profile?String(state.level):"unknown";
+      const isCore=a.n==="SOL",lo=profile?(isCore?Math.max(.84,profile.lo):profile.lo):1,hi=profile?(isCore?Math.min(1.10,profile.hi):profile.hi):1;
+      b.style.setProperty("--sonar-lo",lo);b.style.setProperty("--sonar-hi",hi);
+      b.style.setProperty("--sonar-mid",(lo+hi)/2);
+      b.style.setProperty("--sonar-period",(profile?.seconds||6)+"s");
+      b.querySelector("span").textContent=profile?sonarLabels[state.level]:"No state";
+      const name=profile?state.label:"Daily Sonar state unavailable";
+      const detail=a.n+" · "+name+" · "+(state?.day||sonarAsOf||"date unavailable")+" · "+period+" "+metric+": "+fmtRadar(val(a));
+      b.title=detail;b.setAttribute("aria-label",detail);
+    }
     function val(a) {
       return snapshot ? a.v : metric === "vs SOL" ? a.v : metric === "Volume activity" ? a.vol : null;
     }
@@ -1112,7 +1152,7 @@ html.compact-radar #radarMore>small{font-size:10px}
     async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
     function selectRadarAsset(symbol){selected=symbol;showDetail();window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}))}
     function draw() {
-      nav("views", ["Spectrum", "Orbit"], view, (x) => {
+      nav("views", ["Spectrum", "Orbit", "Resonance"], view, (x) => {
         view = x;
         if (snapshot) draw();
         else chooseMarket();
@@ -1129,15 +1169,15 @@ html.compact-radar #radarMore>small{font-size:10px}
         max = Math.max(1, ...list.map((a) => Math.abs(val(a))));
       let stage = $("stage");
       stage.classList.toggle("paused", paused);
-      stage.classList.toggle("orbit-view", view === "Orbit");
+      stage.classList.toggle("orbit-view", view !== "Spectrum");
       // Preserve the lights and their animation phase during a data refresh.
-      const currentOrbit = view === "Orbit" && stage.querySelector(".orbit");
+      const currentOrbit = view !== "Spectrum" && stage.querySelector(".orbit");
       if (currentOrbit) {
         stage.querySelector(".breadth")?.remove();
       } else {
         stage.replaceChildren();
       }
-      if (!list.length && view !== "Orbit") {
+      if (!list.length && view === "Spectrum") {
         stage.textContent = "No data available for this metric.";
       } else if (view === "Spectrum") {
         stage.innerHTML =
@@ -1222,7 +1262,7 @@ html.compact-radar #radarMore>small{font-size:10px}
             img?.remove();
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
-          b.querySelector("span").textContent = fmtRadar(val(a));
+          applySonarVisual(b,a);
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
@@ -1243,6 +1283,7 @@ html.compact-radar #radarMore>small{font-size:10px}
         let breadth = document.createElement("div");
         breadth.className = "breadth";
         breadth.textContent =
+          view === "Resonance" && !snapshot ? (sonarAsOf ? "Daily V14 state · "+sonarAsOf+" · size = compression / expansion" : "Waiting for daily Sonar states…") :
           !list.length ? (loading ? "Loading market data…" : "No readings available")
           : metric === "Volume activity" && !snapshot
             ? volumeLabel()+" · non-directional"
@@ -1457,6 +1498,7 @@ html.compact-radar #radarMore>small{font-size:10px}
         const symbol = (data.find((a) => a.n === selected) || data[0]).n;
         const o = onchain[symbol];
         const detail = $("detail");
+        const c=sonarState(symbol);detail.append(tile("Compression Sonar · daily",c?.label||"Unavailable",c?((c.day||sonarAsOf||"")+(Number.isFinite(c.compressedDays)?" · "+c.compressedDays+" compressed days":Number.isFinite(c.daysSinceRelease)?" · "+c.daysSinceRelease+" days since release":"")):"No daily state received"));
         if (!o) {
           detail.append(tile("Solana DEX · 24h", "—", "Loads with the radar scan"));
         } else if (symbol === "SOL" || !Number.isFinite(o.buyShare24h)) {
@@ -1480,6 +1522,7 @@ html.compact-radar #radarMore>small{font-size:10px}
         if(m.type==="mf:refresh-info"){ $("refresh").click();showDetail();return }
         if(m.type==="mf:toggle-motion"){ $("motion").click();postInfo();return }
         if(m.type==="mf:compact"){document.documentElement.classList.toggle("compact-radar",!!m.enabled);if(!m.enabled)compactDetail(false);requestAnimationFrame(fitOrbit);return}
+        if(m.type==="mf:compression"&&m.states&&typeof m.states==="object"){sonarStates.clear();sonarAsOf=typeof m.asOfDay==="string"?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&&Number.isInteger(c.level)&&c.level>=0&&c.level<=4&&typeof c.label==="string")sonarStates.set(symbol,c)}draw();return}
         if (m.type === "mf:onchain" && m.rows && typeof m.rows === "object") {
           onchain = m.rows;
           showDetail();
