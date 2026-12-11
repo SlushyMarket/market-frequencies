@@ -1104,6 +1104,17 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 @keyframes art-crystal-grow{0%,100%{transform:scaleX(.84) scaleY(.95)}50%{transform:scaleX(1) scaleY(1)}}
 .stage.paused .art-field-flow,.stage.paused .art-crystal-growth{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.art-field-flow{animation:none!important;opacity:0!important}.art-crystal-growth{animation:none!important;transform:none!important}}
+</style><style>
+/* Magnetic concept: ecosystem-scale field lines beneath every glass sphere. */
+.global-magnetic{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:hidden;pointer-events:none}
+.orbit.global-magnetic-active .lighting{opacity:.28}
+.global-magnetic path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.global-field-bloom{stroke:var(--field-color);stroke-width:1.2;opacity:.65;filter:blur(.65px)}
+.global-field-line{stroke:var(--field-color);stroke-width:.34;opacity:.95;filter:drop-shadow(0 0 .22px var(--field-color))}
+.global-field-glint{stroke:var(--field-hot);stroke-width:.22;stroke-dasharray:23 77;opacity:.85;animation:global-field-flow 8s linear var(--field-delay,0s) infinite}
+@keyframes global-field-flow{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.stage.paused .global-field-glint{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.global-field-glint{animation:none!important;opacity:.35}}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1390,6 +1401,45 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
   }
   return defs+out.join("");
 }
+    function magneticFieldArtwork(tokens,cap){
+  const out=[];const clamp=(v)=>Math.max(0,Math.min(1,v));
+  for(const [i,a] of tokens.entries()){
+    if(!Number.isFinite(a.v)||a.v===0)continue;
+    const strength=clamp(Math.abs(a.v)/cap),e=Math.sqrt(strength);
+    const t=(i*40-90)*Math.PI/180;
+    const p=(u,v)=>[50+u*Math.cos(t)-v*Math.sin(t),50+u*Math.sin(t)+v*Math.cos(t)].map(x=>x.toFixed(3)).join(" ");
+    const hue=a.v<0?"#ff1a9d":"#00e6ff",hot=a.v<0?"#ffd5f7":"#d8ffff";
+    const count=3+Math.floor(7*e),opacity=.12+.83*e;
+    // Each long field loop starts near SOL, surrounds the token's sector and returns to SOL.
+    // All coordinates are in the square radar, not in a token-sized SVG.
+    for(let k=0;k<count;k++){
+      const q=(k+1)/count,reach=37+(4+8*e)*q,side=8+(7+6*e)*q;
+      const foot=2.1+q*2.5,neck=16+4*q;
+      const d="M "+p(11.4,-foot)+" C "+p(neck,-side*.38)+" "+p(reach*.67,-side)+" "+p(reach*.88,-side*.78)+" C "+p(reach+3,-side*.49)+" "+p(reach+3,side*.49)+" "+p(reach*.88,side*.78)+" C "+p(reach*.67,side)+" "+p(neck,side*.38)+" "+p(11.4,foot);
+      out.push('<g opacity="'+(opacity*(.98-.22*q)).toFixed(3)+'" style="--field-color:'+hue+';--field-hot:'+hot+'">');
+      out.push('<path class="global-field-bloom" d="'+d+'"/><path class="global-field-line" d="'+d+'"/><path class="global-field-glint" d="'+d+'" pathLength="100" style="--field-delay:'+(-i*.43-k*.58).toFixed(2)+'s"/>');
+      out.push('</g>');
+    }
+  }
+  return out.join("");
+}
+    function drawGlobalMagnetic(orbit){
+      const enabled=currentCoronaStyle==="magnetic"&&!snapshot;
+      orbit.classList.toggle("global-magnetic-active",enabled);
+      let layer=orbit.querySelector(".global-magnetic");
+      if(!enabled){if(layer)layer.remove();return;}
+      if(!layer){
+        layer=document.createElementNS("http://www.w3.org/2000/svg","svg");
+        layer.setAttribute("class","global-magnetic");
+        layer.setAttribute("viewBox","0 0 100 100");
+        layer.setAttribute("aria-hidden","true");
+        layer.setAttribute("focusable","false");
+        orbit.prepend(layer);
+      }
+      const tokens=data.filter(a=>a.n!=="SOL"),cap=flareCaps[period]||10;
+      const key=period+":"+tokens.map(a=>a.n+":"+a.v).join("|");
+      if(layer.dataset.key!==key){layer.dataset.key=key;layer.innerHTML=magneticFieldArtwork(tokens,cap);}
+    }
     function applyPerformanceCorona(b,a){
       const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
       b.classList.toggle("performance-corona",enabled);
@@ -1407,7 +1457,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         const key=enabled?style+":"+Math.round(strength*1000)+":"+(a.v<0?"neg":"pos")+":"+b.dataset.orbitX+":"+b.dataset.orbitY:"off";
         if(layer.dataset.key!==key){
           layer.dataset.key=key;
-          if(!enabled||strength===0)layer.replaceChildren();
+          if(!enabled||strength===0||style==="magnetic")layer.replaceChildren();
           else layer.innerHTML=renderCoronaArt(style,energy,Object.keys(ids).indexOf(a.n),a.v<0,Math.atan2(Number(b.dataset.orbitY)-50,Number(b.dataset.orbitX)-50));
         }
         layer.style.setProperty("--tongue-opacity",String(Math.min(1,.04+1.12*energy)));
@@ -1574,6 +1624,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
             const radius=outwardStyle?33:35.7;
             bubble(a, 50 + radius * Math.cos(t), 50 + radius * Math.sin(t), outwardStyle?17:18);
           });
+        drawGlobalMagnetic(o);
         let breadth = document.createElement("div");
         breadth.className = "breadth";
         const readingSummary = !list.length ? (loading ? "Loading market data…" : "No readings available") : metric==="Volume activity"&&!snapshot ? "Gas shade = turnover · 0–50%+ · color family = vs SOL" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
