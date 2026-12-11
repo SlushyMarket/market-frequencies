@@ -948,11 +948,10 @@ html.compact-radar #radarMore>small{font-size:10px}
  html.compact-radar.details-open #radarMore{grid-column:1;grid-row:1/4;align-self:stretch}
 }
 </style><style>
-/* Resonance is an optional view of the original glass spheres. State, not return,
-   controls the geometry. The existing percentage modes are kept unchanged. */
+/* Orbit combines V14 state-driven breathing with numeric market readings. */
 .bubble.sonar-orb .orb{animation:sonar-resonance var(--sonar-period,6s) ease-in-out infinite;transform:scale(var(--sonar-mid,1));}
 .bubble.sonar-orb.anchor .orb{animation:sonar-resonance var(--sonar-period,6s) ease-in-out infinite;}
-.bubble.sonar-orb span,.bubble.sonar-orb.anchor span{font-size:.66em;line-height:1.05;color:#e3f2ff;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000;}
+.bubble.sonar-orb span{font-size:.84em;line-height:1.1;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000;}
 .bubble.sonar-orb img{width:27%;max-height:27%;}
 .bubble.sonar-orb.anchor img{width:36%;max-height:36%;}
 .bubble.sonar-orb[data-sonar-level="unknown"] .orb,.bubble.sonar-orb[data-sonar-level="unknown"] .corona>i,.bubble.sonar-orb[data-sonar-level="unknown"] .orb::after{animation:none!important;transform:none;}
@@ -961,58 +960,6 @@ html.compact-radar #radarMore>small{font-size:10px}
 .stage.paused .bubble.sonar-orb .orb{animation-play-state:paused;}
 @media(prefers-reduced-motion:reduce){.bubble.sonar-orb .orb{animation:none!important;transform:scale(var(--sonar-mid,1));}}
 html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);padding-inline:5px;}
-</style><style>
-/* Liquid depth is turnover percentage, never an estimate of actual pool liquidity.
-   Keep the original glass rim, corona, layout and Sonar transform intact. */
-.volume-vessel{display:none;position:absolute;inset:5%;border-radius:50%;overflow:hidden;pointer-events:none;isolation:isolate}
-.bubble.liquid-orb .volume-vessel{display:block}
-.volume-liquid{position:absolute;bottom:0;left:0;right:0;height:var(--liquid-fill,0%);overflow:hidden;
- background:linear-gradient(180deg,rgba(90,245,255,.73) 0%,rgba(0,185,238,.48) 18%,rgba(5,64,170,.54) 75%,rgba(15,30,95,.65) 100%);
- box-shadow:inset 0 1px 0 rgba(190,255,255,.92),inset 0 -3px 8px rgba(33,87,255,.42);
- transition:height .6s ease-in-out}
-.volume-liquid::before{content:"";position:absolute;inset:0 0 auto;height:clamp(1px,.25em,4px);background:linear-gradient(90deg,transparent,#c4ffff 40%,#53eaff 75%,transparent);opacity:.85}
-.volume-liquid::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 25% 65% at 22% 40%,#c4ffff30,transparent 90%),radial-gradient(ellipse 35% 90% at 80% 90%,#1965ff50,transparent 95%)}
-.bubble.liquid-orb[data-volume-state="unknown"] .volume-vessel{display:none}
-.bubble.liquid-orb[data-volume-state="empty"] .volume-liquid{box-shadow:none}
-.bubble.liquid-orb[data-volume-state="overflow"] .volume-vessel{box-shadow:inset 0 0 0 1px #b5ffff}
-.bubble.liquid-orb b,.bubble.liquid-orb span{position:relative;text-shadow:0 1px 3px #000,0 0 4px #000,0 0 7px #000}
-.bubble.sonar-orb.liquid-orb[data-volume-state="unknown"] span::after{content:" · —";color:#aab8c7}
-.stage.paused .volume-liquid{transition:none}
-@media(prefers-reduced-motion:reduce){.volume-liquid{transition:none}}
-</style><style>
-#volumeStyles[hidden]{display:none!important}
-.volume-wave-svg,.volume-gas{display:none;position:absolute;pointer-events:none}
-.bubble.liquid-orb[data-volume-style="liquid"] .volume-wave-svg{display:block;inset:0;width:100%;height:100%}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas{display:block;left:50%;top:50%;width:var(--gas-diameter,0%);height:var(--gas-diameter,0%);transform:translate(-50%,-50%);border-radius:50%;transition:width .6s ease-in-out,height .6s ease-in-out;
-background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee88 36%,#254ce855 58%,#163bbd20 76%,transparent 100%);
-}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas::before,.bubble.liquid-orb[data-volume-style="gas"] .volume-gas::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 30% 38%,#63ffff88,transparent 52%),radial-gradient(ellipse at 66% 62%,#5b53ff77,transparent 54%);opacity:.72;animation:gas-swirl 7s linear infinite;}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas::after{inset:12%;animation-direction:reverse;animation-duration:10s;opacity:.38;background:radial-gradient(ellipse at 67% 27%,#b5ffff99,transparent 55%),radial-gradient(ellipse at 29% 73%,#346cff88,transparent 55%);}
-@keyframes gas-swirl{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.bubble.liquid-orb[data-volume-state="empty"] .volume-wave-svg,.bubble.liquid-orb[data-volume-state="empty"] .volume-gas{display:none}
-.stage.paused .volume-gas::before,.stage.paused .volume-gas::after{animation-play-state:paused}
-.stage.paused .volume-gas{transition:none}
-@media(prefers-reduced-motion:reduce){.volume-gas{transition:none!important}.volume-gas::before,.volume-gas::after{animation:none!important}}
-</style><style>
-/* Automatic plasma interior: same real turnover area, with texture and energy contrast.
-   The texture is a static decorative image, not a market signal. */
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas{opacity:var(--gas-energy,0);background:radial-gradient(ellipse at 46% 44%,#e9c5ffdc 0%,#d020ffbb 25%,#7216d18c 55%,transparent 77%);transition:width .6s ease-in-out,height .6s ease-in-out,opacity .6s ease-in-out;}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas::before{inset:0;background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22cloud%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.018%20.038%22%20numOctaves%3D%224%22%20seed%3D%2217%22%20result%3D%22n%22%2F%3E%3CfeColorMatrix%20in%3D%22n%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%202.8%202.8%202.8%200%20-3.9%22%2F%3E%3C%2Ffilter%3E%3CradialGradient%20id%3D%22fade%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.65%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22black%22%2F%3E%3C%2FradialGradient%3E%3Cmask%20id%3D%22m%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23fade%29%22%2F%3E%3C%2Fmask%3E%3ClinearGradient%20id%3D%22color%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff2ff%22%2F%3E%3Cstop%20offset%3D%22.42%22%20stop-color%3D%22%23e68aff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23b32dff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23790cdf%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22noise%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20filter%3D%22url%28%23cloud%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23color%29%22%20mask%3D%22url%28%23noise%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E'),radial-gradient(ellipse at 30% 37%,#e8abffdd,transparent 52%),radial-gradient(ellipse at 66% 62%,#a927ffcc,transparent 54%);background-size:100% 100%;opacity:.98;animation-duration:12s;}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas::after{inset:3%;background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22cloud%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.018%20.038%22%20numOctaves%3D%224%22%20seed%3D%2217%22%20result%3D%22n%22%2F%3E%3CfeColorMatrix%20in%3D%22n%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%202.8%202.8%202.8%200%20-3.9%22%2F%3E%3C%2Ffilter%3E%3CradialGradient%20id%3D%22fade%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.65%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22black%22%2F%3E%3C%2FradialGradient%3E%3Cmask%20id%3D%22m%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23fade%29%22%2F%3E%3C%2Fmask%3E%3ClinearGradient%20id%3D%22color%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff2ff%22%2F%3E%3Cstop%20offset%3D%22.42%22%20stop-color%3D%22%23e68aff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23b32dff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23790cdf%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22noise%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20filter%3D%22url%28%23cloud%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23color%29%22%20mask%3D%22url%28%23noise%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');background-size:100% 100%;opacity:.52;animation-duration:19s;}
-.stage.paused .volume-gas{transition:none}
-@media(prefers-reduced-motion:reduce){.volume-gas{transition:none!important}.volume-gas::before,.volume-gas::after{animation:none!important}}
-</style><style>
-/* Keep the center clear: a compact logo above, ticker below, no state words.
-   The plasma is clipped to a circular projected area proportional to turnover. */
-.bubble.sonar-orb span{display:none}
-.bubble.sonar-orb.liquid-orb img{position:absolute;top:24%;left:50%;transform:translateX(-50%);width:24%;max-height:24%;margin:0}
-.bubble.sonar-orb.liquid-orb.anchor img{width:30%;max-height:30%;top:20%}
-.bubble.sonar-orb.liquid-orb b{position:absolute;top:59%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1em}
-.bubble.sonar-orb.liquid-orb[data-volume-state="unknown"] b::after{content:" · —";color:#b6b9cb;font-size:.7em}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas{isolation:isolate;overflow:hidden;opacity:var(--gas-energy,0);background:radial-gradient(circle closest-side,#f5ceff 0%,#ef9aff 7%,#b32dffb8 22%,#921bff85 46%,#5708c450 69%,transparent 100%);-webkit-mask-image:radial-gradient(circle closest-side,#000 0%,#000 46%,rgba(0,0,0,.9) 58%,rgba(0,0,0,.52) 76%,rgba(0,0,0,.12) 93%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 0%,#000 46%,rgba(0,0,0,.9) 58%,rgba(0,0,0,.52) 76%,rgba(0,0,0,.12) 93%,transparent 100%);}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas::before{mix-blend-mode:screen;opacity:1}
-.bubble.liquid-orb[data-volume-style="gas"] .volume-gas::after{mix-blend-mode:screen;opacity:.62}
-.bubble.liquid-orb[data-volume-style="gas"][data-volume-state="overflow"] .volume-vessel{box-shadow:inset 0 0 0 1px #f2c3ff}
 </style><style>
 /* Embedded desktop radar: plot and controls share one fixed-height workspace. */
 @media (min-width:700px) and (min-height:651px){
@@ -1163,7 +1110,7 @@ background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee
     let paused = false,
       snapshot = false;
     let data = Object.keys(ids).map((n, i) => ({ n, v: null, logo: "", vol: null })),
-      view = "Resonance",
+      view = "Orbit",
       metric = "vs SOL",
       period = "24H",
       selected = "SOL",
@@ -1198,27 +1145,8 @@ background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee
       {lo:.91,hi:1.24,seconds:3.3}
     ];
     function sonarState(symbol){return snapshot?null:sonarStates.get(symbol)||null}
-    const volumeStyle="Gas";
-    function applyLiquidVisual(b,a){
-      const enabled=!snapshot&&metric==="Volume activity",known=Number.isFinite(a.vol)&&a.vol>=0;
-      b.classList.toggle("liquid-orb",enabled);
-      b.dataset.volumeStyle=volumeStyle.toLowerCase();
-      b.dataset.volumeState=known?(a.vol>100?"overflow":a.vol===0?"empty":"known"):"unknown";
-      const percent=known?Math.min(100,a.vol):0,level=100-percent;
-      // Gas radius maps sqrt(turnover), so projected core area maps the same 0–100% scale.
-      b.style.setProperty("--gas-diameter",(100*Math.sqrt(percent/100))+"%");
-      // Equal local brightness at every nonzero turnover; only the core area changes.
-      b.style.setProperty("--gas-energy",known&&percent>0?"1":"0");
-      const wave=b.querySelector(".liquid-wave"),back=b.querySelector(".liquid-back"),surface=b.querySelector(".liquid-surface");
-      const amp=Math.min(3,percent*.32,(100-percent)*.32);
-      const front="M0 "+level+" C18 "+(level-amp*1.4)+" 33 "+(level-amp)+" 50 "+level+" S82 "+(level+amp*1.4)+" 100 "+level;
-      const rear="M0 "+level+" C18 "+(level+amp)+" 33 "+(level+amp)+" 50 "+level+" S82 "+(level-amp)+" 100 "+level;
-      wave.setAttribute("d",front+" V100 H0 Z");back.setAttribute("d",rear+" V100 H0 Z");surface.setAttribute("d",front);
-      surface.style.display=percent>0&&percent<100?"":"none";
-      if(enabled){const label=(b.getAttribute("aria-label")||a.n)+" · "+volumeLabel()+": "+(known?fmtVolume(a.vol):"Unavailable")+(known&&a.vol>100?" · visual scale capped at 100%":"");b.setAttribute("aria-label",label);b.title=label;}
-    }
     function applySonarVisual(b,a){
-      const state=sonarState(a.n),on=view==="Resonance"&&!snapshot;
+      const state=sonarState(a.n),on=view==="Orbit"&&!snapshot;
       b.classList.toggle("sonar-orb",on);
       if(!on){b.removeAttribute("data-sonar-level");b.querySelector("span").textContent=fmtRadar(val(a));b.setAttribute("aria-label",a.n+" "+fmtRadar(val(a)));b.removeAttribute("title");return;}
       const profile=state&&sonarProfiles[state.level];
@@ -1227,7 +1155,7 @@ background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee
       b.style.setProperty("--sonar-lo",lo);b.style.setProperty("--sonar-hi",hi);
       b.style.setProperty("--sonar-mid",(lo+hi)/2);
       b.style.setProperty("--sonar-period",(profile?.seconds||6)+"s");
-      b.querySelector("span").textContent="";
+      b.querySelector("span").textContent=fmtRadar(val(a));
       const name=profile?state.label:"Daily Sonar state unavailable";
       const detail=a.n+" · "+name+" · "+(state?.day||sonarAsOf||"date unavailable")+" · "+period+" "+metric+": "+fmtRadar(val(a));
       b.title=detail;b.setAttribute("aria-label",detail);
@@ -1241,7 +1169,7 @@ background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee
     async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
     function selectRadarAsset(symbol){selected=symbol;showDetail();window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}))}
     function draw() {
-      nav("views", ["Spectrum", "Orbit", "Resonance"], view, (x) => {
+      nav("views", ["Spectrum", "Orbit"], view, (x) => {
         view = x;
         if (snapshot) draw();
         else chooseMarket();
@@ -1340,7 +1268,7 @@ background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee
           b.style.top = y + "%";
           b.style.width = b.style.height = size + "%";
           if (!existing) {
-            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="volume-vessel"><svg class="volume-wave-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="volume-gradient-'+a.n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#55f3ff" stop-opacity=".65"/><stop offset="28%" stop-color="#00b8ee" stop-opacity=".43"/><stop offset="100%" stop-color="#1937aa" stop-opacity=".68"/></linearGradient></defs><path class="liquid-back" fill="#3bceff" fill-opacity=".25"/><path class="liquid-wave" fill="url(#volume-gradient-'+a.n+')"/><path class="liquid-surface" fill="none" stroke="#b5faff" stroke-opacity=".9" stroke-width=".9" vector-effect="non-scaling-stroke"/></svg><i class="volume-gas"></i></i><i class="corona"><i></i><i></i></i></i><b>' + a.n + "</b><span></span>";
+            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="corona"><i></i><i></i></i></i><b>' + a.n + "</b><span></span>";
             const corona = b.querySelector(".corona");
             corona.style.setProperty("--tide", (7 + (j * 1.37) % 5) + "s");
             corona.style.setProperty("--twist", (a.n === "SOL" ? 0 : (137 * j) % 360) + "deg");
@@ -1351,7 +1279,7 @@ background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee
             img?.remove();
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
-          applySonarVisual(b,a);applyLiquidVisual(b,a);
+          applySonarVisual(b,a);
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
@@ -1371,15 +1299,8 @@ background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee
           });
         let breadth = document.createElement("div");
         breadth.className = "breadth";
-        breadth.textContent =
-          view === "Resonance" && !snapshot ? (sonarAsOf ? "Daily V14 · "+sonarAsOf+" · "+(metric==="Volume activity"?(volumeStyle==="Gas"?"gas area = turnover · 100% cap":"liquid height = turnover (max 100%)"):"size = compression / expansion") : "Waiting for daily Sonar states…") :
-          !list.length ? (loading ? "Loading market data…" : "No readings available")
-          : metric === "Volume activity" && !snapshot
-            ? volumeLabel()+" · "+(volumeStyle==="Gas"?"gas area":"liquid height")+" 0–100% · — unavailable"
-            : list.filter((a) => val(a) < 0).length +
-              " of " +
-              list.length +
-              (snapshot ? " below usual-behavior baseline" : " underperforming SOL");
+        const readingSummary = !list.length ? (loading ? "Loading market data…" : "No readings available") : metric==="Volume activity"&&!snapshot ? volumeLabel()+" · non-directional" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
+        breadth.textContent = readingSummary + (!snapshot ? (sonarAsOf ? " · V14 breathing · "+sonarAsOf : " · Awaiting V14 states") : "");
         stage.append(breadth);
       }
       showDetail();
