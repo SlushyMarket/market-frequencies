@@ -3,14 +3,14 @@
  * origin frame, so its styles stay exactly as designed. This file connects it to the page:
  * - the token picked in the radar opens in Chart Labs, and the chart's token is marked in the radar;
  * - after each radar scan, each token's Solana DEX activity (CoinGecko onchain) goes to its details;
- * - the frame grows to the height of its content.
+ * - the frame fits the available viewport on mobile and desktop.
  * Messages are accepted only from the frame, on this origin.
  */
 (() => {
   'use strict';
   const frame = el('radarFrame');
   let ready = false;
-  const compact = window.matchMedia('(max-width: 900px), (orientation: landscape) and (max-height: 650px)');
+  // The embedded radar is viewport-bound on every device; the standalone page is unchanged.
   const send = (message) => { if (ready) frame.contentWindow?.postMessage(message, location.origin) };
 
   function onchainRows() {
@@ -20,7 +20,7 @@
     return rows;
   }
   function sync() {
-    send({ type: 'mf:compact', enabled: compact.matches });
+    send({ type: 'mf:compact', enabled: true });
     const rows = onchainRows();
     if (rows) send({ type: 'mf:onchain', rows });
     if (radarData) { const states = {}; for (const t of [radarData.baseline, ...radarData.tokens]) if(t?.symbol) states[t.symbol] = t.compression ?? null; send({type:'mf:compression',states,asOfDay:radarData.asOfDay??null}); }
@@ -34,7 +34,7 @@
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     const m = event.data || {};
     if (m.type === 'mf:ready') { ready = true; sync() }
-    else if (m.type === 'mf:height' && Number.isFinite(m.h) && !compact.matches) frame.style.height = Math.max(320, Math.min(m.h, 4000)) + 'px';
+    // Never let content-height messages expand the embedded viewport.
     else if (m.type === 'mf:select') {
       const a = assets.find((x) => x[0] === m.symbol);
       if (a) {
@@ -45,7 +45,7 @@
     }
   });
 
-  compact.addEventListener?.('change', () => { if (compact.matches) frame.style.removeProperty('height'); sync(); });
+  frame.style.removeProperty('height');
   new MutationObserver(() => send({ type: 'mf:selected', symbol: active[0] }))
     .observe(el('symbol'), { childList: true, characterData: true, subtree: true });
 })();
