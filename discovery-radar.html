@@ -1236,7 +1236,7 @@
       const bench = byId.get(ids.SOL);
       const prices = Object.entries(ids).map(([n, id]) => {
         const row = byId.get(id);
-        const out = { n, logo: typeof row?.image === "string" ? row.image : "" };
+        const out = { n, logo: n==="JTO"?"/jto-logo.svg":typeof row?.image === "string" ? row.image : "" };
         for (const h of horizons) {
           const key = "price_change_percentage_" + periods[h] + "_in_currency";
           const sol = bench?.[key], change = row?.[key];
@@ -1281,7 +1281,7 @@
       data = Object.keys(ids).map((n, i) => {
         const asset = market?.rows[i];
         return {
-          n, logo: asset?.logo || "",
+          n, logo: n==="JTO"?"/jto-logo.svg":asset?.logo || "",
           v: snapshot ? sample[i] : asset?.[period] ?? null,
           vol: snapshot ? null : period==="24H"||metric!=="Volume activity" ? asset?.vol ?? null : volumeHistory?.rows.get(ids[n])?.[period] ?? null
         };
