@@ -24,9 +24,28 @@
 #chartTouch[data-tool=pan]{cursor:grab}#chartTouch[data-tool=pan]:active{cursor:grabbing}#chartTouch[data-tool=crosshair],#chartTouch[data-tool=trend]{cursor:crosshair}
 @media(max-width:600px){.chartWorkspace{grid-template-columns:48px minmax(0,1fr);gap:5px;margin-top:7px}.chartToolbar{padding:4px 1px;gap:6px}.chartTool{width:44px;min-height:46px}#chartToolsPanel{left:53px;width:calc(100% - 53px);padding:10px}}
 </style>
-<link rel="stylesheet" href="prototype-ui.css"><link rel="stylesheet" href="radar-frame.css"><style>#joystick{display:none!important}#chartTouch{touch-action:none}#chart{display:block;width:100%;}</style></head><body class="prototype-ui"><main>
+<link rel="stylesheet" href="prototype-ui.css"><link rel="stylesheet" href="radar-frame.css"><style>#joystick{display:none!important}#chartTouch{touch-action:none}#chart{display:block;width:100%;}</style><style>
+.prototype-ui #dock[hidden],.prototype-ui #radioDesk[hidden]{display:none!important}
+.prototype-ui[data-view="chartSection"] main>header,.prototype-ui[data-view="chartSection"] .selected,.prototype-ui[data-view="chartSection"] main>footer,.prototype-ui[data-view="dock"] .selected{display:none!important}
+.prototype-ui[data-view="chartSection"] main{padding:5px 8px max(5px,env(safe-area-inset-bottom));gap:5px}
+.prototype-ui[data-view="chartSection"] .prototypeNav{padding:3px;gap:3px}
+.prototype-ui[data-view="chartSection"] .prototypeNav a,.prototype-ui[data-view="chartSection"] .prototypeNav button{min-height:36px;padding:4px;font-size:11px}
+.prototype-ui[data-view="chartSection"] #chartSection:not([hidden]){display:flex;flex-direction:column;min-height:0;overflow:auto;padding:8px}
+.prototype-ui[data-view="chartSection"] .chartTopbar{flex:none;gap:5px;padding-bottom:6px}
+.prototype-ui[data-view="chartSection"] .chartWorkspace{flex:1 1 0;min-height:160px;margin-top:4px;grid-template-rows:minmax(0,1fr);align-items:start}
+.prototype-ui[data-view="chartSection"] .chartCanvas{height:100%;min-height:0;display:flex;flex-direction:column}
+.prototype-ui[data-view="chartSection"] .chartShell{flex:1;min-height:0;display:flex;flex-direction:column}
+.prototype-ui[data-view="chartSection"] #chartTouch{flex:1 1 0;min-height:100px;position:relative}
+.prototype-ui[data-view="chartSection"] #chart{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;margin:0}
+.prototype-ui[data-view="chartSection"] #sonarPanel:not([hidden]){flex:0 1 auto;max-height:45%;overflow:auto;margin-top:5px;padding:6px}
+.prototype-ui[data-view="chartSection"] .chartToolInfo,.prototype-ui[data-view="chartSection"] .historyNav,.prototype-ui[data-view="chartSection"] #chartHint,.prototype-ui[data-view="chartSection"] #chartSection>details{flex:none}
+.prototype-ui[data-view="chartSection"] .chartTool{min-height:40px;padding:4px 1px}
+.prototype-ui[data-view="chartSection"] .chartToolbar{gap:4px}
+.prototype-ui[data-view="chartSection"] #chartHint{font-size:10px}
+.prototype-ui[data-view="dock"] #dock:not([hidden]){flex:none;height:auto;min-height:112px;max-height:none}
+</style></head><body class="prototype-ui"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
-<nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><button id="openRadar">Scan markets</button></nav>
+<nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Radio</a><button id="openRadar">Scan markets</button></nav>
 <div class="dashboardGrid">
 <section class="selected" aria-label="Selected market and radar">
 <div class="tuned"><div><h2 id="symbol">SOL</h2><div class="muted" id="name">Solana</div><small id="role"></small></div><div><div class="price" id="price">—</div><div id="change" style="text-align:right">—</div><small id="snapshotTime" class="muted">Snapshot —</small></div></div>
@@ -53,7 +72,7 @@
 <select id="timeframe" aria-label="Candle timeframe" hidden><option value="1d" selected>1 day</option><option value="4h">4 hours</option><option value="1h">1 hour</option></select><button id="resetChart" aria-label="Reset chart view" title="Reset chart view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9a8 8 0 1 1 1 9M4 3v6h6"/></svg></button></div>
 <div class="chartWorkspace">
 <div class="chartToolbar" role="group" aria-label="Chart tools">
-<button id="chartCrosshair" class="chartTool" type="button" aria-label="Crosshair" title="Crosshair — inspect a candle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span class="toolLabel">Crosshair</span></button>
+<button id="chartCrosshair" class="chartTool" type="button" aria-label="Joystick" title="Invisible joystick navigation" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v7h4v-7" stroke="#b9dae8" stroke-width="1.6"/><path d="M4 17l3-3h10l3 3v5H4z" fill="#192c40" stroke="#709eb1"/><circle cx="12" cy="6" r="4.7" fill="#cf214e" stroke="#ff8aa4"/><circle cx="10.7" cy="4.8" r="1.3" fill="#ffd0d9" stroke="none"/></svg><span class="toolLabel">Joystick</span></button>
 <button id="chartIndicators" class="chartTool" type="button" aria-label="Indicators" title="Indicators" aria-expanded="false" aria-controls="chartToolsPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="#111c2d"/><circle cx="16" cy="12" r="2" fill="#111c2d"/><circle cx="10" cy="18" r="2" fill="#111c2d"/></svg><span class="toolLabel">Indicators</span></button>
 <button id="chartTrendline" class="chartTool" type="button" aria-label="Trend Line" title="Trend Line — select two points" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 18 14-12"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/></svg><span class="toolLabel">Trend Line</span></button>
 <button id="chartMeasure" class="chartTool" type="button" aria-label="Measure" title="Measure — price change and time between two points" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21Zm4-4 3 3m0-6 2 2m1-5 3 3"/></svg><span class="toolLabel">Measure</span></button>
@@ -210,14 +229,14 @@ el('assetSelect').addEventListener('change',stop);
   const lines=()=>linesByMarket.get(key())||[];
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   function hint(){
-    status.textContent=tool==='crosshair'?'Move or tap on the chart to inspect a candle. Arrow keys move the crosshair.':(tool==='trend'||tool==='measure')?(anchor?'Select the second point. Escape cancels.':tool==='measure'?'Select two points to measure price change and time. Escape cancels.':'Select two points to draw a trend line. Escape cancels.'):'Select a chart tool to inspect or draw.';
-    el('chartHint').textContent=tool==='pan'?'Hold chart: ↑ zoom in · ↓ zoom out · ← earlier · → later. Push farther to pan faster.':'Select the active tool again to return to chart navigation.';
+    status.textContent=tool==='crosshair'?'Move or tap on the chart to inspect a candle. Arrow keys move the crosshair.':(tool==='trend'||tool==='measure')?(anchor?'Select the second point. Escape cancels.':tool==='measure'?'Select two points to measure price change and time. Escape cancels.':'Select two points to draw a trend line. Escape cancels.'):'Tap a candle to inspect · Hold and move to navigate.';
+    el('chartHint').textContent=tool==='pan'?'Hold: ↑ zoom out · ↓ zoom in · ← earlier · → later. Move farther to accelerate.':'Select the active tool again to return to chart navigation.';
   }
   function setTool(next){
     endGesture();
     if(pointer!==null&&surface.hasPointerCapture(pointer))surface.releasePointerCapture(pointer);
     pointer=null;tool=next;cursor=null;anchor=null;if(tool!=='pan')manualView=true;if(tool==='measure')measurement=null;
-    crosshairButton.setAttribute('aria-pressed',String(tool==='crosshair'));
+    crosshairButton.setAttribute('aria-pressed',String(tool==='pan'));
     trendButton.setAttribute('aria-pressed',String(tool==='trend'));
     measureButton.setAttribute('aria-pressed',String(tool==='measure'));
     surface.dataset.tool=tool;
@@ -231,7 +250,7 @@ el('assetSelect').addEventListener('change',stop);
     else if(!open&&restoreFocus)indicatorButton.focus();
     if(current)draw(current);
   }
-  crosshairButton.onclick=()=>{el('startOverlay').hidden=true;indicators(false);setTool(tool==='crosshair'?'pan':'crosshair')};
+  crosshairButton.onclick=()=>{el('startOverlay').hidden=true;indicators(false);setTool('pan')};
   trendButton.onclick=()=>{el('startOverlay').hidden=true;indicators(false);setTool(tool==='trend'?'pan':'trend')};
   measureButton.onclick=()=>{el('startOverlay').hidden=true;indicators(false);setTool(tool==='measure'?'pan':'measure')};
   indicatorButton.onclick=()=>indicators(panel.hidden);
