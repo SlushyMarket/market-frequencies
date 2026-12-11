@@ -144,6 +144,40 @@ body.prototype-ui[data-view="chartSection"] #toggleOverview{display:grid;place-i
 body.prototype-ui[data-view="chartSection"] #toggleOverview[aria-pressed=true]{background:#10260b!important;border-color:#39ff14!important;color:#39ff14!important}
 body.prototype-ui[data-view="chartSection"].overview-disabled #microHistory{display:none!important}
 @media (orientation:landscape) and (max-height:650px){body.prototype-ui[data-view="chartSection"] #toggleOverview{width:30px;min-height:28px;height:28px}}
+</style><style>
+#radarInfoButton{display:none}
+#radarInfoDialog{color:#d6e6ff;background:#0b1019;border:1px solid #3a5f8f;border-radius:10px;width:min(95vw,520px);max-height:85dvh;padding:10px;overflow:auto}
+#radarInfoDialog::backdrop{background:#000a}
+.radarInfoTop{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#0b1019;z-index:1;padding:3px 0}
+@media (max-width:900px), (orientation:landscape) and (max-height:650px){
+ body.prototype-ui main{max-width:none;width:100%;height:100dvh;padding:4px;gap:4px;overflow:hidden}
+ body.prototype-ui main>header{display:none!important}
+ body.prototype-ui main>.prototypeNav,body.prototype-ui[data-view="chartSection"] main>.prototypeNav{order:-1;flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;position:static;margin:0;z-index:12}
+ body.prototype-ui main>.prototypeNav a{font-size:12px;min-height:40px;display:grid;place-items:center;padding:3px 4px;white-space:nowrap}
+ body.prototype-ui main>.prototypeNav #openRadar{display:none!important}
+ body.prototype-ui .selected{display:none!important}
+ body.prototype-ui #radarInfoDialog .selected{display:block!important}
+ body.prototype-ui main>footer{display:none}
+ body.prototype-ui[data-view="radarCard"] #radarCard:not([hidden]){display:flex;flex-direction:column;gap:4px;flex:1 1 0;min-height:0;padding:5px;overflow:hidden;border-radius:9px}
+ body.prototype-ui[data-view="radarCard"] #radarCard .radarHeader{flex:none;margin:0;gap:5px;min-height:34px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:17px;gap:4px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading svg{width:20px;height:20px}
+ body.prototype-ui .radarHeaderActions{display:flex;align-items:center;gap:4px}
+ body.prototype-ui #radarInfoButton,body.prototype-ui #radarCard #scan{display:block;font-size:11px;padding:4px 7px;min-height:32px}
+ body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){flex:none;display:flex;flex-direction:row;align-items:center;gap:4px;margin:0;padding:4px;border-radius:6px}
+ body.prototype-ui[data-view="radarCard"] #standoutText{font-size:10px;line-height:13px;max-height:26px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ body.prototype-ui[data-view="radarCard"] #standoutPlay{font-size:10px;min-height:32px;padding:3px 6px;max-width:48%;white-space:normal}
+ body.prototype-ui[data-view="radarCard"] #radarFrame{display:block;flex:1 1 0;min-height:0;width:100%;height:0!important;border:0;overflow:hidden}
+ body.prototype-ui[data-view="radarCard"] #radarCard>#radarExtra{display:none}
+ body.prototype-ui #radarInfoContents #radarExtra{display:block}
+ body.prototype-ui[data-view="chartSection"].chart-immersive main>.prototypeNav{display:none!important}
+}
+@media (orientation:landscape) and (max-height:650px){
+ body.prototype-ui main>.prototypeNav a{min-height:27px;font-size:10px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:14px}
+ body.prototype-ui[data-view="radarCard"] #standoutText{max-height:13px;-webkit-line-clamp:1}
+ body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:24px}
+}
 </style></head><body class="prototype-ui"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Radio</a><button id="openRadar">Scan markets</button></nav>
@@ -153,7 +187,7 @@ body.prototype-ui[data-view="chartSection"].overview-disabled #microHistory{disp
 <details id="marketDetails"><summary>Market details</summary><div class="stats"><div><small>Market cap</small><strong id="cap">—</strong></div><div><small>24h volume</small><strong id="volume">—</strong></div><div><small>Market update</small><strong id="updated">—</strong></div></div><p id="marketStatus" role="status">Loading market data…</p></details>
 </section>
 <section id="radarCard" class="panel" aria-labelledby="radarHeading">
-<div class="topline radarHeader"><strong id="radarHeading"><svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="m14 2 12 6-12 6L2 8Zm-10 11 10 5 10-5 2 3-12 6L2 16Zm0 8 10 5 10-5 2 3-12 6L2 24Z"/></svg>Discovery Radar</strong><button id="scan">Scan</button></div>
+<div class="topline radarHeader"><strong id="radarHeading"><svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="m14 2 12 6-12 6L2 8Zm-10 11 10 5 10-5 2 3-12 6L2 16Zm0 8 10 5 10-5 2 3-12 6L2 24Z"/></svg>Discovery Radar</strong><div class="radarHeaderActions"><button id="radarInfoButton" type="button" aria-label="Market and radar information">Info</button><button id="scan">Scan</button></div></div>
 <div id="standout" hidden><p id="standoutText" role="status"></p><button id="standoutPlay" type="button"></button></div>
 <iframe id="radarFrame" src="discovery-radar.html" title="Discovery Radar: Orbit and Spectrum views of the Solana ecosystem against SOL"></iframe>
 <div class="legacyLenses" hidden><div class="categoryTabs" role="group" aria-label="Radar category"><button data-category="relative" aria-pressed="true">Unusual<br>Behavior</button><button data-category="performance" aria-pressed="false">Performance<br>vs SOL</button><button data-category="volatility" aria-pressed="false">Volatility</button><button data-category="onchain" aria-pressed="false">Onchain<br>Activity</button></div>
@@ -163,10 +197,10 @@ body.prototype-ui[data-view="chartSection"].overview-disabled #microHistory{disp
 <section id="volatilityPanel" hidden><p class="muted">The latest closed day's high to low range, compared with the 30 days before it.</p><div class="radarAxis"><span>Token</span><span>Range / day</span><span>Distance from usual</span></div><div id="volatilityResults"></div></section>
 <section id="onchainPanel" hidden><p class="muted">Solana DEX activity over the last 24 hours, from each token's top pools on GeckoTerminal.</p><div class="radarAxis"><span>Token</span><span>Buy share</span><span>Buys vs sells</span></div><div id="onchainResults"></div></section>
 </div></div>
-<p id="scanStatus" role="status">Ready to scan.</p>
+<div id="radarExtra"><p id="scanStatus" role="status">Ready to scan.</p>
 <details><summary>How to read the radar</summary><p class="radarIntro">Orbit and Spectrum show each token against SOL. vs SOL is the token's return relative to SOL over 24H, 7D or 30D, from the token/SOL price ratio: cyan and deep blue edges outperformed SOL, crimson and magenta edges underperformed. Volume activity is 24h trading volume divided by market cap, without direction. Select a token to see its Solana DEX activity over 24 hours and open it in Chart Labs. Today's standout is the token whose latest closed daily move against SOL was furthest from its usual pattern. Descriptive, not predictive.</p><small>Returns and volume come from CoinGecko market data. Solana DEX trades and liquidity come from CoinGecko onchain data for each token's top Solana pools; SOL shows 24h volume only, because its top pools mostly trade other tokens. If CoinGecko is briefly unavailable, the radar keeps the last successful reading for up to 24 hours and labels it Saved. Data provided by CoinGecko.</small></details>
-<details id="allAssets"><summary>All tokens</summary><nav class="dial" id="dial" aria-label="Asset frequencies"></nav></details>
-</section></div>
+<details id="allAssets"><summary>All tokens</summary><nav class="dial" id="dial" aria-label="Asset frequencies"></nav></details></div>
+<dialog id="radarInfoDialog" aria-label="Market and radar information"><div class="radarInfoTop"><strong>Market & radar information</strong><button id="closeRadarInfo" type="button">Close</button></div><div id="radarInfoContents"></div></dialog></section></div>
 <section class="panel chartPanel" id="chartSection" aria-labelledby="chartSectionTitle">
 <div class="chartTopbar"><h2 class="chartTitle" id="chartSectionTitle"><svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><path d="M2 15h4v9H2Zm6-5h4v14H8Zm6-5h4v19h-4Zm6-4h4v23h-4Z"/></svg>Chart Labs</h2><div class="chartAssetPicker"><img id="chartAssetLogo" alt="" hidden><select id="assetSelect" aria-label="Select asset"></select></div>
 <div class="timeframePills" role="group" aria-label="Candle timeframe"><button data-timeframe="1d" aria-pressed="true">1D</button><button data-timeframe="4h" aria-pressed="false">4H</button><button data-timeframe="1h" aria-pressed="false">1H</button></div>
@@ -510,4 +544,4 @@ window.microHistory={render,renderDrawings,cancelNavigation(){drag=null;mapPinch
 stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!current?.candles?.length||window.chartTools?.mode()!=='pan')return;if(cross){block(e);return}const target=surface(e);if(!target||points.size>=2)return;points.set(e.pointerId,{x:e.clientX,y:e.clientY,surface:target});if(points.size!==2)return;const [a,b]=[...points.values()];if(a.surface===b.surface)return;endGesture();window.microHistory?.cancelNavigation();const n=current.candles.length,count=Math.min(n,viewCount);cross={data:current,distance:metrics(),count,center:n-viewOffset-count/2};manualView=true;target.setPointerCapture(e.pointerId);block(e)},capture);
 stage.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;const p=points.get(e.pointerId);p.x=e.clientX;p.y=e.clientY;if(!cross)return;block(e);if(points.size!==2||current!==cross.data)return;const n=current.candles.length,count=clampNav(Math.round(cross.count*cross.distance/metrics()),Math.min(8,n),n),offset=clampNav(Math.round(n-cross.center-count/2),0,n-count);if(count!==viewCount||offset!==viewOffset){viewCount=count;viewOffset=offset;draw(current,true)}},capture);
 for(const type of ['pointerup','pointercancel'])stage.addEventListener(type,e=>{if(!points.has(e.pointerId))return;points.delete(e.pointerId);if(!cross)return;block(e);if(!points.size)finish()},capture);window.addEventListener('blur',finish);window.addEventListener('overviewvisibilitychange',finish);document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
-})();</script></body></html>
+})();</script><script>(()=>{const dlg=el('radarInfoDialog'),contents=el('radarInfoContents'),selected=document.querySelector('.selected'),extra=el('radarExtra'),compact=window.matchMedia('(max-width:900px), (orientation:landscape) and (max-height:650px)');function sync(){if(compact.matches){if(selected.parentElement!==contents)contents.append(selected,extra)}else{if(dlg.open)dlg.close();if(selected.parentElement===contents){document.querySelector('.dashboardGrid').prepend(selected);el('radarCard').insertBefore(extra,dlg)}}}el('radarInfoButton').onclick=()=>{if(!dlg.open)dlg.showModal()};el('closeRadarInfo').onclick=()=>dlg.close();compact.addEventListener?.('change',sync);sync()})();</script></body></html>
