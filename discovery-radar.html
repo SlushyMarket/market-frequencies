@@ -1042,6 +1042,24 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
 @media(prefers-reduced-motion:reduce){
  .bubble.sonar-orb>img,.bubble.sonar-orb>b,.bubble.sonar-orb>span{animation:none!important;transform:none!important}
 }
+</style><style>
+/* Optional volume view: area encodes turnover, color encodes relative performance. */
+.turnover-vessel{position:absolute;inset:5%;border-radius:50%;overflow:hidden;pointer-events:none;display:none}
+.bubble.turnover-plasma[data-plasma-present="true"] .turnover-vessel{display:block}
+.turnover-cloud{position:absolute;left:50%;top:50%;width:var(--plasma-diameter,0%);height:var(--plasma-diameter,0%);transform:translate(-50%,-50%);border-radius:50%;isolation:isolate;overflow:hidden;
+--cloud-texture:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22cloud%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.018%20.038%22%20numOctaves%3D%224%22%20seed%3D%2217%22%20result%3D%22n%22%2F%3E%3CfeColorMatrix%20in%3D%22n%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%202.8%202.8%202.8%200%20-3.9%22%2F%3E%3C%2Ffilter%3E%3CradialGradient%20id%3D%22fade%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.65%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22black%22%2F%3E%3C%2FradialGradient%3E%3Cmask%20id%3D%22m%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23fade%29%22%2F%3E%3C%2Fmask%3E%3ClinearGradient%20id%3D%22color%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23e1fcff%22%2F%3E%3Cstop%20offset%3D%22.42%22%20stop-color%3D%22%2354deff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23176bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231026ab%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22noise%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20filter%3D%22url%28%23cloud%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23color%29%22%20mask%3D%22url%28%23noise%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');--cloud-center:#d4f8ff;--cloud-mid:#156dffb0;--cloud-edge:#103bbd55;
+background:radial-gradient(circle closest-side,var(--cloud-center) 0%,var(--cloud-mid) 18%,var(--cloud-edge) 62%,transparent 100%);
+-webkit-mask-image:radial-gradient(circle closest-side,#000 0%,#000 43%,#000c 65%,#0005 83%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 0%,#000 43%,#000c 65%,#0005 83%,transparent 100%);
+transition:width .6s ease-in-out,height .6s ease-in-out}
+.bubble[data-plasma-tone="negative"] .turnover-cloud{--cloud-texture:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22cloud%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.018%20.038%22%20numOctaves%3D%224%22%20seed%3D%2217%22%20result%3D%22n%22%2F%3E%3CfeColorMatrix%20in%3D%22n%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%202.8%202.8%202.8%200%20-3.9%22%2F%3E%3C%2Ffilter%3E%3CradialGradient%20id%3D%22fade%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.65%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22black%22%2F%3E%3C%2FradialGradient%3E%3Cmask%20id%3D%22m%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23fade%29%22%2F%3E%3C%2Fmask%3E%3ClinearGradient%20id%3D%22color%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff0ff%22%2F%3E%3Cstop%20offset%3D%22.42%22%20stop-color%3D%22%23ff7acb%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23c423ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b90035%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22noise%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20filter%3D%22url%28%23cloud%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23color%29%22%20mask%3D%22url%28%23noise%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');--cloud-center:#ffe0fc;--cloud-mid:#ba20e9bb;--cloud-edge:#b0003d66}
+.bubble[data-plasma-tone="anchor"] .turnover-cloud,.bubble[data-plasma-tone="neutral"] .turnover-cloud{--cloud-texture:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22cloud%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.018%20.038%22%20numOctaves%3D%224%22%20seed%3D%2217%22%20result%3D%22n%22%2F%3E%3CfeColorMatrix%20in%3D%22n%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%202.8%202.8%202.8%200%20-3.9%22%2F%3E%3C%2Ffilter%3E%3CradialGradient%20id%3D%22fade%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.65%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22black%22%2F%3E%3C%2FradialGradient%3E%3Cmask%20id%3D%22m%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23fade%29%22%2F%3E%3C%2Fmask%3E%3ClinearGradient%20id%3D%22color%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff2ff%22%2F%3E%3Cstop%20offset%3D%22.42%22%20stop-color%3D%22%23e68aff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23b32dff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23790cdf%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22noise%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20filter%3D%22url%28%23cloud%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20fill%3D%22url%28%23color%29%22%20mask%3D%22url%28%23noise%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E');--cloud-center:#edd4ff;--cloud-mid:#a72dffb0;--cloud-edge:#5932cc66}
+.turnover-cloud::before{content:"";position:absolute;inset:0;border-radius:50%;background-image:var(--cloud-texture);background-size:100% 100%;mix-blend-mode:screen;animation:turnover-swirl 12s linear infinite}
+@keyframes turnover-swirl{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.bubble.turnover-plasma>b,.bubble.turnover-plasma>span{position:relative;text-shadow:0 1px 3px #000,0 0 5px #000,0 0 8px #000}
+.bubble.turnover-plasma>span{color:#f1f8ff}
+.stage.paused .turnover-cloud{transition:none}
+.stage.paused .turnover-cloud::before{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.turnover-cloud{transition:none!important}.turnover-cloud::before{animation:none!important}}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1209,6 +1227,16 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
       {lo:.91,hi:1.24,seconds:3.3}
     ];
     function sonarState(symbol){return snapshot?null:sonarStates.get(symbol)||null}
+    function applyVolumePlasma(b,a){
+      const enabled=view==="Orbit"&&!snapshot&&metric==="Volume activity";
+      const known=Number.isFinite(a.vol)&&a.vol>=0;
+      const percent=known?Math.min(100,a.vol):0;
+      b.classList.toggle("turnover-plasma",enabled);
+      b.style.setProperty("--plasma-diameter",100*Math.sqrt(percent/100)+"%");
+      b.dataset.plasmaTone=a.n==="SOL"?"anchor":!Number.isFinite(a.v)||a.v===0?"neutral":a.v<0?"negative":"positive";
+      b.dataset.plasmaPresent=String(enabled&&known&&percent>0);
+      if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · "+(a.n==="SOL"?"SOL benchmark":Number.isFinite(a.v)?"Relative performance "+fmt(a.v):"Relative performance unavailable")+(known&&a.vol>100?" · core area capped at 100%":"");b.setAttribute("aria-label",info);b.title=info;}
+    }
     function applySonarVisual(b,a){
       const state=sonarState(a.n),on=view==="Orbit"&&!snapshot;
       b.classList.toggle("sonar-orb",on);
@@ -1318,7 +1346,7 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
           b.dataset.asset = a.n;
           b.className =
             "bubble " +
-            (val(a) == null ? "unknown " : val(a) < 0 ? "neg " : "") +
+            ((metric==="Volume activity"&&!snapshot?a.v:val(a)) == null || val(a)==null ? "unknown " : (metric==="Volume activity"&&!snapshot?a.v:val(a)) < 0 ? "neg " : "") +
             (a.n === "SOL" ? "anchor " : "") +
             (a.n === selected ? "selected " : "") +
             (snapshot && a.n === "DRIFT" ? "standout" : "");
@@ -1337,7 +1365,7 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
           b.style.top = y + "%";
           b.style.width = b.style.height = size + "%";
           if (!existing) {
-            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="corona"><i></i><i></i></i></i><b>' + a.n + "</b><span></span>";
+            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="turnover-vessel"><i class="turnover-cloud"></i></i><i class="corona"><i></i><i></i></i></i><b>' + a.n + "</b><span></span>";
             const corona = b.querySelector(".corona");
             corona.style.setProperty("--tide", (7 + (j * 1.37) % 5) + "s");
             corona.style.setProperty("--twist", (a.n === "SOL" ? 0 : (137 * j) % 360) + "deg");
@@ -1348,7 +1376,7 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
             img?.remove();
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
-          applySonarVisual(b,a);
+          applySonarVisual(b,a);applyVolumePlasma(b,a);
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
@@ -1368,7 +1396,7 @@ html.compact-radar #views button{min-width:0;font-size:clamp(9px,2.8vw,12px);pad
           });
         let breadth = document.createElement("div");
         breadth.className = "breadth";
-        const readingSummary = !list.length ? (loading ? "Loading market data…" : "No readings available") : metric==="Volume activity"&&!snapshot ? volumeLabel()+" · non-directional" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
+        const readingSummary = !list.length ? (loading ? "Loading market data…" : "No readings available") : metric==="Volume activity"&&!snapshot ? volumeLabel()+" · core area = turnover (100% cap) · rim color = vs SOL" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
         breadth.textContent = readingSummary + (!snapshot ? (sonarAsOf ? " · V14 breathing · "+sonarAsOf : " · Awaiting V14 states") : "");
         stage.append(breadth);
       }
