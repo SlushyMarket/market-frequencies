@@ -45,6 +45,10 @@
     }
   });
 
+  // Recover if the frame announced readiness before this script installed its listener.
+  const handshake = () => frame.contentWindow?.postMessage({type:'mf:hello'}, location.origin);
+  frame.addEventListener('load', handshake);
+  handshake();
   frame.style.removeProperty('height');
   new MutationObserver(() => send({ type: 'mf:selected', symbol: active[0] }))
     .observe(el('symbol'), { childList: true, characterData: true, subtree: true });
