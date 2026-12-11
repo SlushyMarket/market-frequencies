@@ -23,6 +23,7 @@
     send({ type: 'mf:compact', enabled: compact.matches });
     const rows = onchainRows();
     if (rows) send({ type: 'mf:onchain', rows });
+    if (radarData) { const states = {}; for (const t of [radarData.baseline, ...radarData.tokens]) if(t?.symbol) states[t.symbol] = t.compression ?? null; send({type:'mf:compression',states,asOfDay:radarData.asOfDay??null}); }
     send({ type: 'mf:selected', symbol: active[0] });
   }
 
