@@ -1268,14 +1268,14 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · "+(a.n==="SOL"?"SOL benchmark":Number.isFinite(a.v)?"Relative performance "+fmt(a.v):"Relative performance unavailable")+(known&&a.vol>=50?" · maximum gas intensity (50%+ turnover)":"");b.setAttribute("aria-label",info);b.title=info;}
     }
     // Review links only. The approved original tendrils remain the default.
-    const symmetricStyles=["tendrils","solar","pulsar","ripples"];
+    const symmetricStyles=["tendrils","solar","pulsar","vortex","ripples"];
     let symmetricStyle="tendrils";
     try{
       const requested=new URLSearchParams(window.parent!==window?window.parent.location.search:window.location.search).get("corona");
       if(symmetricStyles.includes(requested))symmetricStyle=requested;
     }catch{}
     const symmetricCache=new Map();
-    function symmetricCoronaSvg(style,e,negative){
+    function symmetricCoronaSvg(style,e,negative,rayCount=0,bearing=0){
  const tau=Math.PI*2,c=negative?"#ff1788":"#00dfff",hot=negative?"#fff1fa":"#eaffff",deep=negative?"#9610e0":"#164dff",warm=negative?"#ff4827":"#53a8ff";
  const p=(r,t)=>[100+r*Math.cos(t),100+r*Math.sin(t)].map(x=>x.toFixed(2)).join(" ");
  const path=(d,stroke,w,op=1)=>'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" opacity="'+op+'" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -1297,25 +1297,47 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
      if(E>.38){const d2="M "+p(49+reach*.30,t-.04)+" Q "+p(49+reach*.65,t+.10)+" "+p(49+reach*.80,t+.19);glow(d2,.34+.4*E,.70,warm);}
    }
  }else if(style==="pulsar"){
-   // Uniform angular spacing, alternating ray lengths for a bright star-like burst.
-   const n=24+Math.floor(12*E);
+   // One visible beam per full percentage point of absolute relative return.
+   const n=Math.max(0,Math.min(48,Math.floor(rayCount)));
    for(let k=0;k<n;k++){
-     const t=k*tau/n,rank=k%4===0?1:k%2===0?.72:.43;
-     const reach=(6+35*E)*rank,tip=50+reach,w=(.018+.022*E)*(k%4===0?1.5:.8);
-     const d=poly([p(48,t-w),p(54+reach*.18,t-w*.70),p(tip,t),p(54+reach*.18,t+w*.70),p(48,t+w)]);
-     bloom.push(fill(d,c,.8));body.push(fill(d,"url(#beam)",.98));
-     if(k%4===0)glow("M "+p(49,t)+" L "+p(tip-2,t),.35+.6*E,.85);
+     const t=k*tau/n-Math.PI/2,rank=k%4===0?1:k%2===0?.83:.64;
+     const reach=(5+37*E)*rank,tip=50+reach,w=(.018+.020*E)*(k%4===0?1.4:1);
+     const d=poly([p(48,t-w),p(49+reach*.23,t-w*.78),p(tip,t),p(49+reach*.23,t+w*.78),p(48,t+w)]);
+     bloom.push(fill(d,c,.86));body.push(fill(d,"url(#beam)",.98));
+     detail.push(path("M "+p(49,t)+" L "+p(tip-.65,t),hot,.32+.60*E,.93));
    }
- }else if(style==="ripples"){
-   // True local concentric circles, no external field, offset orbit or rotation.
-   const n=1+Math.floor(4*E);
-   for(let k=0;k<n;k++){
-     const r=52+(k+1)*(2.3+4.4*E),w=.6+1.2*E,alpha=(1-k*.14);
-     const d="M "+p(r,0)+" A "+r+" "+r+" 0 1 1 "+p(r,Math.PI)+" A "+r+" "+r+" 0 1 1 "+p(r,tau);
-     const hue=k%2===0?c:deep;
-     bloom.push(path(d,hue,w*5,alpha*.62));body.push(path(d,hue,w*1.9,alpha*.90));detail.push(path(d,hot,w*.55,alpha*.88));
+ }else if(style==="ripples"||style==="vortex"){
+   // Sideways means a progressive outward offset and tangential stretch
+   // around each glass sphere, not a connection between assets.
+   const q=(u,v)=>[100+u*Math.cos(bearing)-v*Math.sin(bearing),100+u*Math.sin(bearing)+v*Math.cos(bearing)].map(x=>x.toFixed(2)).join(" ");
+   if(style==="ripples"){
+     const n=1+Math.floor(5*E);
+     for(let k=0;k<n;k++){
+       const f=(k+1)/n,offset=(4+15*E)*f,rx=51+(5+13*E)*f,ry=52+(7+21*E)*f;
+       const pts=[];
+       // Shift the center outward, spread the outer curves sideways.
+       for(let j=0;j<=96;j++){const t=j*tau/96;pts.push(q(offset+rx*Math.cos(t),ry*Math.sin(t)));}
+       const d=poly(pts),hue=k%2?deep:c,alpha=.96-.45*f,w=.65+.9*E;
+       bloom.push(path(d,hue,w*4.8,alpha*.75));body.push(path(d,hue,w*1.65,alpha));detail.push(path(d,hot,w*.5,alpha*.94));
+     }
+   }else{
+     // Three broad tapered swirls, offset toward the outside of the orbit.
+     const n=3+Math.floor(2*E);
+     for(let k=0;k<n;k++){
+       const base=k*tau/n,top=[],bottom=[],crest=[];
+       for(let j=0;j<=48;j++){
+         const u=j/48,t=base+u*(2.2+.65*E),r=49+(8+21*E)*u,offset=(4+9*E)*u;
+         const width=(2+8*E)*Math.sin(Math.PI*u);
+         const loc=(rr)=>q(offset+rr*Math.cos(t),(1+.12*u)*rr*Math.sin(t));
+         top.push(loc(r+width));bottom.push(loc(r));crest.push(loc(r+width*.76));
+       }
+       const d=poly(top.concat(bottom.reverse())),hue=k%2?deep:c;
+       bloom.push(fill(d,hue,.92));body.push(fill(d,"url(#flame)",.96));
+       glow("M "+crest.join(" L "),.70+1.15*E,.95,hue);
+     }
    }
  }
+
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">'+defs+'<circle cx="100" cy="100" r="89" fill="url(#mist)" opacity="'+(.22+.28*E)+'"/><g filter="url(#wide)" opacity=".65">'+bloom.join("")+'</g><g filter="url(#b)">'+bloom.join("")+'</g>'+body.join("")+detail.join("")+'</svg>';
 }
     function applySymmetricCorona(b,a,enabled,strength,energy){
@@ -1324,14 +1346,19 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       original.hidden=true;
       layer.hidden=!enabled||strength===0;
       if(layer.hidden)return;
-      const step=Math.max(1,Math.round(energy*24)),key=symmetricStyle+":"+step+":"+(a.v<0?"neg":"pos");
+      const isPulsar=symmetricStyle==="pulsar",rays=isPulsar?Math.min(48,Math.floor(Math.abs(a.v))):0;
+      if(isPulsar&&rays===0){layer.hidden=true;return;}
+      const angled=symmetricStyle==="vortex"||symmetricStyle==="ripples";
+      const bearing=angled?Math.atan2(Number(b.dataset.orbitY)-50,Number(b.dataset.orbitX)-50):0;
+      const visualEnergy=isPulsar?Math.sqrt(Math.min(1,Math.abs(a.v)/40)):energy;
+      const step=Math.max(1,Math.round(visualEnergy*24)),key=symmetricStyle+":"+step+":"+rays+":"+(a.v<0?"neg":"pos")+":"+bearing.toFixed(3);
       if(layer.dataset.key!==key){
         let uri=symmetricCache.get(key);
-        if(!uri){uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(symmetricCoronaSvg(symmetricStyle,step/24,a.v<0));symmetricCache.set(key,uri);}
+        if(!uri){uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(symmetricCoronaSvg(symmetricStyle,step/24,a.v<0,rays,bearing));symmetricCache.set(key,uri);}
         layer.style.backgroundImage='url("'+uri+'")';
         layer.dataset.key=key;
       }
-      layer.style.opacity=String(Math.min(1,.08+energy*1.25));
+      layer.style.opacity=String(Math.min(1,.08+visualEnergy*1.25));
     }
     function applyPerformanceCorona(b,a){
       const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
@@ -1479,6 +1506,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           const existing = o.querySelector('[data-asset="' + a.n + '"]');
           const b = existing || document.createElement("button");
           b.dataset.asset = a.n;
+          b.dataset.orbitX=String(x);b.dataset.orbitY=String(y);
           b.className =
             "bubble " +
             ((metric==="Volume activity"&&!snapshot?a.v:val(a)) == null || val(a)==null ? "unknown " : (metric==="Volume activity"&&!snapshot?a.v:val(a)) < 0 ? "neg " : "") +
@@ -1527,7 +1555,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           .filter((a) => a.n !== "SOL")
           .forEach((a, i) => {
             let t = ((i * 40 - 90) * Math.PI) / 180;
-            const radius=symmetricStyle==="tendrils"?35.7:33.4;
+            const radius=symmetricStyle==="tendrils"?35.7:(symmetricStyle==="vortex"||symmetricStyle==="ripples")?31.5:33.4;
             bubble(a, 50 + radius * Math.cos(t), 50 + radius * Math.sin(t), 18);
           });
         let breadth = document.createElement("div");
