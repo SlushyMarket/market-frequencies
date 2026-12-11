@@ -1013,6 +1013,24 @@ background:radial-gradient(ellipse at 42% 43%,#c8ffff80 0%,#35e9ff88 14%,#129bee
 .bubble.liquid-orb[data-volume-style="gas"] .volume-gas::before{mix-blend-mode:screen;opacity:1}
 .bubble.liquid-orb[data-volume-style="gas"] .volume-gas::after{mix-blend-mode:screen;opacity:.62}
 .bubble.liquid-orb[data-volume-style="gas"][data-volume-state="overflow"] .volume-vessel{box-shadow:inset 0 0 0 1px #f2c3ff}
+</style><style>
+/* Embedded desktop radar: plot and controls share one fixed-height workspace. */
+@media (min-width:700px) and (min-height:651px){
+ html.compact-radar main{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24%,270px);grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px;align-items:start;padding:8px}
+ html.compact-radar #stage{grid-column:1;grid-row:1/4;height:100%;min-height:0;width:100%;align-self:stretch}
+ html.compact-radar #radarControls{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;gap:7px;width:100%}
+ html.compact-radar #radarControls nav{display:flex;width:100%;gap:4px}
+ html.compact-radar #radarControls button{flex:1;min-width:0;font-size:12px;min-height:34px;white-space:normal;padding:4px 6px}
+ html.compact-radar #status{grid-column:2;grid-row:2;font-size:11px;line-height:15px;max-height:45px}
+ html.compact-radar #landscapeRadarSummary{display:flex;grid-column:2;grid-row:3;flex-direction:column;gap:8px;min-height:0;overflow:hidden;font-size:12px}
+ html.compact-radar #landscapeRadarSummary div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;border-top:1px solid #263e50;padding-top:7px}
+ html.compact-radar #landscapeRadarSummary small{font-size:12px;color:#a5bdce}
+ html.compact-radar #landscapeRadarSummary b{color:#cde6ee;font-size:14px}
+ html.compact-radar #stage .breadth{font-size:12px;line-height:15px;margin:2px 0}
+ html.compact-radar #stage .tag{font-size:clamp(10px,1.5vw,14px)}
+ html.compact-radar #stage .tag img{width:18px;height:18px}
+ html.compact-radar.details-open #radarMore{grid-column:1;grid-row:1/4;align-self:stretch}
+}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
