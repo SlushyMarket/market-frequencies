@@ -1065,6 +1065,18 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 .bubble.performance-corona .corona>i::before{transition:opacity .45s ease,transform .45s ease,filter .45s ease}
 .stage.paused .bubble.performance-corona .corona>i::before{transition:none}
 @media(prefers-reduced-motion:reduce){.bubble.performance-corona .corona>i::before{transition:none!important}}
+</style><style>
+/* Extended plasma tongues remain attached to the moving glass rim. */
+.performance-tongues{display:none;position:absolute;left:-40%;top:-40%;width:180%;height:180%;overflow:visible;pointer-events:none;--tongue-color:#25dfff;--tongue-hot:#d2ffff}
+.bubble.neg .performance-tongues{--tongue-color:#ff176e;--tongue-hot:#ffd0ed}
+.bubble.performance-corona .performance-tongues{display:block;opacity:var(--tongue-opacity,0);animation:performance-flare-sway 8s ease-in-out infinite;transform-origin:50% 50%}
+.performance-tongues path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.performance-tongues .flare-soft{stroke:var(--tongue-color);stroke-width:calc(var(--tongue-width,1)*3);opacity:.64;filter:blur(1.4px)}
+.performance-tongues .flare-hot{stroke:var(--tongue-hot);stroke-width:var(--tongue-width,1);opacity:.9}
+.performance-tongues .flare-fork{stroke:var(--tongue-color);stroke-width:calc(var(--tongue-width,1)*.8);opacity:.8}
+@keyframes performance-flare-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.stage.paused .performance-tongues{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.performance-tongues{animation:none!important}}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
@@ -1254,10 +1266,36 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       b.classList.toggle("performance-corona",enabled);
       // Identical absolute-return scale for both signs and every selected horizon.
       const strength=enabled?Math.min(1,Math.abs(a.v)/10):0;
-      b.style.setProperty("--flare-primary",String(.62+.38*strength));
-      b.style.setProperty("--flare-secondary",String(.22+.78*strength));
-      b.style.setProperty("--flare-reach",String(1+.10*strength));
-      b.style.setProperty("--flare-light",String(1+.25*strength));
+      const energy=Math.sqrt(strength);
+      b.style.setProperty("--flare-primary",String(.55+.45*energy));
+      b.style.setProperty("--flare-secondary",String(.12+.88*energy));
+      b.style.setProperty("--flare-reach",String(1+.12*energy));
+      b.style.setProperty("--flare-light",String(1+.6*energy));
+      // Distinct, rim-anchored plasma tongues. Deterministic geometry, not random price motion.
+      const layer=b.querySelector(".performance-tongues");
+      if(layer){
+        const key=enabled?String(Math.round(strength*100))+":"+(a.v<0?"neg":"pos"):"off";
+        if(layer.dataset.key!==key){
+          layer.dataset.key=key;
+          if(!enabled||strength===0){layer.replaceChildren();}
+          else{
+            const n=Math.ceil(3+9*energy), seed=Object.keys(ids).indexOf(a.n)*.71;
+            const polar=(r,angle)=>[50+r*Math.cos(angle),50+r*Math.sin(angle)].map(x=>x.toFixed(2)).join(" ");
+            const paths=[];
+            for(let k=0;k<n;k++){
+              const angle=2*Math.PI*k/n+seed+.16*Math.sin(k*2.7+seed);
+              const reach=(5+28*energy)*(.65+.35*Math.abs(Math.sin(k*1.91+seed)));
+              const bend=.10*Math.sin(k*2.31+seed);
+              const d="M "+polar(47,angle)+" C "+polar(54+reach*.12,angle+bend)+" "+polar(49+reach*.68,angle-bend*.55)+" "+polar(50+reach,angle+bend*.35);
+              paths.push('<path class="flare-soft" d="'+d+'"/><path class="flare-hot" d="'+d+'"/>');
+              if(energy>.35){const fork="M "+polar(49+reach*.36,angle+bend*.2)+" Q "+polar(50+reach*.65,angle+.12)+" "+polar(50+reach*.82,angle+.23);paths.push('<path class="flare-fork" d="'+fork+'"/>');}
+            }
+            layer.innerHTML=paths.join("");
+          }
+        }
+        layer.style.setProperty("--tongue-opacity",String(.10+.90*energy));
+        layer.style.setProperty("--tongue-width",String(.7+1.4*energy));
+      }
       if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · Corona: "+fmt(a.v)+" vs SOL"+(strength===1?" · maximum flare (10%+)":"");b.setAttribute("aria-label",info);b.title=info;}
     }
     function applySonarVisual(b,a){
@@ -1388,7 +1426,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           b.style.top = y + "%";
           b.style.width = b.style.height = size + "%";
           if (!existing) {
-            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="turnover-vessel"><i class="turnover-cloud"></i></i><i class="corona"><i></i><i></i></i></i><b>' + a.n + "</b><span></span>";
+            b.innerHTML = '<i class="orb" aria-hidden="true"><i class="turnover-vessel"><i class="turnover-cloud"></i></i><i class="corona"><i></i><i></i></i><svg class="performance-tongues" viewBox="-40 -40 180 180" aria-hidden="true" focusable="false"></svg></i><b>' + a.n + "</b><span></span>";
             const corona = b.querySelector(".corona");
             corona.style.setProperty("--tide", (7 + (j * 1.37) % 5) + "s");
             corona.style.setProperty("--twist", (a.n === "SOL" ? 0 : (137 * j) % 360) + "deg");
