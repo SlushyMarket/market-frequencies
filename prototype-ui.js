@@ -46,6 +46,7 @@
     const label=playing?'Pause Slushy Radio':paused?'Resume Slushy Radio':'Play Slushy Radio';
     el('dockPlay').setAttribute('aria-label',label);el('dockPlay').title=label;
     el('dockMute').title=muted?'Unmute radio':'Mute radio';
+    const navMute=document.querySelector('.navMute');if(navMute){navMute.textContent=muted?'Unmute':'Mute';navMute.setAttribute('aria-pressed',String(muted));navMute.setAttribute('aria-label',muted?'Unmute radio':'Mute radio');}
   }
   el('dockPlay').onclick=()=>{if(mode)el('pause').click();else listenRadio();syncRadio()};
   async function moveBriefing(direction){
@@ -90,7 +91,8 @@
   });
   el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))navigate('chartSection')});
   el('openRadar').onclick=()=>{navigate('radarCard');if(!el('scan').disabled)el('scan').click()};
-  chart.hidden=true;radio.hidden=true;
+  chart.hidden=true;radio.hidden=true;player.hidden=true;
+  const mute=document.createElement('button');mute.type='button';mute.className='navMute';mute.textContent='Mute';mute.setAttribute('aria-label','Mute radio');mute.onclick=()=>{el('dockMute').click();syncRadio()};nav.append(mute);
   nav.querySelector('a[href="#radarCard"]').setAttribute('aria-current','location');
   window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);
