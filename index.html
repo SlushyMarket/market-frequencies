@@ -227,6 +227,19 @@ body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="be
 #radarInfoContents .selected{margin:4px 0;padding:6px;border:1px solid #234052;border-radius:7px}
 #radarInfoContents .selected .tuned h2,#radarInfoContents .selected .price{font-size:20px}
 #radarInfoContents #radarExtra{font-size:12px}
+</style><style>
+/* Landscape radar: one shared header row instead of stacked briefing and title. */
+@media (orientation:landscape) and (max-height:650px){
+ body.prototype-ui[data-view="radarCard"] #radarCard:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);align-items:center;gap:3px;padding:3px}
+ body.prototype-ui[data-view="radarCard"] #radarCard .radarHeader{grid-column:1;grid-row:1;min-height:26px;gap:3px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:12px;white-space:nowrap}
+ body.prototype-ui[data-view="radarCard"] #radarHeading svg{width:16px;height:16px}
+ body.prototype-ui[data-view="radarCard"] #radarInfoButton,body.prototype-ui[data-view="radarCard"] #scan{min-height:26px;padding:2px 5px;font-size:10px}
+ body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){grid-column:2;grid-row:1;min-width:0;gap:3px;padding:2px}
+ body.prototype-ui[data-view="radarCard"] #standoutText{min-width:0;font-size:9px;line-height:11px;max-height:22px;-webkit-line-clamp:2}
+ body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:24px;font-size:9px;padding:2px 4px}
+ body.prototype-ui[data-view="radarCard"] #radarFrame{grid-column:1/-1;grid-row:2;align-self:stretch;height:100%!important;min-height:0;min-width:0}
+}
 </style></head><body class="prototype-ui overview-disabled"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Radio</a><button id="openRadar">Scan markets</button></nav>
