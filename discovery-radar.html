@@ -1268,13 +1268,42 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · "+(a.n==="SOL"?"SOL benchmark":Number.isFinite(a.v)?"Relative performance "+fmt(a.v):"Relative performance unavailable")+(known&&a.vol>=50?" · maximum gas intensity (50%+ turnover)":"");b.setAttribute("aria-label",info);b.title=info;}
     }
     // Review links only. The approved original tendrils remain the default.
-    const symmetricStyles=["tendrils","solar","pulsar","vortex","ripples","magnetic","crystal","waves"];
+    const symmetricStyles=["tendrils","solar","pulsar","vortex","ripples","magnetic","crystal","waves","tempest","cosmic","wings","shards","photon"];
+    const dramaticStyles=["tempest","cosmic","wings","shards","photon"];
     let symmetricStyle="tendrils";
     try{
       const requested=new URLSearchParams(window.parent!==window?window.parent.location.search:window.location.search).get("corona");
       if(symmetricStyles.includes(requested))symmetricStyle=requested;
     }catch{}
     const symmetricCache=new Map();
+    function dramaticGeometry(style,E,bearing,c,deep,hot,warm){
+ const tau=2*Math.PI,q=(u,v)=>[100+u*Math.cos(bearing)-v*Math.sin(bearing),100+u*Math.sin(bearing)+v*Math.cos(bearing)].map(x=>x.toFixed(2)).join(" "),p=(r,t)=>q(r*Math.cos(t),r*Math.sin(t)),poly=pts=>"M "+pts.join(" L ")+" Z",bloom=[],body=[],detail=[];
+ const path=(d,col,w,a=1)=>'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" opacity="'+a+'" stroke-linecap="round" stroke-linejoin="round"/>';
+ const fill=(d,col,a=1)=>'<path d="'+d+'" fill="'+col+'" opacity="'+a+'"/>';
+ const glow=(d,w,a=1,col=c)=>{bloom.push(path(d,col,w*4.2,a*.72));body.push(path(d,col,w*1.8,a*.95));detail.push(path(d,hot,w*.55,a));};
+ const ribbon=(curve,width,col,opacity=1)=>{const top=[],bottom=[],crest=[];for(let j=0;j<=40;j++){const t=j/40,w=width*Math.pow(Math.max(0,Math.sin(Math.PI*t)),.8);top.push(curve(t,w));bottom.push(curve(t,-w));crest.push(curve(t,w*.42));}const d=poly(top.concat(bottom.reverse()));bloom.push(fill(d,col,opacity*.8));body.push(fill(d,col,opacity*.65));glow("M "+crest.join(" L "),.46+.65*E,opacity,col);};
+ if(style==="tempest"||style==="cosmic"){
+   const n=style==="tempest"?2+Math.floor(3*E):2+Math.floor(2*E);
+   for(let k=0;k<n;k++){
+     const t0=k*tau/n-.8,span=style==="tempest"?1.8+1.1*E:3.3+1.25*E,reach=8+30*E;
+     const curve=(u,w)=>{const t=t0+span*u,r=48+reach*Math.pow(u,.87),off=7*E*u;return q(off+(r+w)*Math.cos(t),(r+w)*Math.sin(t));};
+     ribbon(curve,(style==="tempest"?2.8:4.2)+6*E,k%2?deep:c,.94);
+     for(let j=0;j<2+Math.floor(3*E);j++){const pts=[];for(let m=0;m<=24;m++){const u=m/24,t=t0+span*u+(j+1)*.055*Math.sin(Math.PI*u),r=48+reach*Math.pow(u,.87)+j*2.1*Math.sin(Math.PI*u);pts.push(q(7*E*u+r*Math.cos(t),r*Math.sin(t)));}glow("M "+pts.join(" L "),.20+.28*E,.52,style==="tempest"&&j%2===0?warm:c);}
+     if(style==="tempest"&&E>.27)for(let j=0;j<3;j++){const t=t0+span*(.4+j*.13),r=48+reach*(.4+j*.13);glow("M "+p(r,t)+" Q "+p(r+8*E,t+.16)+" "+p(Math.min(94,r+15*E),t+.34),.36+.35*E,.85,j===1?warm:c);}
+   }
+ }else if(style==="wings"){
+   const n=3+Math.floor(5*E);
+   for(const side of [-1,1])for(let k=n-1;k>=0;k--){const f=(k+1)/n,ang=side*(.23+1.12*f),u0=48*Math.cos(ang),v0=48*Math.sin(ang),du=(9+34*E)*(.55+.45*f),dv=(6+23*E)*f;
+     ribbon((t,w)=>q(u0+du*t+4*E*Math.sin(Math.PI*t)+w*.45,v0+side*(dv*t+10*E*Math.sin(Math.PI*t)+w)),(1.9+5.8*E)*(.70+.30*f),k%3===0?deep:c,.96-.24*f);}
+ }else if(style==="shards"){
+   const n=6+Math.floor(8*E);
+   for(let k=0;k<n;k++){const t=k*tau/n,outer=(1+Math.cos(t))/2,len=(4+37*E)*(.36+.64*outer)*(.62+.38*Math.abs(Math.cos(k*2.39))),w=.08+.09*E,sweep=.10*Math.sin(t),l=p(47,t-w),r=p(47,t+w),sl=p(49+len*.57,t-w*1.2+sweep),sr=p(49+len*.57,t+w*1.2+sweep),tip=p(49+len,t+sweep),ridge=p(49+len*.28,t),d=poly([l,sl,tip,sr,r]);bloom.push(fill(d,c,.85));body.push(fill(d,c,.72),fill(poly([l,sl,tip,ridge]),hot,.58),fill(poly([r,sr,tip,ridge]),deep,.72));detail.push(path(d,hot,.75,.96),path("M "+l+" L "+ridge+" L "+tip+" M "+ridge+" L "+r,hot,.52,.95));}
+ }else if(style==="photon"){
+   const n=2+Math.floor(4*E);
+   for(let k=0;k<n;k++){const f=(k+1)/n,t0=-1.65+k*.34,span=3.7+.7*E,rx=52+(6+30*E)*f,ry=40+(5+14*E)*f,off=(4+10*E)*f,tilt=.47; ribbon((u,w)=>{const t=t0+span*u,x=(rx+w)*Math.cos(t),y=(ry+w*.65)*Math.sin(t);return q(off+x*Math.cos(tilt)-y*Math.sin(tilt),x*Math.sin(tilt)+y*Math.cos(tilt));},(1.5+4.4*E)*(1-.42*f),k%3===0?deep:c,.95-.25*f);}
+ }
+ return {bloom,body,detail};
+}
     function symmetricCoronaSvg(style,e,negative,rayCount=0,bearing=0){
  const tau=Math.PI*2,c=negative?"#ff1788":"#00dfff",hot=negative?"#fff1fa":"#eaffff",deep=negative?"#9610e0":"#164dff",warm=negative?"#ff4827":"#53a8ff";
  const p=(r,t)=>[100+r*Math.cos(t),100+r*Math.sin(t)].map(x=>x.toFixed(2)).join(" ");
@@ -1285,7 +1314,9 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
  const glow=(d,w,op=1,hue=c)=>{bloom.push(path(d,hue,w*4.8,op*.7));body.push(path(d,hue,w*1.85,op*.93));detail.push(path(d,hot,w*.62,op));};
  const E=Math.max(0,Math.min(1,e));
  const defs='<defs><filter id="b" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="wide" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="5"/></filter><radialGradient id="flame" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="90"><stop offset=".52" stop-color="'+hot+'" stop-opacity=".92"/><stop offset=".60" stop-color="'+c+'"/><stop offset=".72" stop-color="'+warm+'" stop-opacity=".92"/><stop offset=".86" stop-color="'+deep+'" stop-opacity=".55"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="90"><stop offset=".53" stop-color="'+hot+'"/><stop offset=".61" stop-color="'+c+'"/><stop offset=".79" stop-color="'+c+'" stop-opacity=".7"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient><radialGradient id="mist"><stop offset=".52" stop-color="'+c+'" stop-opacity="0"/><stop offset=".60" stop-color="'+c+'" stop-opacity=".35"/><stop offset=".78" stop-color="'+deep+'" stop-opacity=".12"/><stop offset="1" stop-color="'+deep+'" stop-opacity="0"/></radialGradient></defs>';
- if(style==="solar"){
+ if(dramaticStyles.includes(style)){
+   const art=dramaticGeometry(style,E,bearing,c,deep,hot,warm);bloom.push(...art.bloom);body.push(...art.body);detail.push(...art.detail);
+ }else if(style==="solar"){
    // Twelve evenly spaced sectors, each with an organic tapered flame, not a magnetic loop.
    const n=12;
    for(let k=0;k<n;k++){
@@ -1398,9 +1429,10 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       layer.hidden=!enabled||strength===0;
       if(layer.hidden)return;
       const isPulsar=symmetricStyle==="pulsar",cap=({"24H":10,"7D":20,"30D":40})[period]||10;
-      const visualEnergy=isPulsar?Math.sqrt(Math.min(1,Math.abs(a.v)/cap)):energy;
+      const dramatic=dramaticStyles.includes(symmetricStyle);
+      const visualEnergy=dramatic?Math.pow(Math.min(1,Math.abs(a.v)/cap),.82):isPulsar?Math.sqrt(Math.min(1,Math.abs(a.v)/cap)):energy;
       const rays=isPulsar?Math.round(6+16*visualEnergy):0;
-      const angled=["vortex","ripples","magnetic","crystal","pulsar","waves"].includes(symmetricStyle);
+      const angled=dramatic||["vortex","ripples","magnetic","crystal","pulsar","waves"].includes(symmetricStyle);
       const bearing=angled?Math.atan2(Number(b.dataset.orbitY)-50,Number(b.dataset.orbitX)-50):0;
       const step=Math.max(1,Math.round(visualEnergy*24)),key=symmetricStyle+":"+step+":"+rays+":"+(a.v<0?"neg":"pos")+":"+bearing.toFixed(3);
       if(layer.dataset.key!==key){
@@ -1409,7 +1441,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         layer.style.backgroundImage='url("'+uri+'")';
         layer.dataset.key=key;
       }
-      layer.style.opacity=String(Math.min(1,.08+visualEnergy*1.25));
+      layer.style.opacity=String(dramatic?Math.min(1,.10+visualEnergy*1.28):Math.min(1,.08+visualEnergy*1.25));
     }
     function applyPerformanceCorona(b,a){
       const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v);
@@ -1606,7 +1638,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           .filter((a) => a.n !== "SOL")
           .forEach((a, i) => {
             let t = ((i * 40 - 90) * Math.PI) / 180;
-            const radius=symmetricStyle==="tendrils"?35.7:["vortex","ripples","magnetic","crystal","pulsar","waves"].includes(symmetricStyle)?31.5:33.4;
+            const radius=symmetricStyle==="tendrils"?35.7:(dramaticStyles.includes(symmetricStyle)||["vortex","ripples","magnetic","crystal","pulsar","waves"].includes(symmetricStyle))?31.5:33.4;
             bubble(a, 50 + radius * Math.cos(t), 50 + radius * Math.sin(t), 18);
           });
         let breadth = document.createElement("div");
@@ -1870,4 +1902,16 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       }
     })();
   </script>
-</html>
+<script>
+(function(){
+ let enabled=false;try{enabled=new URLSearchParams(window.location.search).get("fps")==="1"||(window.parent!==window&&new URLSearchParams(window.parent.location.search).get("fps")==="1");}catch{}
+ if(!enabled)return;
+ const run=()=>{
+  const el=document.createElement("div");el.setAttribute("role","status");el.style.cssText="position:fixed;right:6px;bottom:6px;z-index:9999;pointer-events:none;background:#08111e;color:#c4f9ff;border:1px solid #378ba0;border-radius:5px;font:11px system-ui;padding:5px 8px;max-width:90vw";
+  el.textContent="Frame pacing: sampling…";document.body.append(el);
+  const times=[];let start=null,last=null;
+  function tick(t){if(document.hidden){el.textContent="FPS test interrupted — reload with tab visible";return;}if(start===null)start=t;if(t-start>1000&&last!==null)times.push(t-last);last=t;if(t-start<8000){requestAnimationFrame(tick);return;}if(times.length<2){el.textContent="Frame pacing unavailable";return;}const sorted=times.slice().sort((a,b)=>a-b),mean=times.reduce((a,b)=>a+b,0)/times.length,p95=sorted[Math.floor(.95*(sorted.length-1))],slow=times.filter(t=>t>33.4).length;el.textContent="rAF "+(1000/mean).toFixed(0)+" fps · p95 "+p95.toFixed(1)+" ms · "+Math.round(slow/times.length*100)+"% >33ms";}
+  requestAnimationFrame(tick);
+ };if(document.readyState==="complete")setTimeout(run,3500);else window.addEventListener("load",()=>setTimeout(run,3500),{once:true});
+})();
+</script></html>
