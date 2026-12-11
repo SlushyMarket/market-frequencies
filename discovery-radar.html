@@ -1268,7 +1268,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       if(enabled){const info=(b.getAttribute("aria-label")||a.n)+" · "+(a.n==="SOL"?"SOL benchmark":Number.isFinite(a.v)?"Relative performance "+fmt(a.v):"Relative performance unavailable")+(known&&a.vol>=50?" · maximum gas intensity (50%+ turnover)":"");b.setAttribute("aria-label",info);b.title=info;}
     }
     // Review links only. The approved original tendrils remain the default.
-    const symmetricStyles=["tendrils","solar","pulsar","vortex","ripples","magnetic","crystal"];
+    const symmetricStyles=["tendrils","solar","pulsar","vortex","ripples","magnetic","crystal","waves"];
     let symmetricStyle="tendrils";
     try{
       const requested=new URLSearchParams(window.parent!==window?window.parent.location.search:window.location.search).get("corona");
@@ -1335,6 +1335,28 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
        detail.push(path(d,hot,.72,.96),path("M "+l+" L "+ridge+" L "+tip+" M "+ridge+" L "+rr,hot,.50,.88));
      }
    }
+ }else if(style==="waves"){
+   // Open sideways wave bands, expanding toward the outside of the orbit.
+   // Each band has its own tapered tips and follows the glass, not a global field.
+   const q=(u,v)=>[100+u*Math.cos(bearing)-v*Math.sin(bearing),100+u*Math.sin(bearing)+v*Math.cos(bearing)].map(x=>x.toFixed(2)).join(" ");
+   const count=2+Math.floor(5*E);
+   for(let k=0;k<count;k++){
+     const f=(k+1)/count,offset=(5+16*E)*f,rx=49+(4+13*E)*f,ry=50+(5+22*E)*f;
+     const span=1.55+.44*E,top=[],bottom=[],coreTop=[],coreBottom=[];
+     for(let j=0;j<=64;j++){
+       const u=j/64,t=(u-.5)*2*span+.12*f;
+       const envelope=Math.pow(Math.sin(Math.PI*u),.8);
+       const width=(.9+2.6*E)*(1-.30*f)*envelope;
+       const wave=(1+3.6*E)*f*Math.sin(t*2.15+.7*f);
+       const pos=(d)=>q(offset+(rx+wave+d)*Math.cos(t),(ry+wave+d)*Math.sin(t));
+       top.push(pos(width));bottom.push(pos(-width));
+       coreTop.push(pos(width*.18));coreBottom.push(pos(-width*.18));
+     }
+     const d=poly(top.concat(bottom.reverse())),core=poly(coreTop.concat(coreBottom.reverse()));
+     const hue=k%3===2?deep:c,alpha=.95-.42*f;
+     bloom.push(fill(d,hue,alpha*.85));body.push(fill(d,hue,alpha*.78));
+     detail.push(fill(core,hot,alpha*.97));
+   }
  }else if(style==="ripples"||style==="vortex"){
    // Sideways means a progressive outward offset and tangential stretch
    // around each glass sphere, not a connection between assets.
@@ -1378,7 +1400,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       const isPulsar=symmetricStyle==="pulsar",cap=({"24H":10,"7D":20,"30D":40})[period]||10;
       const visualEnergy=isPulsar?Math.sqrt(Math.min(1,Math.abs(a.v)/cap)):energy;
       const rays=isPulsar?Math.round(6+16*visualEnergy):0;
-      const angled=["vortex","ripples","magnetic","crystal","pulsar"].includes(symmetricStyle);
+      const angled=["vortex","ripples","magnetic","crystal","pulsar","waves"].includes(symmetricStyle);
       const bearing=angled?Math.atan2(Number(b.dataset.orbitY)-50,Number(b.dataset.orbitX)-50):0;
       const step=Math.max(1,Math.round(visualEnergy*24)),key=symmetricStyle+":"+step+":"+rays+":"+(a.v<0?"neg":"pos")+":"+bearing.toFixed(3);
       if(layer.dataset.key!==key){
@@ -1584,7 +1606,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           .filter((a) => a.n !== "SOL")
           .forEach((a, i) => {
             let t = ((i * 40 - 90) * Math.PI) / 180;
-            const radius=symmetricStyle==="tendrils"?35.7:["vortex","ripples","magnetic","crystal","pulsar"].includes(symmetricStyle)?31.5:33.4;
+            const radius=symmetricStyle==="tendrils"?35.7:["vortex","ripples","magnetic","crystal","pulsar","waves"].includes(symmetricStyle)?31.5:33.4;
             bubble(a, 50 + radius * Math.cos(t), 50 + radius * Math.sin(t), 18);
           });
         let breadth = document.createElement("div");
