@@ -3,7 +3,7 @@
  * x positions, so it follows pan, zoom, joystick and timeframe changes.
  *
  * Data: /api/candles `volumes` (CoinGecko market_chart total_volumes, USD, see lib/volume.mjs).
- * - 1D: volume of each UTC day, drawn as bars (cyan up day, magenta down day).
+ * - 1D: volume of each UTC day, drawn as bars (bright green up day, dark green down day).
  * - 4H and 1H: CoinGecko has no volume per candle, so the pane shows the rolling 24 hour volume at
  *   each candle close as a line, and its label says so.
  * Missing values stay empty. The pane is on by default and can be turned off under Indicators.
@@ -131,12 +131,19 @@
     const top = 14, base = H - 1, h = Math.max(1, base - top);
     if (max > 0) {
       if (daily) {
+        const defs=add('defs',{});
+        for(const [id,colors] of [['liquidUp',['#082709','#69ff20']],['liquidDown',['#041405','#327d20']]]){
+          const grad=document.createElementNS(NS,'linearGradient');grad.id=id;grad.setAttribute('x1','0%');grad.setAttribute('x2','0%');grad.setAttribute('y1','100%');grad.setAttribute('y2','0%');
+          colors.forEach((c,i)=>{const stop=document.createElementNS(NS,'stop');stop.setAttribute('offset',i?'100%':'0%');stop.setAttribute('stop-color',c);grad.append(stop)});defs.append(grad);
+        }
         seen.forEach((v, i) => {
           if (!Number.isFinite(v)) return;
           const c = d.candles[g.start + i];
           const up = c[4] >= c[1];
           const bar = Math.max(1, h * v / max);
-          add('rect', { x: 8 * sx + step * (i + 0.18), y: base - bar, width: Math.max(0.6, step * 0.64), height: bar, fill: up ? '#00e5ff' : '#ff36c7', 'fill-opacity': 0.55 });
+          const x=8*sx+step*(i+.18),w=Math.max(.6,step*.64),y=base-bar;
+          add('rect',{x,y,width:w,height:bar,rx:Math.min(3,w/2,bar/2),fill:up?'url(#liquidUp)':'url(#liquidDown)','data-liquid-volume':v,'data-direction':up?'up':'down'});
+          if(bar>1)add('ellipse',{cx:x+w/2,cy:y+Math.min(1,bar/2),rx:w*.45,ry:Math.min(1.7,bar/2),fill:up?'#aaff65':'#438b32'});
         });
       } else {
         let path = '', area = '', prev = false, first = null, last = null;
@@ -149,8 +156,8 @@
           last = x;
           prev = true;
         });
-        if (area) add('path', { d: area + ` L${last} ${base} L${first} ${base} Z`, fill: '#9945ff', 'fill-opacity': 0.18 });
-        add('path', { d: path.trim(), fill: 'none', stroke: '#b49bff', 'stroke-width': 1.4 });
+        if (area) add('path', { d: area + ` L${last} ${base} L${first} ${base} Z`, fill: '#39ff14', 'fill-opacity': 0.12 });
+        add('path', { d: path.trim(), fill: 'none', stroke: '#69ff20', 'stroke-width': 1.4 });
       }
       add('text', { x: right + 5, y: top + 4, fill: '#a0afbf', 'font-size': 10 }, compact(max));
     }
