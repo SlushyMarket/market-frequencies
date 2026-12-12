@@ -70,15 +70,24 @@
     if(style==='aftershock'){
       const series=aftershock(list),a=series.raw.slice(g.start,g.end),sm=series.smooth.slice(g.start,g.end),max=Math.max(.5,maxOf(a));
       add('line',{x1:8*sx,x2:right,y1:y(.5,max),y2:y(.5,max),stroke:'#536474','stroke-dasharray':'3 3','data-aftershock-threshold':'.5'});
-      a.forEach((v,i)=>{if(!valid(v))return;const yy=y(v,max);add('rect',{x:x(i)-step*.32,y:yy,width:Math.max(.5,step*.64),height:Math.max(0,base-yy),fill:v>.5?'#80d9b0':'#354d60','data-aftershock-raw':v.toFixed(6)})});
+      const defs=add('defs',{});
+      for(const [id,colors] of [['plasmaActive',['#073710','#20ba0b','#a1ff58']],['plasmaQuiet',['#061509','#174b20','#439e32']]]){
+        const grad=document.createElementNS(NS,'linearGradient');grad.id=id;grad.setAttribute('x1','0%');grad.setAttribute('x2','0%');grad.setAttribute('y1','100%');grad.setAttribute('y2','0%');
+        colors.forEach((c,i)=>{const stop=document.createElementNS(NS,'stop');stop.setAttribute('offset',['0%','65%','100%'][i]);stop.setAttribute('stop-color',c);grad.append(stop)});defs.append(grad);
+      }
+      a.forEach((v,i)=>{if(!valid(v))return;const yy=y(v,max),hh=Math.max(0,base-yy),ww=Math.max(.5,step*.52),cx=x(i),active=v>.5;
+        if(active&&hh>0)add('rect',{x:cx-ww*.8,y:yy,width:ww*1.6,height:hh,rx:Math.min(3,ww*.8),fill:'#39ff14',opacity:.16});
+        add('rect',{x:cx-ww/2,y:yy,width:ww,height:hh,rx:Math.min(3,ww/2,hh/2),fill:active?'url(#plasmaActive)':'url(#plasmaQuiet)','data-aftershock-raw':v.toFixed(6)});
+        if(hh>1)add('ellipse',{cx,cy:yy+Math.min(1,hh/2),rx:ww/2,ry:Math.min(1.6,hh/2),fill:active?'#d5ffb1':'#439e32',opacity:active?1:.65});
+      });
       let path='',prev=false;sm.forEach((v,i)=>{if(!valid(v)){prev=false;return}path+=(prev?' L':' M')+x(i)+' '+y(v,1);prev=true});
-      if(path)add('path',{d:path.trim(),fill:'none',stroke:'#ffd47c','stroke-width':1.5,'data-aftershock-smooth':smoothing});
+      if(path)add('path',{d:path.trim(),fill:'none',stroke:'#d2ffb0','stroke-width':1.5,'data-aftershock-smooth':smoothing});
       label='Aftershock · raw / EMA '+smoothing+' · CoinGecko';
       const v=last(a),z=last(sm);latest=v===null?'Warm-up / unavailable':v.toFixed(2)+' raw · '+(v>.5?'Active':'Quiet')+' · intensity '+(1+Math.round(14*z))+'/15';
       add('text',{x:right+4,y:top+2,fill:'#a0afbf','font-size':10},max.toFixed(1));
       if(v!==null)add('text',{x:right,y:11,fill:'#ffd47c','font-size':10,'text-anchor':'end'},v.toFixed(2)+' · '+(1+Math.round(14*z))+'/15');
       // The gold line uses a separate normalized 0–1 scale, as in Energy Labs.
-      add('title',{},'Raw Aftershock bars: mint above 0.5; dashed line: 0.5; gold: normalized EMA intensity (0–1). Data by CoinGecko API.');
+      add('title',{},'Neon Plasma Towers: bright green above 0.5; dashed line: 0.5; pale green: normalized EMA intensity (0–1). Data by CoinGecko API.');
     }else if(style==='terrain'){
       const defs=add('defs',{}),grad=document.createElementNS(NS,'linearGradient');grad.id='volumeTerrainGradient';grad.setAttribute('x1','0');grad.setAttribute('x2','0');grad.setAttribute('y1','0');grad.setAttribute('y2','1');for(const [off,col,op] of [['0%','#55eaff','.85'],['100%','#9748f8','.25']]){const n=document.createElementNS(NS,'stop');n.setAttribute('offset',off);n.setAttribute('stop-color',col);n.setAttribute('stop-opacity',op);grad.append(n)}defs.append(grad);
       line(seen,maxOf(seen),'url(#volumeTerrainGradient)');latest=last(seen)===null?'Unavailable':compact(last(seen));
