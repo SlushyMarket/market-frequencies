@@ -32,7 +32,7 @@
 
   // Experimental styles use daily volume only; intraday remains the correctly labeled rolling line.
   const styles = ['bars','aftershock'];
-  const names = ['Volume (Liquid Energy)','Volume Aftershock'];
+  const names = ['Volume','Volume Aftershock'];
   const stylePref='chartVolumeStyleV1';
   let style=readChartPref(stylePref,'bars'); if(!styles.includes(style)) style='bars';
   const choice=document.createElement('label');choice.className='indicatorChoice';choice.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
