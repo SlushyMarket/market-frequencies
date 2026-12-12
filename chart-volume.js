@@ -31,8 +31,8 @@
   };
 
   // Experimental styles use daily volume only; intraday remains the correctly labeled rolling line.
-  const styles = ['bars','aftershock','buckets','terrain','gauge','chambers'];
-  const names = ['Traditional bars','Volume Aftershock','Filling Buckets','Volume Terrain','Quiet–Busy Gauge','Price-Level Chambers'];
+  const styles = ['bars','aftershock'];
+  const names = ['Volume (Liquid Energy)','Volume Aftershock'];
   const stylePref='chartVolumeStyleV1';
   let style=readChartPref(stylePref,'bars'); if(!styles.includes(style)) style='bars';
   const choice=document.createElement('label');choice.className='indicatorChoice';choice.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
@@ -88,19 +88,6 @@
       if(v!==null)add('text',{x:right,y:11,fill:'#ffd47c','font-size':10,'text-anchor':'end'},v.toFixed(2)+' · '+(1+Math.round(14*z))+'/15');
       // The gold line uses a separate normalized 0–1 scale, as in Energy Labs.
       add('title',{},'Neon Plasma Towers: bright green above 0.5; dashed line: 0.5; pale green: normalized EMA intensity (0–1). Data by CoinGecko API.');
-    }else if(style==='terrain'){
-      const defs=add('defs',{}),grad=document.createElementNS(NS,'linearGradient');grad.id='volumeTerrainGradient';grad.setAttribute('x1','0');grad.setAttribute('x2','0');grad.setAttribute('y1','0');grad.setAttribute('y2','1');for(const [off,col,op] of [['0%','#55eaff','.85'],['100%','#9748f8','.25']]){const n=document.createElementNS(NS,'stop');n.setAttribute('offset',off);n.setAttribute('stop-color',col);n.setAttribute('stop-opacity',op);grad.append(n)}defs.append(grad);
-      line(seen,maxOf(seen),'url(#volumeTerrainGradient)');latest=last(seen)===null?'Unavailable':compact(last(seen));
-    }else if(style==='buckets'){
-      label='Filling Buckets · 5 UTC candles · CoinGecko';
-      const groups=[];for(let i=Math.floor(g.start/5)*5;i<g.end;i+=5){const a=list.slice(i,i+5),complete=a.length===5&&a.every(valid);if(complete)groups.push({i,v:a.reduce((s,v)=>s+v,0)});}
-      const max=maxOf(groups.map(q=>q.v));groups.forEach(q=>{const start=Math.max(g.start,q.i),end=Math.min(g.end,q.i+5),xx=8*sx+step*(start-g.start),ww=Math.max(.5,step*(end-start)-2),yy=y(q.v,max);add('rect',{x:xx,y:top,width:ww,height:h,rx:2,stroke:'#28545c',fill:'none'});add('rect',{x:xx+1,y:yy,width:Math.max(.3,ww-2),height:base-yy,rx:1,fill:'#39c4db','fill-opacity':.72})});latest='5-day sums; incomplete buckets omitted';
-    }else if(style==='gauge'){
-      const a=relative(list).slice(g.start,g.end);label='Quiet–Busy · vs previous 30 days · CoinGecko';a.forEach((v,i)=>{if(!valid(v))return;const color=v<.65?'#3a628e':v<1?'#37a9b4':v<1.5?'#30e4ca':v<2?'#b282ff':'#ff47a8';add('rect',{x:x(i)-step*.42,y:top+1,width:Math.max(.5,step*.84),height:h-2,fill:color,rx:.8,'fill-opacity':.85})});const v=last(a);latest=v===null?'Warm-up / unavailable':(v<.65?'Quiet':v<1?'Calm':v<1.5?'Normal':v<2?'Busy':'Very busy')+' · '+v.toFixed(2)+'×';
-    }else if(style==='chambers'){
-      label='Price-Level Chambers · daily close allocation (estimate)';
-      const prices=d.candles.slice(g.start,g.end).map(c=>c[4]), good=prices.filter(v=>Number.isFinite(v)&&v>0);
-      if(good.length){const lo=Math.min(...good),hi=Math.max(...good),bins=Array(8).fill(0);prices.forEach((p,i)=>{if(Number.isFinite(p)&&p>0&&valid(seen[i]))bins[Math.min(7,Math.floor(8*(p-lo)/(hi-lo||1)))]+=seen[i]});const max=maxOf(bins);bins.forEach((v,i)=>{const xx=8*sx+(right-8*sx)*(i/8),ww=(right-8*sx)/8-3,yy=y(v,max);add('rect',{x:xx,y:top,width:Math.max(1,ww),height:h,rx:2,fill:'none',stroke:'#354359'});if(v>0)add('rect',{x:xx+1,y:yy,width:Math.max(1,ww-2),height:base-yy,fill:'#b78bfa','fill-opacity':.75})});latest='Low → high closing-price zones; not trade-at-price volume';}
     }
     add('text',{x:8*sx,y:11,fill:'#a5c4cf','font-size':10},label);
     root.setAttribute('aria-label',label+' · '+latest);
