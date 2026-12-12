@@ -467,3 +467,12 @@ html:has(body.prototype-ui),body.prototype-ui { height:100%; overflow:hidden; ov
 .prototype-ui .prototypeNav .navMute[aria-pressed="true"]{color:#e18dff;background:#43214c77}
 /* Three tabs share the width; Scan (desktop) and Mute take only what they need. */
 body.prototype-ui main>.prototypeNav{grid-template-columns:repeat(3,minmax(0,1fr)) auto auto!important}
+
+/* Chart Labs volume pane (chart-volume.js), directly under the 16:9 chart in #chartFitGroup. */
+#chartFitGroup #chartVolume{display:block;flex:none;max-width:100%;overflow:visible}
+#chartFitGroup #chartVolume[hidden]{display:none}
+/* With the overview at the side, keep the volume pane under the chart: chart and volume in the first column, overview in the second. */
+body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="side"]:has(>#chartVolume:not([hidden])){display:grid;grid-template-columns:auto auto;align-items:center;column-gap:5px;row-gap:5px}
+body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="side"]:has(>#chartVolume:not([hidden]))>#chartTouch{grid-column:1;grid-row:1}
+body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="side"]:has(>#chartVolume:not([hidden]))>#chartVolume{grid-column:1;grid-row:2}
+body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="side"]:has(>#chartVolume:not([hidden]))>#microHistory{grid-column:2;grid-row:1/3;align-self:center}

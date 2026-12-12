@@ -1,5 +1,7 @@
 // GET /api/candles?id=<coingecko id>&tf=1h|4h|1d
-// Candles for the chart, from CoinGecko. The key stays on the server (COINGECKO_API_KEY).
+// Candles for the chart, from CoinGecko, with trading volume per candle when available
+// (`volumes`, same length as `candles`, and `volumeKind`: daily or rolling24h). The key stays on the
+// server (COINGECKO_API_KEY).
 //
 // Daily candles (tf=1d) come from /coins/{id}/ohlc with interval=daily and days=180 and are cleaned
 // by lib/candles.mjs: sorted, duplicate revisions merged, impossible rows dropped, the UTC day that
@@ -46,6 +48,24 @@ async function intraday(id, tf, key) {
   return { candles, days: tf === '1h' ? 7 : 30 };
 }
 
+// Trading volume per candle (lib/volume.mjs): CoinGecko market_chart total_volumes, matched to the
+// candle close times. A volume failure never breaks the chart; the candles come back without it.
+async function volumes(id, tf, key, candles) {
+  try {
+    const lib = await import('../lib/volume.mjs');
+    const url = new URL('https://pro-api.coingecko.com/api/v3/coins/' + id + '/market_chart');
+    url.search = new URLSearchParams({ vs_currency: 'usd', ...lib.marketChartQuery(tf) });
+    const r = await fetch(url, { headers: { 'x-cg-pro-api-key': key }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return { volumes: null, volumeKind: null };
+    const body = await r.json();
+    const list = lib.alignVolumes(candles, body?.total_volumes, tf);
+    if (!list.some(Number.isFinite)) return { volumes: null, volumeKind: null };
+    return { volumes: list, volumeKind: lib.volumeKind(tf) };
+  } catch {
+    return { volumes: null, volumeKind: null };
+  }
+}
+
 module.exports = async function (req, res) {
   if (req.method !== 'GET') return res.status(405).end();
   const id = req.query.id;
@@ -58,6 +78,7 @@ module.exports = async function (req, res) {
   if (!key) return res.status(503).json({ error: 'Market provider not configured' });
   try {
     const result = tf === '1d' ? await daily(id, key) : await intraday(id, tf, key);
+    Object.assign(result, await volumes(id, tf, key, result.candles));
     res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=120');
     return res.status(200).json({ id, source: 'CoinGecko', retrievedAt: new Date().toISOString(), timeframe: tf, aggregated: false, ...result });
   } catch (error) {
