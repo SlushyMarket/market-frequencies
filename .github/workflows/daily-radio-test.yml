@@ -1,0 +1,36 @@
+name: Daily radio isolated validation
+on:
+  push:
+    branches: [radio-daily-integration-test]
+    paths: ['editorial/daily_radio.py', '.github/workflows/daily-radio-test.yml']
+  workflow_dispatch:
+    inputs:
+      generate_audio:
+        description: Generate a paid test batch
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: daily-radio-isolated-test
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Editorial regression tests
+        run: python -m unittest discover -s editorial -p 'test_*.py'
+      - name: Validate fresh facts and test scripts
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          GENERATE_AUDIO: ${{ inputs.generate_audio || 'false' }}
+        run: python editorial/daily_radio.py
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: daily-radio-validation
+          path: daily-output/
+          retention-days: 7
