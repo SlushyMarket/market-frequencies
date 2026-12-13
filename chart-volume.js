@@ -196,5 +196,5 @@
     root.setAttribute('aria-label', label + (Number.isFinite(latest) ? ', latest ' + compact(latest) : ''));
   }
 
-  window.chartVolume = { shown: () => shown, draw };
+  window.chartVolume = { shown: () => shown, aftershock: () => daily && style === 'aftershock', draw };
 })();
