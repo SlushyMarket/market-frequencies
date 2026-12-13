@@ -24,6 +24,7 @@ async function load(key,now){
 }
 module.exports=async function(req,res){
  if(req.method!=='GET')return res.status(405).end();
+ if(Object.keys(req.query||{}).length)return res.status(400).json({error:'Unexpected query parameters'});
  const key=process.env.COINGECKO_API_KEY;if(!key)return res.status(503).json({error:'Market provider not configured'});
  try{const now=Date.now();if(!cache||now-cache.at>=TTL){if(!inflight)inflight=load(key,now).then(body=>{if(body.rows.some(r=>Number.isFinite(r['7D'])||Number.isFinite(r['30D'])))cache={at:now,body};return body}).finally(()=>{inflight=null});const body=await inflight; if(!body.rows.some(r=>Number.isFinite(r['7D'])||Number.isFinite(r['30D'])))return res.status(502).json({error:'Historical volume unavailable'});res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=300');return res.status(200).json(body)}res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=300');return res.status(200).json(cache.body)}catch{return res.status(502).json({error:'Historical volume unavailable'})}
 };
