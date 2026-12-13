@@ -1,187 +1,187 @@
 {
   "SOL": {
     "file": "sol.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Solana was down, but six of the ten assets were up. If you'd checked just the benchmark, you'd have missed most of the picture."
+        "text": "[relaxed, conversational, lower register] Solana's at $57.34, down about 1.1 percent over 24 hours. Most of the group went the other way."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Solana was at $57.52, down 0.47% and eighth by return in this group. We're comparing CoinGecko's rolling 24-hour readings from December 13, not returns from matched trading candles."
+        "text": "Seven of the ten tokens are up. Of the three that are down, only Raydium fell more than Solana."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] This briefing is for education, not investment advice."
+        "text": "[relaxed, conversational, lower register] We're comparing CoinGecko's rolling 24-hour snapshots throughout the show, not returns from completed trading sessions. This is for education, not financial advice."
       }
     ],
-    "reported_cost": "197",
+    "reported_cost": "193",
     "review_only": true,
     "edition": "1"
   },
   "JUP": {
     "file": "jup.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Jupiter had the largest gain of the ten, up 4.86%. Jito was the nearest at 3.29%."
+        "text": "Jupiter leads the ten with a gain of just under 4 percent. That puts it a little over five percentage points ahead of Solana on this snapshot."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] And the gap to Solana was wider than Jupiter's gain?"
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Right. Solana was below zero, so Jupiter came in 5.33 percentage points ahead of the benchmark."
+        "text": "[relaxed, conversational, lower register] Jito's only about half a percentage point behind Jupiter. After those two, nobody else in the group is up even 1 percent."
       }
     ],
-    "reported_cost": "119",
+    "reported_cost": "134",
     "review_only": true,
     "edition": "1"
   },
   "BONK": {
     "file": "bonk.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Bonk finished one spot above Solana on the return list. Not much daylight between them, though."
+        "text": "[relaxed, conversational, lower register] Bonk barely moved. It's up about three hundredths of a percent, the smallest move in either direction among the ten."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Both were down. Bonk's 0.37% decline was a little smaller than Solana's 0.47% drop. That put Bonk seventh, ahead by just a tenth of a percentage point."
-      }
-    ],
-    "reported_cost": "127",
-    "review_only": true,
-    "edition": "1"
-  },
-  "RAY": {
-    "file": "ray.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
-    "dialogue": [
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Raydium and Bonk each recorded close to $11 million in trading volume. How does that look against their market caps?"
-      },
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Raydium had the bigger cap, so its volume was the smaller share: 3.67%, against Bonk's 6.25%. Raydium also had the steeper price decline, down 0.90%."
+        "text": "Bonk and Raydium each recorded a little over $10 million in trading volume, but their returns look quite different. Raydium was down about 1.2 percent."
       }
     ],
     "reported_cost": "136",
     "review_only": true,
     "edition": "1"
   },
-  "PYTH": {
-    "file": "pyth.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
+  "RAY": {
+    "file": "ray.mp3",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Raydium comes in last on 24-hour returns, down 1.21 percent at $1.10."
+      },
+      {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Pyth Network sat near the middle by return, up 0.53%. Where did it land on turnover?"
+        "text": "[relaxed, conversational, lower register] Last sounds a little more dramatic than the gap actually is. Solana was down nearly as much."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "At the bottom of this group. Its $7.05 million in volume was 2.16% of market cap. That's the lowest ratio here, not a claim that trading was unusually quiet for Pyth."
+        "text": "Only about fourteen hundredths of a percentage point separated them. Those two were the only declines bigger than 1 percent."
       }
     ],
-    "reported_cost": "129",
+    "reported_cost": "144",
+    "review_only": true,
+    "edition": "1"
+  },
+  "PYTH": {
+    "file": "pyth.mp3",
+    "timestamp": "2026-12-13T13:33:54+00:00",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[relaxed, conversational, lower register] Pyth picked up just under half a percent, good for fourth place. Orca was close behind at 0.44 percent."
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "Their trading volumes were close, too, around seven and a half million dollars each. What stands out is the difference in size: Pyth's market cap is more than five times Orca's."
+      }
+    ],
+    "reported_cost": "142",
     "review_only": true,
     "edition": "1"
   },
   "PENGU": {
     "file": "pengu.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Pudgy Penguins recorded $36.43 million in volume, less than Jupiter's $47.93 million."
+        "text": "Pudgy Penguins posted about $36 million in trading volume. Only Solana and Jupiter recorded more in this group."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Switch to volume as a share of market cap and the order flips: nearly 18% for Pudgy Penguins, just over 7% for Jupiter."
+        "text": "[relaxed, conversational, lower register] Third on volume and third on returns, with a gain of about nine tenths of a percent."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "That's a turnover comparison. It doesn't tell us how many different people traded either asset."
+        "text": "That volume was nearly 18 percent of its market cap. Only Drift had a higher turnover ratio."
       }
     ],
-    "reported_cost": "150",
+    "reported_cost": "145",
     "review_only": true,
     "edition": "1"
   },
   "JTO": {
     "file": "jto.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Jito was second by return, but its dollar volume didn't even crack $10 million."
+        "text": "[relaxed, conversational, lower register] Jito's up about 3.5 percent. It came close to Jupiter's return, but on trading volume the two are nowhere near each other."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "It was $9.61 million, about 11.14% of Jito's market cap. The second-place reading was a 3.29% gain, which put Jito 3.76 percentage points ahead of Solana."
+        "text": "Just under $10 million for Jito, against nearly $48 million for Jupiter. As a share of market cap, though, Jito's volume was higher: about 11.6 percent compared with Jupiter's 7.1 percent."
       }
     ],
-    "reported_cost": "121",
+    "reported_cost": "155",
     "review_only": true,
     "edition": "1"
   },
   "ORCA": {
     "file": "orca.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Orca and Raydium were both priced just above a dollar. Their 24-hour readings went in opposite directions."
+        "text": "Orca's gain of 0.44 percent puts it fifth out of ten on returns. Its trading volume relative to market cap ranks third."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Orca was up 2.46% at about $1.03, while Raydium was down 0.90% at $1.11. Close on the price tags, more than three percentage points apart on returns."
+        "text": "[relaxed, conversational, lower register] That's $7.7 million in volume against a market cap of about $62 million. So roughly one dollar traded for every eight dollars of market value."
       }
     ],
-    "reported_cost": "131",
+    "reported_cost": "133",
     "review_only": true,
     "edition": "1"
   },
   "HNT": {
     "file": "hnt.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] The last two spots were pretty close. How far behind Raydium was Helium?"
+        "text": "[relaxed, conversational, lower register] Helium's down about eight tenths of a percent, the mildest of the three declines in this snapshot."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "About 0.11 percentage points. Helium was down 1.01%, the largest drop among the ten, but only a little steeper than Raydium's 0.90% decline."
+        "text": "It had the lowest dollar volume of the ten, just over a million dollars. As a share of market cap, that works out to 2.8 percent, a little higher than Pyth's 2.3 percent."
       }
     ],
-    "reported_cost": "112",
+    "reported_cost": "136",
     "review_only": true,
     "edition": "1"
   },
   "DRIFT": {
     "file": "drift.mp3",
-    "timestamp": "2026-12-13T12:43:53+00:00",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "[relaxed, conversational, lower register] Drift has the smallest market cap here, just over $5 million, and the highest turnover ratio by quite a margin."
+      },
+      {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Drift Protocol had the smallest market cap here, about $5.13 million. Its $1.43 million in volume was nearly 28% of that cap, the highest share among the ten."
+        "text": "Its $1.4 million in trading volume comes to nearly 28 percent of market cap. Pudgy Penguins is next at about 18 percent."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] And for all that turnover, the price reading was just 0.21% higher over 24 hours."
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Right. Turnover isn't a measure of liquidity, and the return gives us the net change, not the path the price took."
+        "text": "[relaxed, conversational, lower register] The price move was much less notable. Drift finished the 24-hour snapshot up about two tenths of a percent."
       }
     ],
-    "reported_cost": "174",
+    "reported_cost": "186",
     "review_only": true,
     "edition": "1"
   }
