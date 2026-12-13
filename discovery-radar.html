@@ -1226,15 +1226,11 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       fmtRadar = (v) => !snapshot && metric === "Volume activity" ? fmtVolume(v) : fmt(v),
       esc = (s) => String(s).replace(/[&<>"']/g, "");
     function nav(id, items, value, fn) {
-      $(id).replaceChildren(
-        ...items.map((x) => {
-          let b = document.createElement("button");
-          b.textContent = x;
-          b.className = x === value ? "active" : "";
-          b.onclick = () => fn(x);
-          return b;
-        }),
-      );
+      const root=$(id);
+      if(root.children.length!==items.length||items.some((x,i)=>root.children[i]?.textContent!==x)){
+        root.replaceChildren(...items.map(x=>{const b=document.createElement("button");b.textContent=x;return b;}));
+      }
+      items.forEach((x,i)=>{const b=root.children[i];b.classList.toggle("active",x===value);b.setAttribute("aria-pressed",String(x===value));b.onclick=()=>fn(x);});
     }
     function logo(a) {
       return a.logo ? '<img alt="" src="' + esc(a.logo) + '" onerror="this.style.display=\'none\'">' : "";
@@ -1799,7 +1795,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     function chooseMarket() {
       snapshot = false;
       const now = Date.now();
-      if(period!=="24H"&&(!volumeHistory||now-volumeHistory.at>=3600000))void loadVolumeHistory();
+      if(metric==="Volume activity"&&period!=="24H"&&(!volumeHistory||now-volumeHistory.at>=3600000))void loadVolumeHistory();
       if (!loading && (!market || !live || now - market.at >= freshFor) && now - lastAttempt >= 30000) {
         load();
       } else {
@@ -1872,8 +1868,9 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       function fitOrbit(){const h=stageNode.clientHeight;if(h>0){const breadth=stageNode.querySelector(".breadth");const cs=getComputedStyle(stageNode),bs=breadth?getComputedStyle(breadth):null;const reserve=(breadth?.offsetHeight||12)+(bs?parseFloat(bs.marginTop)+parseFloat(bs.marginBottom):0)+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+4;stageNode.style.setProperty("--orbit-fit",Math.max(1,h-reserve)+"px")}}
       function compactDetail(open){document.documentElement.classList.toggle("details-open",open);compactButton.setAttribute("aria-expanded",String(open));compactButton.textContent=open?"Back to radar":"Details";requestAnimationFrame(fitOrbit)}
       compactButton.onclick=()=>compactDetail(!document.documentElement.classList.contains("details-open"));
-      if("ResizeObserver" in window)new ResizeObserver(fitOrbit).observe(stageNode);
-      new MutationObserver(()=>requestAnimationFrame(fitOrbit)).observe(stageNode,{childList:true});
+      if("ResizeObserver" in window)new ResizeObserver(()=>queueFit()).observe(stageNode);
+      let fitPending=false;function queueFit(){if(fitPending)return;fitPending=true;requestAnimationFrame(()=>{fitPending=false;fitOrbit();});}
+      new MutationObserver(queueFit).observe(stageNode,{childList:true});
       requestAnimationFrame(fitOrbit);
       const post = (message) => host?.postMessage(message, location.origin);
       const money = (v) => (Number.isFinite(v) ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(v) : "—");
