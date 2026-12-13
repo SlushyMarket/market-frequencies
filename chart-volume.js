@@ -12,7 +12,7 @@
 (() => {
   'use strict';
   const PREF = 'hackathonVolumeV1';
-  const STYLE_PREF = 'chartVolumeStyleV1';
+  const STYLE_PREF = 'chartVolumeStyleV2'; // Reset legacy bars preference once for the approved plasma release.
   const SMOOTH_PREF = 'chartAftershockSmoothV1';
   const root = el('chartVolume');
   const toggle = el('toggleVolume');
