@@ -22,11 +22,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Editorial regression tests
         run: python -m unittest discover -s editorial -p 'test_*.py'
+      - name: Install and verify audio decoder before synthesis
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
       - name: Validate fresh facts and test scripts
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          GENERATE_AUDIO: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Run one bounded audio validation batch') || inputs.generate_audio || 'false' }}
+          GENERATE_AUDIO: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Install audio decoder and retry bounded validation') || inputs.generate_audio || 'false' }}
         run: python editorial/daily_radio.py
       - uses: actions/upload-artifact@v4
         if: success()
