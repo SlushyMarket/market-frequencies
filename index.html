@@ -629,18 +629,18 @@ el('assetSelect').addEventListener('change',stop);
   const crosshairButton=el('chartCrosshair'),trendButton=el('chartTrendline'),measureButton=el('chartMeasure');
   const indicatorButton=el('chartIndicators'),panel=el('chartToolsPanel');
   const linesByMarket=new Map();
-  let tool='pan',cursor=null,anchor=null,pointer=null,measurement=null;
+  let tool='pan',cursor=null,anchor=null,pointer=null,measurement=null,stroke=null;
   const key=()=>active[1]+':'+chartTf;
   const lines=()=>linesByMarket.get(key())||[];
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   function hint(){
-    status.textContent=tool==='crosshair'?'Move or tap on the chart to inspect a candle. Arrow keys move the crosshair.':(tool==='trend'||tool==='measure')?(anchor?'Select the second point. Escape cancels.':tool==='measure'?'Select two points to measure price change and time. Escape cancels.':'Select two points to draw a trend line. Escape cancels.'):'Tap candle to inspect · Hold either chart to navigate.';
+    status.textContent=tool==='crosshair'?'Move or tap on the chart to inspect a candle. Arrow keys move the crosshair.':(tool==='trend'||tool==='measure')?(anchor?'Select the second point. Escape cancels.':tool==='measure'?'Select two points to measure price change and time. Escape cancels.':'Touch and drag to draw a trend line, or tap two points. Escape cancels.'):'Tap candle to inspect · Hold either chart to navigate.';
     el('chartHint').textContent=tool==='pan'?navigationHint():'Select the active tool again to return to chart navigation.';
   }
   function setTool(next){
     endGesture();
     if(pointer!==null&&surface.hasPointerCapture(pointer))surface.releasePointerCapture(pointer);
-    pointer=null;tool=next;cursor=null;anchor=null;if(tool!=='pan')manualView=true;if(tool==='measure')measurement=null;
+    pointer=null;stroke=null;tool=next;cursor=null;anchor=null;if(tool!=='pan')manualView=true;if(tool==='measure')measurement=null;
     crosshairButton.setAttribute('aria-pressed',String(tool==='pan'&&navigationMode==='joystick'));el('chartPinch').setAttribute('aria-pressed',String(tool==='pan'&&navigationMode!=='joystick'));
     trendButton.setAttribute('aria-pressed',String(tool==='trend'));
     measureButton.setAttribute('aria-pressed',String(tool==='measure'));
@@ -666,15 +666,16 @@ el('assetSelect').addEventListener('change',stop);
     if(!panel.hidden){e.preventDefault();indicators(false,true)}
     else if(tool!=='pan'){e.preventDefault();const button=tool==='crosshair'?crosshairButton:tool==='measure'?measureButton:trendButton;setTool('pan');button.focus()}
   });
-  function pointFromEvent(e){
+  function pointFromEvent(e,clip=false){
     if(!current||!chartGeometry)return null;
     const matrix=chart.getScreenCTM();if(!matrix)return null;
     const p=chart.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
     const q=p.matrixTransform(matrix.inverse()),g=chartGeometry;
     // Reject the price axis and SVG letterboxing; do not turn them into chart points.
-    if(q.x<8||q.x>g.right||q.y<g.top||q.y>g.bottom)return null;
+    if(!clip&&(q.x<8||q.x>g.right||q.y<g.top||q.y>g.bottom))return null;
+     if(clip){q.x=clamp(q.x,8,g.right);q.y=clamp(q.y,g.top,g.bottom);}
     const index=clamp(g.start+Math.floor((q.x-8)/g.step),g.start,g.end-1);
-    return {time:current.candles[index][0],price:g.priceAt(q.y)};
+    let price=g.priceAt(q.y);if(tool==='trend'){const candle=current.candles[index];const near=[candle[2],candle[3]].filter(Number.isFinite).sort((a,b)=>Math.abs(g.y(a)-q.y)-Math.abs(g.y(b)-q.y))[0];if(Number.isFinite(near)&&Math.abs(g.y(near)-q.y)<=5)price=near;}return {time:current.candles[index][0],price};
   }
   function add(tag,attrs,parent,text){
     const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -692,7 +693,7 @@ el('assetSelect').addEventListener('change',stop);
     return (delta>=0?'+':'')+usd(delta)+' ('+(percent>=0?'+':'')+percent.toFixed(2)+'%) · '+bars+' bars · '+duration;
   }
   function render(){
-    window.microHistory?.renderDrawings?.();el('chartToolsOverlay')?.remove();el('clearTrendlines').hidden=!lines().length&&!measurement;
+    window.microHistory?.renderDrawings?.();el('chartToolsOverlay')?.remove();el('clearTrendlines').hidden=!lines().length&&!measurement;const undoButton=el('undoTrendline');if(undoButton)undoButton.hidden=!lines().length;
     if(!current||!chartGeometry)return;
     const g=chartGeometry,root=add('g',{id:'chartToolsOverlay','aria-hidden':'true'},chart);
     const defs=add('defs',{},root),clip=add('clipPath',{id:'chartToolsClip'},defs);
@@ -737,19 +738,23 @@ el('assetSelect').addEventListener('change',stop);
     if(tool==='pan'||e.button!==0||!e.isPrimary||pointer!==null)return;
     const p=pointFromEvent(e);if(!p)return;
     e.preventDefault();surface.focus({preventScroll:true});cursor=p;
-    if(tool==='trend'||tool==='measure')placePoint(p);
+    if(tool==='trend'&&!anchor){pointer=e.pointerId;stroke={x:e.clientX,y:e.clientY,moved:false};anchor=p;try{surface.setPointerCapture(pointer)}catch{}render()}
+    else if(tool==='trend'||tool==='measure')placePoint(p);
     else{pointer=e.pointerId;surface.setPointerCapture(pointer);render()}
   });
   surface.addEventListener('pointermove',e=>{
     if(tool==='pan'||!e.isPrimary||(pointer!==null&&pointer!==e.pointerId))return;
-    const p=pointFromEvent(e);if(p){cursor=p;render()}
+    if(stroke&&pointer===e.pointerId&&Math.hypot(e.clientX-stroke.x,e.clientY-stroke.y)>=4)stroke.moved=true;
+    const p=pointFromEvent(e,!!stroke);if(p){cursor=p;render()}
   });
   for(const event of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(event,e=>{
     if(pointer!==e.pointerId)return;
-    const id=pointer;pointer=null;if(surface.hasPointerCapture(id))surface.releasePointerCapture(id);
+    const id=pointer,drag=stroke;pointer=null;stroke=null;if(surface.hasPointerCapture(id))surface.releasePointerCapture(id);
+    if(drag){if(event!=='pointerup'){anchor=null;cursor=null;hint();render();return}const p=pointFromEvent(e,true);if(drag.moved&&p&&anchor&&p.time!==anchor.time){placePoint(p)}else{hint();render()}}
   });
   surface.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&pointer===null){cursor=null;render()}});
-  el('clearTrendlines').onclick=()=>{linesByMarket.delete(key());anchor=null;cursor=null;measurement=null;render();hint();status.textContent='Drawings cleared for '+active[0]+' / '+chartTf+'.'};
+  const undo=document.createElement('button');undo.type='button';undo.textContent='Undo line';undo.id='undoTrendline';el('clearTrendlines').before(undo);undo.hidden=true;undo.onclick=()=>{linesByMarket.set(key(),lines().slice(0,-1));render();status.textContent='Last trend line removed.';};
+   el('clearTrendlines').onclick=()=>{linesByMarket.delete(key());anchor=null;cursor=null;measurement=null;render();hint();status.textContent='Drawings cleared for '+active[0]+' / '+chartTf+'.'};
   function handleKey(e){
     if(tool==='pan'||!current||!chartGeometry)return false;
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key))return false;
@@ -768,7 +773,7 @@ el('assetSelect').addEventListener('change',stop);
   window.chartTools={mode:()=>tool,render,handleKey,setIndicators:indicators,drawingState:()=>({lines:lines(),measurement,anchor,cursor,tool}),overviewPoint(p,commit){if(tool!=='trend'&&tool!=='measure')return false;if(!p)return true;cursor=p;if(commit)placePoint(p);else render();return true},resetForMarket(){
     endGesture();anchor=null;cursor=null;measurement=null;if(tool!=='pan')manualView=true;
     if(pointer!==null&&surface.hasPointerCapture(pointer))surface.releasePointerCapture(pointer);
-    pointer=null;el('chartToolsOverlay')?.remove();el('clearTrendlines').hidden=!lines().length;hint();
+    pointer=null;stroke=null;el('chartToolsOverlay')?.remove();el('clearTrendlines').hidden=!lines().length;hint();
   }};
   setTool('pan');
 })();
