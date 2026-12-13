@@ -36,7 +36,7 @@ for k,m in markets.items():
     first,second=pairs[k]
     turns=[{"speaker":"Slushy","text":first},{"speaker":"Dusty","text":second}]
     if sum(len(t["text"].split()) for t in turns)<30:
-        turns.append({"speaker":"Slushy","text":"These are rolling market snapshots, not completed daily candles." if k=="SOL" else f"For {name}, that is a descriptive market reading only.")
+        turns.append({"speaker":"Slushy","text":"These are rolling market snapshots, not completed daily candles." if k=="SOL" else f"For {name}, that is a descriptive market reading only."})
     scripts[k]={"dialogue":turns}
 
 errors=validate(scripts)
@@ -44,16 +44,16 @@ if errors: raise SystemExit(str(errors))
 assert set(scripts)==TOKENS
 (out/"facts.json").write_text(json.dumps(snapshot,indent=2))
 (out/"scripts.json").write_text(json.dumps(scripts,indent=2))
-if os.getenv("GENERATE_AUDIO") != "true":
-    print("Data and deterministic scripts validated; no audio generated")
-    raise SystemExit(0)
-if not shutil.which('ffmpeg'): raise SystemExit('Audio decoder missing')
-if not os.getenv('ELEVENLABS_API_KEY'): raise SystemExit('Audio credentials missing')
 voices={"Slushy":"lgLugeUVLjaikI8T0ukn","Dusty":"w0wrCFJVxWAQEgNWVMsD"}
 batch={k:[{"voice_id":voices[t["speaker"]],"text":t["text"]} for t in v["dialogue"]] for k,v in scripts.items()}
 budget=3000
 lengths={k:sum(len(t["text"]) for t in v) for k,v in batch.items()}
 if sum(lengths.values())>budget: raise SystemExit("Input budget exceeded")
+if os.getenv("GENERATE_AUDIO") != "true":
+    print("Data and scripts validated; input characters:",sum(lengths.values()))
+    raise SystemExit(0)
+if not shutil.which("ffmpeg"): raise SystemExit("Audio decoder missing")
+if not os.getenv("ELEVENLABS_API_KEY"): raise SystemExit("Audio credentials missing")
 manifest={}
 cost=0
 for k,lines in batch.items():
