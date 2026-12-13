@@ -1,0 +1,2 @@
+import {defineConfig,devices} from '@playwright/test';
+export default defineConfig({testDir:'./qa',timeout:45000,reporter:'list',use:{trace:'retain-on-failure',screenshot:'only-on-failure'},projects:[{name:'Chromium',use:{...devices['Desktop Chrome']}},{name:'Firefox',use:{...devices['Desktop Firefox']}},{name:'iPhone landscape WebKit',use:{...devices['iPhone 13 landscape']}}],webServer:{command:'python3 -m http.server 8000 --bind 127.0.0.1',url:'http://127.0.0.1:8000',reuseExistingServer:false}});
