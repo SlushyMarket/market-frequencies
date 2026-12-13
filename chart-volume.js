@@ -100,8 +100,8 @@
   function drawAftershock(list, g, W, H, sx, right, step) {
     const { raw, smooth, level } = aftershockFor(list);
     const towers = raw.slice(g.start, g.end), curve = smooth.slice(g.start, g.end), levels = level.slice(g.start, g.end);
-    const compactPane = root.clientWidth < 520;
-    const top = compactPane ? 31 : 17, base = H - 3, h = Math.max(1, base - top);
+    const compactPane = W < 520;
+    const top = 17, base = H - 3, h = Math.max(1, base - top);
     const max = Math.max(A.THRESHOLD, ...towers.filter(v => v !== null));
     const x = i => 8 * sx + step * (i + 0.5);
     const y = (v, scale) => base - h * Math.min(1, v / scale);
@@ -125,13 +125,19 @@
     if (path) add('path', { d: path.trim(), fill: 'none', stroke: '#d2ffb0', 'stroke-width': 1.5 });
     if (!compactPane) add('text', { x: right + 4, y: top + 2, fill: '#a0afbf', 'font-size': 10 }, max.toFixed(1));
     const label = 'Volume Aftershock · daily · CoinGecko';
-    add('text', { x: 8 * sx, y: 11, fill: '#a5c4cf', 'font-size': 10 }, compactPane ? 'Volume Aftershock · daily' : label);
+    const heading = add('text', { x: 8 * sx, y: 12, fill: '#a5c4cf', 'font-size': 11 }, compactPane ? 'Volume Aftershock' : label);
     const last = towers.length ? towers[towers.length - 1] : null, lastLevel = levels.length ? levels[levels.length - 1] : null;
     let reading = 'Warming up or unavailable';
     if (last !== null) {
       reading = last.toFixed(2) + ' · ' + (last > A.THRESHOLD ? 'Active' : 'Quiet') + ' · intensity ' + lastLevel + '/15';
-      add('text', { x: compactPane ? 8 * sx : right, y: compactPane ? 24 : 11, fill: '#d2ffb0', 'font-size': 10, 'text-anchor': compactPane ? 'start' : 'end' }, last.toFixed(2) + ' · ' + lastLevel + '/15');
+      const edge = compactPane ? W - 4 : right;
+      const value = add('text', { x: edge, y: 12, fill: '#d2ffb0', 'font-size': 11, 'text-anchor': 'end' }, last.toFixed(2) + ' · ' + lastLevel + '/15');
+      if (compactPane && heading.getComputedTextLength() + value.getComputedTextLength() + 20 > W) {
+        heading.textContent = 'Aftershock';
+        if (heading.getComputedTextLength() + value.getComputedTextLength() + 20 > W) value.textContent = lastLevel + '/15';
+      }
     }
+    if (compactPane && W < 120) heading.textContent = 'VA';
     add('title', {}, 'Volume Aftershock: each tower is how far daily volume rose above its 30 day average, fading over the next 12 days. Bright green towers are above the dashed 0.5 line. The pale green line is the smoothed intensity, from 1 to 15. Data by CoinGecko.');
     root.setAttribute('aria-label', label + ', latest ' + reading);
   }
@@ -189,12 +195,12 @@
         if (area) add('path', { d: area + ` L${last} ${base} L${first} ${base} Z`, fill: '#39ff14', 'fill-opacity': 0.12 });
         add('path', { d: path.trim(), fill: 'none', stroke: '#69ff20', 'stroke-width': 1.4 });
       }
-      add('text', { x: right + 5, y: top + 4, fill: '#a0afbf', 'font-size': 10 }, compact(max));
+      add('text', { x: W - 3, 'text-anchor': 'end', y: top + 9, fill: '#a0afbf', 'font-size': 10 }, compact(max));
     }
-    add('text', { x: 8 * sx, y: 10, fill: '#7d8ba0', 'font-size': 10 }, label);
+    add('text', { x: 8 * sx, y: 10, fill: '#7d8ba0', 'font-size': 10 }, W < 210 ? (daily ? 'Volume · daily' : 'Volume · rolling 24h') : label);
     const latest = [...seen].reverse().find(Number.isFinite);
     root.setAttribute('aria-label', label + (Number.isFinite(latest) ? ', latest ' + compact(latest) : ''));
   }
 
-  window.chartVolume = { shown: () => shown, aftershock: () => daily && style === 'aftershock', draw };
+  window.chartVolume = { shown: () => shown, draw };
 })();
