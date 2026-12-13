@@ -1548,9 +1548,11 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       return snapshot ? a.v : metric === "vs SOL" ? a.v : metric === "Volume activity" ? a.vol : null;
     }
     let volumeHistory=null,volumeLoading=false,volumeFailed=false,volumeAttempt=0;
+    const volumeCacheKey="mf:volume-history:v1";
+    try{const c=JSON.parse(localStorage.getItem(volumeCacheKey));if(c&&Number.isFinite(c.at)&&Date.now()-c.at>=0&&Date.now()-c.at<86400000&&Array.isArray(c.rows))volumeHistory={at:c.at,asOf:c.asOf,rows:new Map(c.rows.map(row=>[row.id,row]))};}catch{}
     const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
     function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return "Historical turnover unavailable";const asOf=volumeHistory?.asOf;const stamp=asOf&&Number.isFinite(Date.parse(asOf))?new Date(asOf).toLocaleString():"";return (volumeFailed?"Saved · refresh unavailable":"Daily turnover snapshots")+(stamp?" · "+stamp:"");}
-    async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
+    async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;if(metric==="Volume activity"&&period!=="24H")present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};try{localStorage.setItem(volumeCacheKey,JSON.stringify({at:volumeHistory.at,asOf:d.asOf,rows:d.rows}));}catch{}}catch{volumeFailed=true}finally{volumeLoading=false;if(metric==="Volume activity"&&period!=="24H"&&!snapshot)present()}}
     function selectRadarAsset(symbol){selected=symbol;showDetail();window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}))}
     function draw() {
       nav("views", ["Spectrum", "Orbit"], view, (x) => {
@@ -1856,6 +1858,8 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       present();
     };
     load();
+    const warmVolume=()=>{if(!volumeHistory||Date.now()-volumeHistory.at>=3600000)void loadVolumeHistory();};
+    if("requestIdleCallback" in window)requestIdleCallback(warmVolume,{timeout:1500});else setTimeout(warmVolume,500);
   </script>
 
   <!-- Market Frequencies integration (not part of the V154 design): onchain details, token selection
