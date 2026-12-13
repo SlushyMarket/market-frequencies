@@ -19,7 +19,7 @@
   const NS = 'http://www.w3.org/2000/svg';
   const A = window.VolumeAftershock;
   let shown = readChartPref(PREF, 'true') === 'true';
-  let style = readChartPref(STYLE_PREF, 'bars') === 'aftershock' && A ? 'aftershock' : 'bars';
+  let style = readChartPref(STYLE_PREF, 'aftershock') === 'aftershock' && A ? 'aftershock' : 'bars';
   let smoothing = Math.max(1, Math.min(40, Math.round(Number(readChartPref(SMOOTH_PREF, '10'))) || 10));
   toggle.checked = shown;
 
@@ -28,7 +28,7 @@
   styleChoice.className = 'indicatorChoice volumeStyleChoice';
   const select = document.createElement('select');
   select.id = 'volumeStyle';
-  for (const [value, name] of [['bars', 'Volume'], ['aftershock', 'Volume Aftershock']]) {
+  for (const [value, name] of [['bars', 'Volume'], ['aftershock', 'Volume Aftershock · Neon Plasma Towers']]) {
     const option = document.createElement('option');
     option.value = value;
     option.textContent = name;
@@ -48,6 +48,7 @@
   function syncControls() {
     styleChoice.hidden = !shown;
     select.disabled = !daily || !A;
+    select.value = daily && A ? style : 'bars';
     select.title = daily ? 'Choose how daily volume is shown' : 'Volume Aftershock uses daily candles. Switch to 1D to choose it.';
     smoothChoice.hidden = !shown || !daily || style !== 'aftershock';
     smoothText.textContent = 'Aftershock smoothing · ' + smoothing + ' candles';
@@ -137,7 +138,7 @@
   function draw() {
     root.replaceChildren();
     const d = current, g = chartGeometry;
-    daily = !d || d.volumeKind !== 'rolling24h';
+    daily = chartTf === '1d';
     syncControls();
     if (!shown || root.hasAttribute('hidden')) return;
     const W = root.clientWidth, H = root.clientHeight;
