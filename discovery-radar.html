@@ -1669,6 +1669,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
           applySonarVisual(b,a);applyVolumePlasma(b,a);applyPerformanceCorona(b,a);
+          if(a.n==="SOL"){const label=b.querySelector("span");const usd=metric==="vs SOL"&&!snapshot;label.style.color=usd&&Number.isFinite(a.usd)&&a.usd!==0?(a.usd<0?"#ff76c8":"#48efff"):"";label.style.fontSize=usd?".64em":"";label.style.maxWidth=usd?"78%":"";label.style.whiteSpace=usd?"nowrap":"";}
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
