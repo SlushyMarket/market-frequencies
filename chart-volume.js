@@ -28,7 +28,7 @@
   styleChoice.className = 'indicatorChoice volumeStyleChoice';
   const select = document.createElement('select');
   select.id = 'volumeStyle';
-  for (const [value, name] of [['bars', 'Volume · Neon Green Plasma Towers'], ['aftershock', 'Volume Aftershock']]) {
+  for (const [value, name] of [['bars', 'Volume'], ['aftershock', 'Volume Aftershock']]) {
     const option = document.createElement('option');
     option.value = value;
     option.textContent = name;
@@ -146,7 +146,7 @@
     root.setAttribute('viewBox', `0 0 ${W} ${H}`);
     // The pane has the chart's width, so the chart's own x positions are reused after scaling.
     const sx = W / g.W, right = g.right * sx, step = g.step * sx;
-    const label = d.volumeKind === 'daily' ? 'Volume · Neon Plasma Towers · CoinGecko' : 'Volume · rolling 24h · CoinGecko';
+    const label = d.volumeKind === 'daily' ? 'Volume · daily · CoinGecko' : 'Volume · rolling 24h · CoinGecko';
     const list = Array.isArray(d.volumes) && d.volumes.length === d.candles.length ? d.volumes : null;
     add('line', { x1: 8 * sx, x2: right, y1: H - 0.5, y2: H - 0.5, stroke: '#344252' });
     if (!list) {
