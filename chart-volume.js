@@ -22,11 +22,12 @@
     window.dispatchEvent(new Event('chartvolumetoggle'));
   };
 
+  let renderTarget=root;
   const add = (tag, attrs, text) => {
     const n = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
     if (text !== undefined) n.textContent = text;
-    root.append(n);
+    renderTarget.append(n);
     return n;
   };
 
@@ -46,18 +47,24 @@
   smoothInput.type='range';smoothInput.min='1';smoothInput.max='40';smoothInput.value=String(smoothing);smoothInput.id='aftershockSmoothing';smoothInput.setAttribute('aria-label','Aftershock smoothing candles');smoothInput.style.cssText='width:100px;max-width:100%;accent-color:#ffd47c';
   const syncSmooth=()=>{smoothLabel.textContent='Aftershock smoothing · '+smoothing+' candles';smoothChoice.style.display=style==='aftershock'&&!select.disabled?'flex':'none'};
   smoothChoice.append(smoothLabel,smoothInput);choice.after(smoothChoice);
-  smoothInput.oninput=()=>{smoothing=Number(smoothInput.value);saveChartPref(smoothPref,String(smoothing));syncSmooth();draw()};
+  let smoothFrame=0;
+  smoothInput.oninput=()=>{smoothing=Number(smoothInput.value);syncSmooth();if(!smoothFrame)smoothFrame=requestAnimationFrame(()=>{smoothFrame=0;draw()})};
+  smoothInput.onchange=()=>saveChartPref(smoothPref,String(smoothing));
   select.onchange=()=>{style=select.value;saveChartPref(stylePref,style);syncSmooth();draw()};syncSmooth();
   const valid=v=>Number.isFinite(v)&&v>=0;
   const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
   // Raw Energy Labs aftershock: positive relative-volume excess over the preceding
   // 30 sessions, decayed by .8 over 13 sessions. No extra SMA on the raw bars.
   const relative=list=>list.map((v,i)=>{const a=list.slice(Math.max(0,i-30),i);return i>=30&&valid(v)&&a.length===30&&a.every(valid)&&mean(a)>0?v/mean(a):null});
+  let cachedList=null,cachedRaw=null,cachedSmoothing=null,cachedSeries=null;
   function aftershock(list){
-    const rel=relative(list),raw=rel.map((v,i)=>{const a=rel.slice(Math.max(30,i-12),i+1);return i>=30&&a.length&&a.every(valid)?a.reduce((s,x,k)=>s+Math.max(0,x-1)*Math.pow(.8,a.length-1-k),0):null});
+    if(cachedList===list&&cachedSmoothing===smoothing&&cachedSeries)return cachedSeries;
+    if(cachedList!==list){cachedList=list;cachedRaw=null;}
+    const rel=cachedRaw?null:relative(list),raw=cachedRaw||rel.map((v,i)=>{const a=rel.slice(Math.max(30,i-12),i+1);return i>=30&&a.length&&a.every(valid)?a.reduce((s,x,k)=>s+Math.max(0,x-1)*Math.pow(.8,a.length-1-k),0):null});
+    cachedRaw=raw;
     // Exact Energy Labs Compass visual normalization and EMA; missing data breaks the line.
     let state=0;const alpha=2/(smoothing+1),smooth=raw.map(v=>{if(!valid(v)){state=0;return null}state+=alpha*(Math.max(0,Math.min(1,(v-.05)/1.95))-state);return state});
-    return {raw,smooth};
+    cachedSmoothing=smoothing;cachedSeries={raw,smooth};return cachedSeries;
   }
   function drawAlternative(d,g,W,H,sx,right,step,list){
     const seen=list.slice(g.start,g.end), top=17,base=H-3,h=Math.max(1,base-top);
@@ -94,7 +101,10 @@
   }
 
   function draw() {
-    root.replaceChildren();
+    const fragment=document.createDocumentFragment();renderTarget=fragment;
+    try{drawPane();}finally{renderTarget=root;root.replaceChildren(fragment);}
+  }
+  function drawPane() {
     if (!shown || root.hasAttribute('hidden')) return;
     const d = current, g = chartGeometry;
     const W = root.clientWidth, H = root.clientHeight;
