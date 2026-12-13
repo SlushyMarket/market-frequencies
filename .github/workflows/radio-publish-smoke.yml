@@ -1,0 +1,43 @@
+name: Verify radio publishing without synthesis
+on:
+  push:
+    branches: [radio-publish-smoke-test]
+    paths: ['.github/workflows/radio-publish-smoke.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: radio-publish-smoke
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download validated test audio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 49143657172 --name daily-radio-validation --dir daily-output
+      - name: Validate and publish existing batch atomically
+        run: |
+          python - <<'PY'
+          import pathlib,json,shutil,datetime
+          src=pathlib.Path("daily-output")
+          dst=pathlib.Path("briefings")
+          m=json.loads((src/"manifest.json").read_text())
+          assert set(m)==set("SOL JUP BONK RAY PYTH PENGU JTO ORCA HNT DRIFT".split())
+          assert sum(int(x["reported_cost"]) for x in m.values())<=3000
+          now=datetime.datetime.now(datetime.timezone.utc)
+          for k,x in m.items():
+              assert x["file"]==k.lower()+".mp3"
+              assert (src/x["file"]).stat().st_size>1000
+              assert -60 <= (now-datetime.datetime.fromisoformat(x["timestamp"].replace("Z","+00:00"))).total_seconds() <= 3600
+          for x in m.values(): shutil.copyfile(src/x["file"],dst/x["file"])
+          shutil.copyfile(src/"manifest.json",dst/"manifest.json")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add briefings/
+          git commit -m "Smoke test atomic publication of existing validated audio"
+          git push origin HEAD:radio-publish-smoke-test
