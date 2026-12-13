@@ -29,7 +29,15 @@
     if (radarData) { const states = {}; for (const t of [radarData.baseline, ...radarData.tokens]) if(t?.symbol) states[t.symbol] = t.compression ?? null; send({type:'mf:compression',states,asOfDay:radarData.asOfDay??null}); }
     syncSelection();
   }
-  function onTap(e){if(e.currentTarget!==frame.contentWindow)return;const a=assets.find(x=>x[0]===e.detail);if(a){frameSymbol=a[0];selectAsset(a);e.preventDefault()}}
+  function onTap(e) {
+    if (e.currentTarget !== frame.contentWindow) return;
+    const a = assets.find(x => x[0] === e.detail);
+    if (!a) return;
+    // Claim the synchronous gesture before playback to avoid a duplicate postMessage on failure.
+    e.preventDefault();
+    frameSymbol = a[0];
+    selectAsset(a);
+  }
   function bind(){try{frame.contentWindow.addEventListener('mf:user-selection',onTap,true)}catch{}}
   function syncSelection(){if(ready&&frameSymbol!==active[0]){frameSymbol=active[0];send({type:'mf:selected',symbol:frameSymbol})}}
 

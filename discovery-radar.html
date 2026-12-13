@@ -898,6 +898,7 @@
     /* Market Frequencies integration (not part of the V154 design): the page sits inside the
        Discovery Radar card, which already carries the heading. */
     main { padding: 4px 0 6px; }
+    #stage .bubble, #stage .half[role="button"], #radarControls button { touch-action: manipulation; }
     .tile > small + b + small { display: block; margin-top: 4px; font-size: 12px; }
   </style>
   <style>
@@ -1555,7 +1556,16 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
     function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return "Historical turnover unavailable";const asOf=volumeHistory?.asOf;const stamp=asOf&&Number.isFinite(Date.parse(asOf))?new Date(asOf).toLocaleString():"";return (volumeFailed?"Saved · refresh unavailable":"Daily turnover snapshots")+(stamp?" · "+stamp:"");}
     async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
-    function selectRadarAsset(symbol){selected=symbol;window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol,cancelable:true}));showDetail()}
+    let detailFrame = null;
+    function selectRadarAsset(symbol) {
+      selected = symbol;
+      // Forward every tap in the gesture. Only the visual details can wait.
+      window.dispatchEvent(new CustomEvent("mf:user-selection", {detail: symbol, cancelable: true}));
+      if (detailFrame === null) detailFrame = requestAnimationFrame(() => {
+        detailFrame = null;
+        showDetail();
+      });
+    }
     function draw() {
       nav("views", ["Spectrum", "Orbit"], view, (x) => {
         view = x;
@@ -1672,10 +1682,12 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
-            for (const token of o.querySelectorAll(".bubble")) {
-              token.classList.toggle("selected", token === b);
-              token.setAttribute("aria-pressed", String(token === b));
-            }
+            const previous = o.querySelector(".bubble.selected");
+            if (previous === b) return;
+            previous?.classList.remove("selected");
+            previous?.setAttribute("aria-pressed", "false");
+            b.classList.add("selected");
+            b.setAttribute("aria-pressed", "true");
           };
         }
         let sol = data.find((a) => a.n === "SOL");

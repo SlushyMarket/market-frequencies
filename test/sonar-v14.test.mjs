@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const Sonar = require('../sonar-v14.js');
 // Golden output produced by Slushy's original V14 web/app.js (SlushyMarkets tag sonar-v14-rc1)
-// on the same synthetic candles. Any drift from V14 math or timing fails here.
+// on the same synthetic candles. Preserve the original fixture and sound design.
 const golden = JSON.parse(readFileSync(new URL('./fixtures/sonar-v14-golden.json', import.meta.url), 'utf8'));
 const plain = value => JSON.parse(JSON.stringify(value));
 
@@ -27,7 +27,21 @@ test('persistence pulses match V14 across the whole replay', () => {
   bars.forEach((bar, i) => {
     const r = Sonar.planPulses(bar, state, phase, beat);
     state = r.state; phase = r.phase; beat = r.beatIndex;
-    assert.deepEqual(plain(r), golden.pulses[i], 'candle ' + i);
+    // Node 22 and 24 round the tempo curve differently, in the last few
+    // digits only. Compare times to one picosecond and phase to 1e-12.
+    // Event count, order, voices, frequency, gain and beat index stay exact.
+    const expected = golden.pulses[i], label = 'candle ' + i;
+    const { phase: actualPhase, events, ...rest } = plain(r);
+    const { phase: targetPhase, events: targetEvents, ...target } = expected;
+    assert.deepEqual(rest, target, label);
+    assert.ok(Math.abs(actualPhase - targetPhase) < 1e-12, label + ' phase');
+    assert.equal(events.length, targetEvents.length, label);
+    events.forEach(({ at, duration, ...note }, j) => {
+      const { at: start, duration: length, ...reference } = targetEvents[j];
+      assert.deepEqual(note, reference, label);
+      assert.ok(Math.abs(at - start) < 1e-12, label + ' onset ' + j);
+      assert.ok(Math.abs(duration - length) < 1e-12, label + ' duration ' + j);
+    });
   });
 });
 

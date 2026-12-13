@@ -39,7 +39,7 @@
     syncTimeframe();syncRadio();
   }
   function syncRadio(){
-    const playing=(!!mode&&!paused)||radioSwitchTimer!==null;
+    const playing=!!mode&&!paused;
     player.classList.toggle('is-playing',playing&&!muted);
     el('dockPlay').querySelector('.playIcon').toggleAttribute('hidden',playing);
     el('dockPlay').querySelector('.pauseIcon').toggleAttribute('hidden',!playing);
@@ -48,16 +48,14 @@
     el('dockMute').title=muted?'Unmute radio':'Mute radio';
     const navMute=document.querySelector('.navMute');if(navMute){navMute.textContent=muted?'Unmute':'Mute';navMute.setAttribute('aria-pressed',String(muted));navMute.setAttribute('aria-label',muted?'Unmute radio':'Mute radio');}
   }
-  el('dockPlay').onclick=()=>{if(radioSwitchTimer!==null)stopRadio();else if(mode)el('pause').click();else listenRadio();syncRadio()};
-  async function moveBriefing(direction){
+  el('dockPlay').onclick=()=>{if(mode)el('pause').click();else listenRadio();syncRadio()};
+  function moveBriefing(direction){
     const order=queue(),next=order[(order.indexOf(active)+direction+order.length)%order.length];
-    const resume=(!!mode&&!paused)||radioSwitchTimer!==null;
-    if(resume&&el('autoTune').checked)selectAsset(next);else {await tune(next);if(active===next&&resume)listenRadio()}
+    tune(next,!!mode&&!paused);
     syncAsset();
   }
   el('dockPrev').onclick=()=>moveBriefing(-1);
   el('dockNext').onclick=()=>moveBriefing(1);
-  for(const event of ['play','pause','ended','error'])audio.addEventListener(event,syncRadio);
   new MutationObserver(syncAsset).observe(el('radioTitle'),{childList:true,characterData:true,subtree:true});
 
   const nav=document.querySelector('.prototypeNav');
@@ -95,6 +93,7 @@
   nav.querySelector('a[href="#radarCard"]').setAttribute('aria-current','location');
   window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);
+  if(!seq&&!mode)tune(active);
   syncAsset();drawDiscoveryPlot();chartMessage(chartLoadState.state,chartLoadState.detail);
   // One initial scan populates the discovery card; audio starts only on a Play action.
   if(!el('scan').disabled)el('scan').click();
