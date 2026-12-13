@@ -1531,7 +1531,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     function applySonarVisual(b,a){
       const state=sonarState(a.n),on=view==="Orbit"&&!snapshot;
       b.classList.toggle("sonar-orb",on);
-      if(!on){b.removeAttribute("data-sonar-level");b.querySelector("span").textContent=fmtRadar(val(a));b.setAttribute("aria-label",a.n+" "+fmtRadar(val(a)));b.removeAttribute("title");return;}
+      if(!on){b.removeAttribute("data-sonar-level");b.querySelector("span").textContent=a.n==="SOL"&&metric==="vs SOL"&&!snapshot?(fmtRadar(a.usd)+" USD"):fmtRadar(val(a));b.setAttribute("aria-label",a.n+" "+(a.n==="SOL"&&metric==="vs SOL"&&!snapshot?fmtRadar(a.usd)+" USD benchmark":fmtRadar(val(a))));b.removeAttribute("title");return;}
       const profile=state&&sonarProfiles[state.level];
       b.dataset.sonarLevel=profile?String(state.level):"unknown";
       const isCore=a.n==="SOL",lo=profile?(isCore?Math.max(.84,profile.lo):profile.lo):1,hi=profile?(isCore?Math.min(1.10,profile.hi):profile.hi):1;
@@ -1543,7 +1543,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       b.style.setProperty("--logo-high",String(1+(hi-1)*.12));
       b.style.setProperty("--text-low",String(1+(lo-1)*.07));
       b.style.setProperty("--text-high",String(1+(hi-1)*.07));
-      b.querySelector("span").textContent=fmtRadar(val(a));
+      b.querySelector("span").textContent=a.n==="SOL"&&metric==="vs SOL"&&!snapshot?(fmtRadar(a.usd)+" USD"):fmtRadar(val(a));
       const name=profile?state.label:"Daily Sonar state unavailable";
       const detail=a.n+" · "+name+" · "+(state?.day||sonarAsOf||"date unavailable")+" · "+period+" "+metric+": "+fmtRadar(val(a));
       b.title=detail;b.setAttribute("aria-label",detail);
@@ -1713,11 +1713,11 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         "</b></div>";
     }
     // Store just the ten public quotes. A snapshot always has a single source time.
-    const cacheKey = "discovery-radar:markets:v1";
+    const cacheKey = "discovery-radar:markets:v2";
     const maxSavedAge = 24 * 60 * 60 * 1000;
     const freshFor = 2 * 60 * 1000;
     const horizons = Object.keys(periods);
-    const fields = [...horizons, "vol"];
+    const fields = [...horizons, ...horizons.map(h=>"usd"+h), "vol"];
     const known = Number.isFinite;
     function quotes(rows) {
       if (!Array.isArray(rows)) throw Error("Bad response");
@@ -1732,6 +1732,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           const relative = known(sol) && sol > -100 && known(change) && change >= -100
             ? 100 * ((1 + change / 100) / (1 + sol / 100) - 1) : null;
           out[h] = known(relative) ? relative : null;
+          out["usd"+h] = known(change) && change >= -100 ? change : null;
         }
         const cap = row?.market_cap, volume = row?.total_volume;
         const ratio = known(cap) && cap > 0 && known(volume) && volume >= 0 ? 100 * volume / cap : null;
@@ -1772,6 +1773,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         return {
           n, logo: n==="JTO"?"/jto-logo.svg":asset?.logo || "",
           v: snapshot ? sample[i] : asset?.[period] ?? null,
+          usd: snapshot ? null : asset?.["usd"+period] ?? null,
           vol: snapshot ? null : period==="24H" ? asset?.vol ?? null : volumeHistory?.rows.get(ids[n])?.[period] ?? null
         };
       });
