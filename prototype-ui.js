@@ -39,7 +39,7 @@
     syncTimeframe();syncRadio();
   }
   function syncRadio(){
-    const playing=!!mode&&!paused;
+    const playing=(!!mode&&!paused)||radioSwitchTimer!==null;
     player.classList.toggle('is-playing',playing&&!muted);
     el('dockPlay').querySelector('.playIcon').toggleAttribute('hidden',playing);
     el('dockPlay').querySelector('.pauseIcon').toggleAttribute('hidden',!playing);
@@ -48,12 +48,11 @@
     el('dockMute').title=muted?'Unmute radio':'Mute radio';
     const navMute=document.querySelector('.navMute');if(navMute){navMute.textContent=muted?'Unmute':'Mute';navMute.setAttribute('aria-pressed',String(muted));navMute.setAttribute('aria-label',muted?'Unmute radio':'Mute radio');}
   }
-  el('dockPlay').onclick=()=>{if(mode)el('pause').click();else listenRadio();syncRadio()};
+  el('dockPlay').onclick=()=>{if(radioSwitchTimer!==null)stopRadio();else if(mode)el('pause').click();else listenRadio();syncRadio()};
   async function moveBriefing(direction){
     const order=queue(),next=order[(order.indexOf(active)+direction+order.length)%order.length];
-    const resume=!!mode&&!paused;
-    await tune(next);
-    if(active===next&&resume)listenRadio();
+    const resume=(!!mode&&!paused)||radioSwitchTimer!==null;
+    if(resume&&el('autoTune').checked)selectAsset(next);else {await tune(next);if(active===next&&resume)listenRadio()}
     syncAsset();
   }
   el('dockPrev').onclick=()=>moveBriefing(-1);
@@ -83,7 +82,7 @@
     }
     const target=id==='dock'?radio:el(id);
     target.scrollTop=positions.get(id)||0;
-    if(id==='chartSection')requestAnimationFrame(()=>{if(current)draw(current)});
+    if(id==='chartSection'){chartWait?.();}if(id==='chartSection')requestAnimationFrame(()=>{if(current)draw(current)});
     if(!reduced.matches)transition=target.animate([{opacity:0.25},{opacity:1}],{duration:280,easing:'ease-out'});
   }
   for(const a of nav.querySelectorAll('a'))a.addEventListener('click',e=>{

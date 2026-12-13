@@ -1555,7 +1555,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
     function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return "Historical turnover unavailable";const asOf=volumeHistory?.asOf;const stamp=asOf&&Number.isFinite(Date.parse(asOf))?new Date(asOf).toLocaleString():"";return (volumeFailed?"Saved · refresh unavailable":"Daily turnover snapshots")+(stamp?" · "+stamp:"");}
     async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
-    function selectRadarAsset(symbol){selected=symbol;window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}));showDetail()}
+    function selectRadarAsset(symbol){selected=symbol;window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol,cancelable:true}));showDetail()}
     function draw() {
       nav("views", ["Spectrum", "Orbit"], view, (x) => {
         view = x;
@@ -1875,7 +1875,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       const post = (message) => host?.postMessage(message, location.origin);
       const money = (v) => (Number.isFinite(v) ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(v) : "—");
       let onchain = {};
-      window.addEventListener("mf:user-selection",event=>{if(data.some(a=>a.n===event.detail))post({type:"mf:select",symbol:event.detail})});
+      window.addEventListener("mf:user-selection",event=>{if(!event.defaultPrevented&&data.some(a=>a.n===event.detail))post({type:"mf:select",symbol:event.detail})});
 
       function tile(label, value, note, tone) {
         const box = document.createElement("div");
