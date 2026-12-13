@@ -12,14 +12,14 @@
 (() => {
   'use strict';
   const PREF = 'hackathonVolumeV1';
-  const STYLE_PREF = 'chartVolumeStyleV2'; // Reset legacy bars preference once for the approved plasma release.
+  const STYLE_PREF = 'chartVolumeStyleV3';
   const SMOOTH_PREF = 'chartAftershockSmoothV1';
   const root = el('chartVolume');
   const toggle = el('toggleVolume');
   const NS = 'http://www.w3.org/2000/svg';
   const A = window.VolumeAftershock;
   let shown = readChartPref(PREF, 'true') === 'true';
-  let style = readChartPref(STYLE_PREF, 'aftershock') === 'aftershock' && A ? 'aftershock' : 'bars';
+  let style = readChartPref(STYLE_PREF, 'bars') === 'aftershock' && A ? 'aftershock' : 'bars';
   let smoothing = Math.max(1, Math.min(40, Math.round(Number(readChartPref(SMOOTH_PREF, '10'))) || 10));
   toggle.checked = shown;
 
@@ -28,7 +28,7 @@
   styleChoice.className = 'indicatorChoice volumeStyleChoice';
   const select = document.createElement('select');
   select.id = 'volumeStyle';
-  for (const [value, name] of [['bars', 'Volume'], ['aftershock', 'Volume Aftershock · Neon Plasma Towers']]) {
+  for (const [value, name] of [['bars', 'Volume · Neon Green Plasma Towers'], ['aftershock', 'Volume Aftershock']]) {
     const option = document.createElement('option');
     option.value = value;
     option.textContent = name;
@@ -146,7 +146,7 @@
     root.setAttribute('viewBox', `0 0 ${W} ${H}`);
     // The pane has the chart's width, so the chart's own x positions are reused after scaling.
     const sx = W / g.W, right = g.right * sx, step = g.step * sx;
-    const label = d.volumeKind === 'daily' ? 'Volume · daily · CoinGecko' : 'Volume · rolling 24h · CoinGecko';
+    const label = d.volumeKind === 'daily' ? 'Volume · Neon Plasma Towers · CoinGecko' : 'Volume · rolling 24h · CoinGecko';
     const list = Array.isArray(d.volumes) && d.volumes.length === d.candles.length ? d.volumes : null;
     add('line', { x1: 8 * sx, x2: right, y1: H - 0.5, y2: H - 0.5, stroke: '#344252' });
     if (!list) {
@@ -160,12 +160,19 @@
     const top = 14, base = H - 1, h = Math.max(1, base - top);
     if (max > 0) {
       if (daily) {
+        const defs=add('defs',{});
+        for(const [id,colors] of [['liquidUp',['#082709','#69ff20']],['liquidDown',['#041405','#327d20']]]){
+          const grad=document.createElementNS(NS,'linearGradient');grad.id=id;grad.setAttribute('x1','0%');grad.setAttribute('x2','0%');grad.setAttribute('y1','100%');grad.setAttribute('y2','0%');
+          colors.forEach((c,i)=>{const stop=document.createElementNS(NS,'stop');stop.setAttribute('offset',i?'100%':'0%');stop.setAttribute('stop-color',c);grad.append(stop)});defs.append(grad);
+        }
         seen.forEach((v, i) => {
           if (!Number.isFinite(v)) return;
           const c = d.candles[g.start + i];
           const up = c[4] >= c[1];
           const bar = Math.max(1, h * v / max);
-          add('rect', { x: 8 * sx + step * (i + 0.18), y: base - bar, width: Math.max(0.6, step * 0.64), height: bar, fill: up ? '#00e5ff' : '#ff36c7', 'fill-opacity': 0.55 });
+          const x=8*sx+step*(i+.18),w=Math.max(.6,step*.64),y=base-bar;
+          add('rect',{x,y,width:w,height:bar,rx:Math.min(3,w/2,bar/2),fill:up?'url(#liquidUp)':'url(#liquidDown)','data-liquid-volume':v,'data-direction':up?'up':'down'});
+          if(bar>1)add('ellipse',{cx:x+w/2,cy:y+Math.min(1,bar/2),rx:w*.45,ry:Math.min(1.7,bar/2),fill:up?'#aaff65':'#438b32'});
         });
       } else {
         let path = '', area = '', prev = false, first = null, last = null;
@@ -178,8 +185,8 @@
           last = x;
           prev = true;
         });
-        if (area) add('path', { d: area + ` L${last} ${base} L${first} ${base} Z`, fill: '#9945ff', 'fill-opacity': 0.18 });
-        add('path', { d: path.trim(), fill: 'none', stroke: '#b49bff', 'stroke-width': 1.4 });
+        if (area) add('path', { d: area + ` L${last} ${base} L${first} ${base} Z`, fill: '#39ff14', 'fill-opacity': 0.12 });
+        add('path', { d: path.trim(), fill: 'none', stroke: '#69ff20', 'stroke-width': 1.4 });
       }
       add('text', { x: right + 5, y: top + 4, fill: '#a0afbf', 'font-size': 10 }, compact(max));
     }
