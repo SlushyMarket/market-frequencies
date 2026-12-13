@@ -24,7 +24,7 @@
 #chartTouch[data-tool=pan]{cursor:grab}#chartTouch[data-tool=pan]:active{cursor:grabbing}#chartTouch[data-tool=crosshair],#chartTouch[data-tool=trend]{cursor:crosshair}
 @media(max-width:600px){.chartWorkspace{grid-template-columns:48px minmax(0,1fr);gap:5px;margin-top:7px}.chartToolbar{padding:4px 1px;gap:6px}.chartTool{width:44px;min-height:46px}#chartToolsPanel{left:53px;width:calc(100% - 53px);padding:10px}}
 </style>
-<link rel="stylesheet" href="prototype-ui.css"><link rel="stylesheet" href="radar-frame.css"><style>#joystick{display:none!important}#chartRatioStage{touch-action:none;overscroll-behavior:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#chartTouch{touch-action:none;overscroll-behavior:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#chart{display:block;width:100%;}</style><style id="mobileChartLayout">
+<link rel="stylesheet" href="prototype-ui.css"><link rel="stylesheet" href="radar-frame.css"><style>#joystick{display:none!important}body.prototype-ui[data-view="chartSection"] #chartSection{touch-action:none;overscroll-behavior:contain}#chartRatioStage{touch-action:none;overscroll-behavior:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#chartTouch{touch-action:none;overscroll-behavior:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#chart{display:block;width:100%;}</style><style id="mobileChartLayout">
 /* Single mobile-first chart layout, independent of previous ratio/minimap experiments. */
 .prototype-ui #dock[hidden],.prototype-ui #radioDesk[hidden]{display:none!important}
 .prototype-ui[data-view="dock"] .selected{display:none!important}
@@ -797,43 +797,45 @@ map.addEventListener('pointermove',e=>{if(!mapPointers.has(e.pointerId)){window.
 for(const event of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(event,e=>{if(!mapPointers.has(e.pointerId))return;mapPointers.delete(e.pointerId);if(mapPinch){if(!mapPointers.size){const data=mapPinch.data;mapPinch=null;drag=null;if(current===data)draw(current)}return}if(drag?.id!==e.pointerId)return;const d=drag;drag=null;const tap=event==='pointerup'&&['joystick','direct'].includes(d.mode)&&!d.moved&&current===d.data&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<=8;endGesture();if(tap&&geometry)jump(e);else if(d.mode!=='joystick'&&current===d.data)draw(current)});
 window.addEventListener('blur',()=>{mapPointers.clear();mapPinch=null;drag=null});
 map.addEventListener('keydown',e=>{if(!current||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();const n=current.candles.length;if(e.key==='ArrowUp'||e.key==='ArrowDown'){const center=n-viewOffset-viewCount/2,count=clampNav(Math.round(viewCount*(e.key==='ArrowUp'?.8:1.25)),Math.min(8,n),n),start=clampNav(center-count/2,0,n-count);apply(start,start+count)}else jumpHistory(e.key==='Home'?n-viewCount:e.key==='End'?0:viewOffset+(e.key==='ArrowLeft'?1:-1)*Math.max(1,Math.round(viewCount*.15)))});
-window.microHistory={render,renderDrawings,cancelNavigation(){drag=null;mapPinch=null;mapPointers.clear()}};if('ResizeObserver' in window)new ResizeObserver(render).observe(map);render()})();</script><script>(()=>{const select=el('navigationMode'),joy=el('chartCrosshair'),pinchTool=el('chartPinch'),status=el('chartToolStatus'),originalJoy=joy.onclick;function sync(){document.body.dataset.navigation=navigationMode;select.value=navigationMode;const pan=window.chartTools?.mode()==='pan';joy.setAttribute('aria-pressed',String(pan&&navigationMode==='joystick'));pinchTool.setAttribute('aria-pressed',String(pan&&navigationMode!=='joystick'));el('chartHint').textContent=navigationHint();if(pan)status.textContent=navigationHint()}function choose(mode){endGesture();navigationMode=mode;saveChartPref('navigationMode',mode);originalJoy();sync()}joy.onclick=()=>choose('joystick');pinchTool.onclick=()=>choose(window.matchMedia('(pointer:coarse)').matches?'touch':'desktop');select.onchange=()=>choose(select.value);sync()})();</script><script>(()=>{const stage=el('chartRatioStage'),main=el('chartTouch'),overview=el('microHistoryMap'),points=new Map();
+window.microHistory={render,renderDrawings,cancelNavigation(){drag=null;mapPinch=null;mapPointers.clear()}};if('ResizeObserver' in window)new ResizeObserver(render).observe(map);render()})();</script><script>(()=>{const select=el('navigationMode'),joy=el('chartCrosshair'),pinchTool=el('chartPinch'),status=el('chartToolStatus'),originalJoy=joy.onclick;function sync(){document.body.dataset.navigation=navigationMode;select.value=navigationMode;const pan=window.chartTools?.mode()==='pan';joy.setAttribute('aria-pressed',String(pan&&navigationMode==='joystick'));pinchTool.setAttribute('aria-pressed',String(pan&&navigationMode!=='joystick'));el('chartHint').textContent=navigationHint();if(pan)status.textContent=navigationHint()}function choose(mode){endGesture();navigationMode=mode;saveChartPref('navigationMode',mode);originalJoy();sync()}joy.onclick=()=>choose('joystick');pinchTool.onclick=()=>choose(window.matchMedia('(pointer:coarse)').matches?'touch':'desktop');select.onchange=()=>choose(select.value);sync()})();</script><script>(()=>{const stage=el('chartSection'),main=el('chartTouch'),overview=el('microHistoryMap'),points=new Map();
 let cross=null,ending=false;
 const capture={capture:true,passive:false};
-function surface(e){return main.contains(e.target)?main:overview.contains(e.target)?overview:stage.contains(e.target)?stage:null}
-function metrics(){const [a,b]=[...points.values()];return Math.max(8,Math.hypot(a.x-b.x,a.y-b.y))}
+const interactive='button,input,select,textarea,label,a,summary,[contenteditable],#chartToolsPanel,#navPreferences';
+function activeChart(){return document.body.dataset.view==='chartSection'&&!stage.hidden&&!!current?.candles?.length&&window.chartTools?.mode()==='pan'}
+function distance(){const [a,b]=[...points.values()];return Math.max(8,Math.hypot(a.x-b.x,a.y-b.y))}
 function block(e){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()}
 function finish(){if(ending)return;ending=true;const d=cross?.data;cross=null;points.clear();if(d){endGesture();window.microHistory?.cancelNavigation?.();if(current===d)draw(current)}ending=false}
-stage.addEventListener('pointerdown',e=>{
- if(e.pointerType!=='touch'||!current?.candles?.length||window.chartTools?.mode()!=='pan'||e.target.closest?.('button,input,select,label,a,summary'))return;
+document.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||!activeChart()||navigationMode==='joystick'||!stage.contains(e.target)||e.target.closest?.(interactive))return;
  if(cross){block(e);return}
- const target=surface(e);if(!target||points.size>=2)return;
- points.set(e.pointerId,{x:e.clientX,y:e.clientY,surface:target});
- if(points.size!==2){if(target===stage){try{stage.setPointerCapture(e.pointerId)}catch{} }return}
- const [a,b]=[...points.values()];
- if(a.surface===b.surface&&a.surface!==stage)return;
+ if(points.size>=2)return;
+ points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(points.size!==2)return;
  endGesture();window.microHistory?.cancelNavigation?.();
  const n=current.candles.length,count=Math.min(n,viewCount);
- cross={data:current,distance:metrics(),count,center:n-viewOffset-count/2};manualView=true;
+ cross={data:current,distance:distance(),count,center:n-viewOffset-count/2};manualView=true;
  try{stage.setPointerCapture(e.pointerId)}catch{}
  block(e)
 },capture);
-stage.addEventListener('pointermove',e=>{
+document.addEventListener('pointermove',e=>{
  if(!points.has(e.pointerId))return;
  const p=points.get(e.pointerId);p.x=e.clientX;p.y=e.clientY;
- if(!cross)return;block(e);
- if(points.size!==2||current!==cross.data||window.chartTools?.mode()!=='pan')return;
- const n=current.candles.length,count=clampNav(Math.round(cross.count*cross.distance/metrics()),Math.min(8,n),n),offset=clampNav(Math.round(n-cross.center-count/2),0,n-count);
+ if(!cross)return;
+ block(e);
+ if(points.size!==2||current!==cross.data||!activeChart())return;
+ const n=current.candles.length,count=clampNav(Math.round(cross.count*cross.distance/distance()),Math.min(8,n),n),offset=clampNav(Math.round(n-cross.center-count/2),0,n-count);
  if(count!==viewCount||offset!==viewOffset){viewCount=count;viewOffset=offset;draw(current,true)}
 },capture);
-for(const type of ['pointerup','pointercancel'])stage.addEventListener(type,e=>{
- if(!points.has(e.pointerId))return;points.delete(e.pointerId);
- if(!cross)return;block(e);if(!points.size)finish()
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,e=>{
+ if(!points.has(e.pointerId))return;
+ points.delete(e.pointerId);
+ if(!cross)return;
+ block(e);if(!points.size)finish()
 },capture);
-window.addEventListener('pointerup',e=>{if(points.has(e.pointerId)){points.delete(e.pointerId);if(!points.size)finish()}});
-window.addEventListener('pointercancel',e=>{if(points.has(e.pointerId))finish()});
+for(const type of ['gesturestart','gesturechange','gestureend'])stage.addEventListener(type,e=>{if(activeChart()&&navigationMode!=='joystick'&&!e.target.closest?.(interactive)&&e.cancelable)e.preventDefault()},{passive:false});
 window.addEventListener('blur',finish);window.addEventListener('overviewvisibilitychange',finish);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
+new MutationObserver(()=>{if(!activeChart())finish()}).observe(document.body,{attributes:true,attributeFilter:['data-view','data-navigation']});
 })();</script><script>(()=>{const dlg=el('radarInfoDialog'),contents=el('radarInfoContents'),selected=document.querySelector('.selected'),extra=el('radarExtra'),compact=window.matchMedia('(max-width:900px), (orientation:landscape) and (max-height:650px)');function sync(){const useDialog=compact.matches||document.body.dataset.view==='radarCard';if(useDialog){if(selected.parentElement!==contents)contents.append(selected,extra)}else{if(dlg.open)dlg.close();if(selected.parentElement===contents){document.querySelector('.dashboardGrid').prepend(selected);el('radarCard').insertBefore(extra,dlg)}}}const frame=el('radarFrame'),metrics=el('radarInfoMetrics'),title=el('radarInfoTitle'),status=el('radarInfoStatus'),motion=el('radarInfoMotion');const post=type=>frame.contentWindow?.postMessage({type},location.origin);window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;const m=e.data;if(!dlg.open||m?.type!=='mf:info'||!Array.isArray(m.tiles)||!['24H','7D','30D'].includes(m.period)||!assets.some(a=>a[0]===m.symbol))return;title.textContent=m.symbol+' · '+m.period+' market details';status.textContent=typeof m.status==='string'?m.status.slice(0,300):'';metrics.replaceChildren();for(const t of m.tiles.slice(0,10)){if(!t||typeof t.label!=='string'||typeof t.value!=='string')continue;const box=document.createElement('div'),label=document.createElement('small'),value=document.createElement('b');box.className='radarInfoTile';label.textContent=t.label.slice(0,100);value.textContent=t.value.slice(0,100);if(['cyan','pink'].includes(t.tone))value.className=t.tone;box.append(label,value);if(typeof t.note==='string'&&t.note){const note=document.createElement('small');note.textContent=t.note.slice(0,250);box.append(note)}metrics.append(box)}motion.textContent=m.paused?'Resume motion':'Pause motion'});el('radarInfoButton').onclick=()=>{if(!dlg.open)dlg.showModal();post('mf:request-info')};el('closeRadarInfo').onclick=()=>dlg.close();el('radarInfoRefresh').onclick=()=>post('mf:refresh-info');motion.onclick=()=>post('mf:toggle-motion');compact.addEventListener?.('change',sync);new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-view']});sync()})();</script><script>
 (()=>{const panel=document.getElementById('navPreferences'),summary=panel.querySelector('summary'),closeButton=document.getElementById('closeNavPreferences'),mode=document.getElementById('navigationMode');
 const dismiss=(restoreFocus=false)=>{if(!panel.open)return;panel.open=false;if(restoreFocus)summary.focus({preventScroll:true})};
