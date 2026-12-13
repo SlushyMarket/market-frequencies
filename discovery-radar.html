@@ -1580,8 +1580,13 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         period = x;
         chooseMarket();
       });
-      let list = data.filter((a) => a.n !== "SOL" && val(a) != null),
-        max = Math.max(1, ...list.map((a) => Math.abs(val(a))));
+      let list = data.filter((a) => a.n !== "SOL" && Number.isFinite(val(a)));
+      const volumeSpectrum=view==="Spectrum"&&!snapshot&&metric==="Volume activity";
+      const turnoverValues=volumeSpectrum?list.map(val).sort((a,b)=>a-b):[];
+      const mid=Math.floor(turnoverValues.length/2);
+      const benchmark=turnoverValues.length?(turnoverValues.length%2?turnoverValues[mid]:(turnoverValues[mid-1]+turnoverValues[mid])/2):0;
+      const spectrumValue=a=>val(a)-(volumeSpectrum?benchmark:0);
+      const max=Math.max(volumeSpectrum?0.000001:1,...list.map(a=>Math.abs(spectrumValue(a))));
       let stage = $("stage");
       stage.classList.toggle("paused", paused);
       stage.classList.toggle("orbit-view", view !== "Spectrum");
@@ -1597,10 +1602,12 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       } else if (view === "Spectrum") {
         stage.innerHTML =
           '<div class="heads"><span class="pink">UNDERPERFORM</span><span class="cyan">OUTPERFORM</span></div><div class="bars"><div class="axis" aria-hidden="true"></div></div><div class="zero-label">0</div>';
-        if (metric !== "vs SOL")
-          stage.querySelector(".heads").innerHTML = "<span>LOWER ACTIVITY</span><span>HIGHER ACTIVITY</span>";
-        let neg = list.filter((a) => val(a) < 0).sort((a, b) => val(a) - val(b)),
-          pos = list.filter((a) => val(a) >= 0).sort((a, b) => val(b) - val(a));
+        if(volumeSpectrum){
+          stage.querySelector(".heads").innerHTML="<span>BELOW MEDIAN</span><span>AT / ABOVE MEDIAN</span>";
+          stage.querySelector(".zero-label").textContent="Token median: "+fmtVolume(benchmark)+" · bars show deviation";
+        }
+        let neg=list.filter(a=>spectrumValue(a)<0).sort((a,b)=>spectrumValue(a)-spectrumValue(b)),
+          pos=list.filter(a=>spectrumValue(a)>=0).sort((a,b)=>spectrumValue(b)-spectrumValue(a));
         for (let i = 0; i < Math.max(neg.length, pos.length); i++) {
           let row = document.createElement("div");
           row.className = "pair";
@@ -1611,7 +1618,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
               h.style.setProperty("--offset", -((i * 3.7 + k * 5.1) % 16) + "s");
               h.innerHTML =
                 '<div class="bar" style="width:' +
-                (Math.abs(val(a)) / max) * 55 +
+                (Math.abs(spectrumValue(a)) / max) * 55 +
                 '%"></div><span class="tag ' +
                 (k ? "cyan" : "pink") +
                 '">' +
@@ -1620,6 +1627,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
                 " " +
                 (a.n === "SOL" ? "Benchmark" : fmtRadar(val(a))) +
                 "</span>";
+              if(volumeSpectrum)h.title=a.n+" · turnover "+fmtVolume(val(a))+" · "+(spectrumValue(a)>=0?"+":"")+spectrumValue(a).toFixed(2)+" percentage points vs token median";
               h.tabIndex = 0;
               h.setAttribute("role", "button");
               h.onclick = () => {

@@ -69,6 +69,7 @@
     if(id===page)return;
     positions.set(page,(page==='dock'?radio:el(page)).scrollTop);
     transition?.cancel();
+    if(page==='chartSection'&&id!=='chartSection'&&window.sonarChart?.playing)window.sonarChart.stop();
     page=id;document.body.dataset.view=id;
     player.hidden=id!=='dock';
     radar.hidden=id!=='radarCard';
