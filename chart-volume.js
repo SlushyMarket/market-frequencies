@@ -100,7 +100,8 @@
   function drawAftershock(list, g, W, H, sx, right, step) {
     const { raw, smooth, level } = aftershockFor(list);
     const towers = raw.slice(g.start, g.end), curve = smooth.slice(g.start, g.end), levels = level.slice(g.start, g.end);
-    const top = 17, base = H - 3, h = Math.max(1, base - top);
+    const compactPane = root.clientWidth < 520;
+    const top = compactPane ? 31 : 17, base = H - 3, h = Math.max(1, base - top);
     const max = Math.max(A.THRESHOLD, ...towers.filter(v => v !== null));
     const x = i => 8 * sx + step * (i + 0.5);
     const y = (v, scale) => base - h * Math.min(1, v / scale);
@@ -122,14 +123,14 @@
       prev = true;
     });
     if (path) add('path', { d: path.trim(), fill: 'none', stroke: '#d2ffb0', 'stroke-width': 1.5 });
-    add('text', { x: right + 4, y: top + 2, fill: '#a0afbf', 'font-size': 10 }, max.toFixed(1));
+    if (!compactPane) add('text', { x: right + 4, y: top + 2, fill: '#a0afbf', 'font-size': 10 }, max.toFixed(1));
     const label = 'Volume Aftershock · daily · CoinGecko';
-    add('text', { x: 8 * sx, y: 11, fill: '#a5c4cf', 'font-size': 10 }, label);
+    add('text', { x: 8 * sx, y: 11, fill: '#a5c4cf', 'font-size': 10 }, compactPane ? 'Volume Aftershock · daily' : label);
     const last = towers.length ? towers[towers.length - 1] : null, lastLevel = levels.length ? levels[levels.length - 1] : null;
     let reading = 'Warming up or unavailable';
     if (last !== null) {
       reading = last.toFixed(2) + ' · ' + (last > A.THRESHOLD ? 'Active' : 'Quiet') + ' · intensity ' + lastLevel + '/15';
-      add('text', { x: right, y: 11, fill: '#d2ffb0', 'font-size': 10, 'text-anchor': 'end' }, last.toFixed(2) + ' · ' + lastLevel + '/15');
+      add('text', { x: compactPane ? 8 * sx : right, y: compactPane ? 24 : 11, fill: '#d2ffb0', 'font-size': 10, 'text-anchor': compactPane ? 'start' : 'end' }, last.toFixed(2) + ' · ' + lastLevel + '/15');
     }
     add('title', {}, 'Volume Aftershock: each tower is how far daily volume rose above its 30 day average, fading over the next 12 days. Bright green towers are above the dashed 0.5 line. The pale green line is the smoothed intensity, from 1 to 15. Data by CoinGecko.');
     root.setAttribute('aria-label', label + ', latest ' + reading);
