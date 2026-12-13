@@ -35,8 +35,20 @@ for k,m in markets.items():
     }
     first,second=pairs[k]
     turns=[{"speaker":"Slushy","text":first},{"speaker":"Dusty","text":second}]
+    endings={
+        "SOL":"These are rolling snapshots rather than completed daily candles.",
+        "JUP":"We would need separate on-chain figures to assess routing.",
+        "BONK":"A relative ranking says little about future performance.",
+        "RAY":"Actual swap activity requires a different data source.",
+        "PYTH":"Oracle service quality needs its own measurements.",
+        "PENGU":"Keep token economics separate from the consumer business.",
+        "JTO":"Staking statistics would answer a different question.",
+        "ORCA":"Pool depth requires independent measurements.",
+        "HNT":"Network participation must be measured independently.",
+        "DRIFT":"Protocol trading activity needs separate exchange data."
+    }
     if sum(len(t["text"].split()) for t in turns)<30:
-        turns.append({"speaker":"Slushy","text":"These are rolling market snapshots, not completed daily candles." if k=="SOL" else f"For {name}, that is a descriptive market reading only."})
+        turns.append({"speaker":"Slushy","text":endings[k]})
     scripts[k]={"dialogue":turns}
 
 errors=validate(scripts)
