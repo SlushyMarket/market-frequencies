@@ -1,0 +1,99 @@
+name: Daily Market Frequencies radio
+on:
+  schedule:
+    - cron: '0 0 * * *'
+    - cron: '0 23 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/daily-radio-publish.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Generate and publish today's batch (uses credits)
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: daily-market-frequencies-publish
+  cancel-in-progress: false
+jobs:
+  radio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: radio-daily-release
+      - name: Check Pacific schedule and duplicate batch
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+          MANUAL: ${{ inputs.publish }}
+        run: |
+          python - <<'PY'
+          import datetime as d, os, json
+          from zoneinfo import ZoneInfo
+          now=d.datetime.now(ZoneInfo("America/Los_Angeles"))
+          expected="0 23 * * *" if now.dst() else "0 0 * * *"
+          scheduled=os.environ["EVENT"]=="schedule"
+          publish=(scheduled and os.environ["CRON"]==expected) or (os.environ["EVENT"]=="workflow_dispatch" and os.environ["MANUAL"]=="true")
+          old=json.load(open("briefings/manifest.json"))
+          def local_date(entry):
+              return d.datetime.fromisoformat(entry["timestamp"].replace("Z","+00:00")).astimezone(now.tzinfo).date()
+          duplicate=all(local_date(v)==now.date() for v in old.values()) and len(old)==10
+          proceed=(not scheduled or publish) and not (publish and duplicate)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              print("proceed="+str(proceed).lower(),file=f)
+              print("publish="+str(publish and proceed).lower(),file=f)
+          print("Pacific date:",now.date(),"publish:",publish,"already current:",duplicate)
+          PY
+      - name: Test editorial validation
+        if: steps.gate.outputs.proceed == 'true'
+        run: python -m unittest discover -s editorial -p 'test_*.py'
+      - name: Install decoder before any paid requests
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+      - name: Generate and validate batch
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          GENERATE_AUDIO: ${{ steps.gate.outputs.publish }}
+        run: python editorial/daily_radio.py
+      - name: Publish complete batch in one commit
+        if: steps.gate.outputs.publish == 'true'
+        run: |
+          python - <<'PY'
+          import pathlib,json,shutil,datetime
+          src=pathlib.Path("daily-output")
+          dst=pathlib.Path("briefings")
+          m=json.loads((src/"manifest.json").read_text())
+          assert set(m)==set("SOL JUP BONK RAY PYTH PENGU JTO ORCA HNT DRIFT".split())
+          assert sum(int(x["reported_cost"]) for x in m.values())<=3000
+          now=datetime.datetime.now(datetime.timezone.utc)
+          for k,x in m.items():
+              assert x["file"]==k.lower()+".mp3"
+              assert (src/x["file"]).stat().st_size>1000
+              assert -60 <= (now-datetime.datetime.fromisoformat(x["timestamp"].replace("Z","+00:00"))).total_seconds() <= 1800
+          for x in m.values(): shutil.copyfile(src/x["file"],dst/x["file"])
+          shutil.copyfile(src/"manifest.json",dst/"manifest.json")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add briefings/
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish validated daily radio batch"
+          git push origin HEAD:radio-daily-release
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.proceed == 'true' && success()
+        with:
+          name: daily-radio-result
+          path: daily-output/
+          retention-days: 7
