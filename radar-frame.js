@@ -9,7 +9,7 @@
 (() => {
   'use strict';
   const frame = el('radarFrame');
-  let ready = false;
+  let ready = false, frameSymbol=null, sentScan=null;
   // The embedded radar is viewport-bound on every device; the standalone page is unchanged.
   const send = (message) => { if (ready) frame.contentWindow?.postMessage(message, location.origin) };
 
@@ -20,12 +20,16 @@
     return rows;
   }
   function sync() {
+    if(!ready)return;
+    if(sentScan===radarData&&sentScan!==null){syncSelection();return}
+    sentScan=radarData;
     send({ type: 'mf:compact', enabled: true });
     const rows = onchainRows();
     if (rows) send({ type: 'mf:onchain', rows });
     if (radarData) { const states = {}; for (const t of [radarData.baseline, ...radarData.tokens]) if(t?.symbol) states[t.symbol] = t.compression ?? null; send({type:'mf:compression',states,asOfDay:radarData.asOfDay??null}); }
-    send({ type: 'mf:selected', symbol: active[0] });
+    syncSelection();
   }
+  function syncSelection(){if(ready&&frameSymbol!==active[0]){frameSymbol=active[0];send({type:'mf:selected',symbol:frameSymbol})}}
 
   // The page calls this after every radar scan; the old circular plot is replaced by the frame.
   drawDiscoveryPlot = sync;
@@ -39,8 +43,7 @@
       const a = assets.find((x) => x[0] === m.symbol);
       if (a) {
         // A radar tap selects the asset in both views without unexpectedly leaving the radar.
-        if (a !== active) selectAsset(a);
-        send({ type: 'mf:selected', symbol: a[0] });
+        frameSymbol=a[0];if (a !== active) selectAsset(a);
       }
     }
   });
@@ -50,6 +53,6 @@
   frame.addEventListener('load', handshake);
   handshake();
   frame.style.removeProperty('height');
-  new MutationObserver(() => send({ type: 'mf:selected', symbol: active[0] }))
+  new MutationObserver(syncSelection)
     .observe(el('symbol'), { childList: true, characterData: true, subtree: true });
 })();

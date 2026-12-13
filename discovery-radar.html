@@ -1555,7 +1555,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
     function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return "Historical turnover unavailable";const asOf=volumeHistory?.asOf;const stamp=asOf&&Number.isFinite(Date.parse(asOf))?new Date(asOf).toLocaleString():"";return (volumeFailed?"Saved · refresh unavailable":"Daily turnover snapshots")+(stamp?" · "+stamp:"");}
     async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
-    function selectRadarAsset(symbol){selected=symbol;showDetail();window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}))}
+    function selectRadarAsset(symbol){selected=symbol;window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}));showDetail()}
     function draw() {
       nav("views", ["Spectrum", "Orbit"], view, (x) => {
         view = x;
@@ -1932,7 +1932,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           onchain = m.rows;
           showDetail();
         } else if (m.type === "mf:selected" && data.some((a) => a.n === m.symbol)) {
-          if (selected === m.symbol) return showDetail();
+          if (selected === m.symbol) return;
           selected = m.symbol;
           for (const b of document.querySelectorAll(".bubble")) {
             b.classList.toggle("selected", b.dataset.asset === selected);
