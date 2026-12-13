@@ -1779,7 +1779,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       if (snapshot) {
         status = "Recorded Dec 9 unusual-behavior example · not live relative returns";
       } else if (!market) {
-        status = loading ? "Loading market data…" : "Live feed unavailable. Refresh or try the recorded example.";
+        status = loading ? "Loading market data…" : "Live feed unavailable. Please refresh in a moment.";
       } else {
         const date = new Date(market.at);
         const time = date.toDateString() === new Date().toDateString() ? date.toLocaleTimeString() : date.toLocaleString();

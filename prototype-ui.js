@@ -17,7 +17,8 @@
     chartMessageNode.replaceChildren();
     const heading=document.createElement('strong'),message=document.createElement('p');
     heading.textContent=state==='loading'?'Loading '+active[0]+' / '+chartTf.toUpperCase():'Candle data unavailable';
-    message.textContent=state==='loading'?'Getting candle history…':detail||'Try another timeframe or retry the request.';
+    // Technical details stay in Chart data details; the overlay keeps a friendly message.
+    message.textContent=state==='loading'?'Getting candle history…':'We could not load candles from CoinGecko just now. Please retry in a moment or try another timeframe.';
     chartMessageNode.append(heading,message);
     if(state==='error'){
       const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>loadChart(active);chartMessageNode.append(retry);
