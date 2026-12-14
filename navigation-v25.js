@@ -70,7 +70,9 @@
   function elasticPixels(pull,plot){if(!Number.isFinite(pull)||!(plot>0))return 0;const cap=Math.min(36,plot*.075);return Math.sign(pull)*cap*(-Math.expm1(-Math.abs(pull)/Math.max(1,cap*2)));}
   function edgePull(raw,bounded,count,plot){return (raw-bounded)*plot/Math.max(1,count);}
   function elasticReturn(x,t){return x*Math.pow(1-Math.max(0,Math.min(1,t/260)),3);}
-  const api={elasticPixels,edgePull,elasticReturn,rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow,replayWindow,fluidWindow,momentum,glideDistance,sampleVelocity,releaseVelocity,joystickRelease,GLIDE_MAX_MS,JOY_MAX_MS};
+  // Tolerate skipped frames, but avoid a large jump after a suspension.
+  function glideFrameTiming(delta){if(!Number.isFinite(delta)||delta>250)return {stop:true,dt:0};return {stop:false,dt:Math.max(0,Math.min(48,delta))};}
+  const api={glideFrameTiming,elasticPixels,edgePull,elasticReturn,rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow,replayWindow,fluidWindow,momentum,glideDistance,sampleVelocity,releaseVelocity,joystickRelease,GLIDE_MAX_MS,JOY_MAX_MS};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.ChartNavigation=api;
 })(typeof window==='undefined'?globalThis:window);
