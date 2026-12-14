@@ -16,7 +16,38 @@
     return {count,offset,start,end:Math.min(total,axisEnd),axisEnd};
   }
   function dragOffset(offset,dx,count,plot,total){return offsetFor(offset+dx*count/Math.max(1,plot),count,total);}
-  const api={rate,offsetFor,windowFor,dragOffset};
+  // Focus the actual candle under a horizontal plot coordinate, never a future slot.
+  function focusAt(g,fraction,total){
+    if(!g||!Number.isFinite(fraction)||fraction<0||fraction>=1||!Number.isInteger(total)||total<1)return null;
+    const width=g.axisEnd-g.start;
+    if(!Number.isFinite(width)||width<1)return null;
+    const index=g.start+Math.floor(width*fraction);
+    if(!Number.isInteger(index)||index<0||index>=g.end||index>=total)return null;
+    // A 40% step in zoom, with an odd window for a precisely centered candle when possible.
+    const old=Math.min(total,width),min=Math.min(8,total);
+    let count=Math.max(min,Math.min(old,Math.round(old*.6)));
+    if(count%2===0&&count>min)count--;
+    else if(count%2===0&&count<old)count++;
+    const offset=offsetFor(total-index-1-Math.floor((count-1)/2),count,total);
+    return {...windowFor(offset,count,total),index};
+  }
+  // Arrow keys move through time; vertical arrows preserve the viewport midpoint.
+  function keyWindow(key,offset,count,total,fast=false){
+    if(!Number.isInteger(total)||total<1)return null;
+    const w=windowFor(offset,count,total),step=fast?Math.max(1,Math.round(w.count*.25)):1;
+    let c=w.count,o=w.offset;
+    if(key==='ArrowLeft')o+=step;
+    else if(key==='ArrowRight')o-=step;
+    else if(key==='Home')o=total-c;
+    else if(key==='End')o=0;
+    else if(key==='ArrowUp'||key==='ArrowDown'){
+      const min=Math.min(8,total),center=w.start+w.count/2;
+      c=key==='ArrowUp'?Math.max(min,Math.min(c-1,Math.round(c*.85))):Math.min(total,Math.max(c+1,Math.round(c*1.18)));
+      o=total-center-c/2;
+    }else return null;
+    return windowFor(o,c,total);
+  }
+  const api={rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.ChartNavigation=api;
 })(typeof window==='undefined'?globalThis:window);
