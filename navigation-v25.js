@@ -60,8 +60,12 @@
     const origin=total-offset-count,limit=total-offset;
     return {count,offset,origin,start:Math.floor(origin+1e-9),end:Math.min(total,Math.ceil(limit-1e-9)),axisEnd:Math.ceil(limit-1e-9)};
   }
-  function momentum(v,dt){return v*Math.exp(-Math.max(0,dt)/95);}
-  const api={rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow,replayWindow,fluidWindow,momentum};
+  const GLIDE_DECAY_MS=165,GLIDE_MAX_MS=650;
+  function momentum(v,dt){return v*Math.exp(-Math.max(0,dt)/GLIDE_DECAY_MS);}
+  function glideDistance(v,dt){return v*GLIDE_DECAY_MS*(-Math.expm1(-Math.max(0,dt)/GLIDE_DECAY_MS));}
+  function sampleVelocity(previous,delta,dt){if(!Number.isFinite(delta)||!(dt>0))return previous||0;const instant=Math.max(-2.4,Math.min(2.4,delta/dt));return Number.isFinite(previous)?previous+(instant-previous)*(-Math.expm1(-dt/24)):instant;}
+  function releaseVelocity(v,idle){return Number.isFinite(v)&&idle>=0&&idle<100?v*Math.exp(-idle/65):0;}
+  const api={rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow,replayWindow,fluidWindow,momentum,glideDistance,sampleVelocity,releaseVelocity,GLIDE_MAX_MS};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.ChartNavigation=api;
 })(typeof window==='undefined'?globalThis:window);
