@@ -1,0 +1,31 @@
+# Posts every push to the #dev-log channel on Discord.
+# Needs the repository secret DISCORD_DEVLOG_WEBHOOK_URL (Settings > Secrets and variables > Actions).
+# Without it the job skips quietly. Never prints the webhook URL.
+name: Discord dev-log
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devlog-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Post to Discord
+        env:
+          DISCORD_DEVLOG_WEBHOOK_URL: ${{ secrets.DISCORD_DEVLOG_WEBHOOK_URL }}
+        run: node scripts/discord-devlog.mjs "$GITHUB_EVENT_PATH"
