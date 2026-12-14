@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>Market Frequencies</title>
+
+<path d="M33.541 75.641a108 108 0 0 1 188.918 0 M222.459 180.359a108 108 0 0 1 -188.918 0 M63.335 84.383a78 78 0 0 1 129.330 0 M192.665 171.617a78 78 0 0 1 -129.330 0 M13 128H62L92 86L164 170L194 128H243" fill="none" stroke="#F5F7FF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="128" cy="128" r="19" fill="#F5F7FF"/>
+</svg>

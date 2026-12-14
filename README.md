@@ -1,5 +1,7 @@
 # Market Frequencies
 
+![Market Frequencies by SlushyMarkets. See the market. Hear the market.](assets/brand/og-image.png)
+
 **A Solana ecosystem radar you can see and hear.**
 
 By **SlushyMarkets**, in collaboration with **Nimia Studio**.
