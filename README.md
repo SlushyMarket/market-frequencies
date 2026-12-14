@@ -6,13 +6,9 @@ By **SlushyMarkets**, in collaboration with **Nimia Studio**.
 
 Built for the CoinGecko × Superteam Long Tail Hackathon 2026 — Analytics, Data & Media.
 
-**[Open Market Frequencies — public live application](https://market-frequencies.vercel.app/)**
+**[Open Market Frequencies: live application](https://market-frequencies.vercel.app/)**
 
-**[Open V37 — public hackathon release candidate](https://market-frequencies-v37-judges.vercel.app/)**
-
-Both links are accessible to judges and visitors without a wallet or Vercel account. V37 is the newer candidate for judging; the original live application is available as a stable fallback. The public production build and the V37 release candidate are maintained separately. This README describes the production foundation and subsequent hackathon development; candidate-only features are identified below.
-
-[Release-candidate source and documentation](https://github.com/SlushyMarket/market-frequencies/tree/preview-release-fixes-v37-6b65af6)
+The live application is open to judges and visitors without a wallet or Vercel account. It includes everything described below, including the features first tested in the V37 and V38 previews.
 
 ## Overview
 
@@ -49,7 +45,7 @@ The three corona styles — Electric Tendrils, Sideways Energy Vortex and Solar 
 
 Chart Labs combines responsive cryptocurrency charting with interactive auditory exploration on phones, tablets and desktop computers. The public application includes historical candles (1H, 4H and 1D), chart navigation with Turbo/Normal joystick speed settings, drawing tools, indicators, synchronized volume and historical audio replay.
 
-**V37 candidate enhancements (not all live on the public site yet):**
+**Chart Labs features:**
 - **Adaptive joystick:** One-finger navigation, automatic candle centering and zoom on touch, variable acceleration, and simultaneous horizontal panning and zooming.
 - **Turbo / Normal joystick speed:** Open Navigation settings (gear icon), select Joystick and toggle Turbo for faster travel and zoom across loaded history, or Normal for more gradual control. Turbo is enabled by default for new users; the selected preference is saved locally. V37 refines the response curve and speed relative to the earlier joystick implementation.
 - **Fluid navigation:** Fractional candle positioning, pinch gestures, momentum scrolling, bounded joystick coasting and elastic feedback at chart boundaries. Glide behavior depends on gesture, available history and device performance.
@@ -62,7 +58,7 @@ Chart Labs combines responsive cryptocurrency charting with interactive auditory
 - **Personalized controls:** Choose Touch, Joystick or Desktop navigation; independently reverse horizontal pan and vertical zoom. Reset the view as needed. Navigation mode, speed, axis directions and supported indicator preferences (including volume style, smoothing and minimap) are stored locally where browser storage is available.
 - **Responsive layouts:** Natural sizing, optional 16:9 aspect ratio, immersive chart mode and a subtle electric-lime grid.
 
-#### V37 candidate quick controls
+#### Chart Labs quick controls
 
 | Control | Action |
 | --- | --- |
@@ -83,7 +79,7 @@ Rather than treating sound only as a notification system, Market Frequencies int
 
 ### Compression Sonar V14
 
-Transforms market compression, expansion and persistence into coordinated visual and audible information. In V37, historical replay reveals successive candles with four empty spaces ahead of the active candle. The replay is separate from manual audio scrubbing; future candle data is not drawn in those empty spaces.
+Transforms market compression, expansion and persistence into coordinated visual and audible information. Historical replay reveals successive candles with four empty spaces ahead of the active candle. The replay is separate from manual audio scrubbing; future candle data is not drawn in those empty spaces.
 
 The Sonar panel provides its own mute and persistence-sound controls, as well as a sound-restoration control when needed. Its historical replay covers the last 60 available candles at a nominal 0.52 seconds per candle. Explicitly start Listen replay to hear it.
 
@@ -91,11 +87,11 @@ The Sonar panel provides its own mute and persistence-sound controls, as well as
 
 Slushy and Dusty deliver recorded, data-driven audio briefings about individual Solana ecosystem assets.
 
-- V37 candidate: dedicated cryptocurrency selector, previous/next station controls, playback progress, mute and transcripts.
+- Dedicated cryptocurrency selector, previous/next station controls, playback progress, mute and transcripts.
 - Recorded briefings are dated snapshots, not live commentary. Device-generated speech is an optional alternative for the current snapshot.
 - **Listening preferences:** Play on asset change, continuous radio, ecosystem-order or most-unusual-first discovery order, and optional tuning sound. The transcript and source details identify the briefing context.
 - **Playback engineering:** The recorded player handles station transitions with gain ramps, tracks the current playback attempt, and includes retry and native-audio fallback paths for browser audio failures. These mechanisms are designed to improve reliability; device-specific behavior is still tested manually.
-- V37 candidate: Radio can continue playing during ordinary chart navigation. Audio scrubbing yields to an active briefing; explicitly starting Sonar replay switches the audio experience.
+- Radio can continue playing during ordinary chart navigation. Audio scrubbing yields to an active briefing; explicitly starting Sonar replay switches the audio experience.
 - Daily generation and publishing are scheduled through GitHub Actions. The publishing workflow checks the Pacific-time schedule, validates scripts, checks for duplicate batches, and validates generated audio before publishing a complete batch.
 - The daily generator on `radio-daily-release` includes a speech-only pronunciation correction for PYTH while preserving the original spelling in transcripts. Newly synthesized audio still requires listening verification; existing recordings are not retroactively corrected.
 
@@ -105,13 +101,13 @@ Slushy and Dusty deliver recorded, data-driven audio briefings about individual 
 | --- | --- | --- |
 | Slushy Radio | Spoken, token-specific market snapshots and commentary | Select a cryptocurrency and press Play |
 | Compression Sonar replay | Coordinated sound and visual progression through historical candles | Enable SOL Compression Sonar and press Listen replay |
-| Experimental audio scrubbing (V37) | Short event and candle cues during manual chart exploration | Enable Audio scrubbing in Indicators and navigate the chart |
+| Experimental audio scrubbing | Short event and candle cues during manual chart exploration | Enable Audio scrubbing in Indicators and navigate the chart |
 
-Active Radio playback takes priority over manual scrubbing in V37; explicitly starting Sonar replay changes the audio experience. Audio respects applicable mute settings and browser playback restrictions. Audio cues and narration are analytical aids, not trading instructions.
+Active Radio playback takes priority over manual scrubbing; explicitly starting Sonar replay changes the audio experience. Audio respects applicable mute settings and browser playback restrictions. Audio cues and narration are analytical aids, not trading instructions.
 
 ## Suggested judging walkthrough
 
-Use the [public V37 judging edition](https://market-frequencies-v37-judges.vercel.app/) for the newer navigation and sonification features.
+Use the [live application](https://market-frequencies.vercel.app/).
 
 1. Open Discovery Radar, compare Orbit and Spectrum, and switch between 24H, 7D and 30D performance or turnover.
 2. Press Scan to find today's Standout, then select a token such as JUP and inspect its SOL-relative return and available onchain liquidity, trading activity and buy-side share.
@@ -144,7 +140,7 @@ Volume activity measures trading volume relative to market capitalization. Longe
 
 Chart Labs distinguishes between:
 
-- **1D:** Completed UTC daily volume, displayed as bars by default. V37 adds the Volume Aftershock visualization.
+- **1D:** Completed UTC daily volume, displayed as bars by default, with the optional Volume Aftershock visualization.
 - **1H and 4H:** Rolling 24-hour volume, displayed as a line rather than incorrectly labeled per-candle volume. Volume Aftershock is daily-only.
 
 Volume Aftershock uses a trailing 30-day volume baseline, positive excess above that baseline and a decaying contribution from up to 13 observations (decay factor 0.8). Adjustable exponential smoothing (1–40 candles, default 10) produces a separate intensity curve and level from 1 to 15. Missing observations leave gaps; smoothing does not change the raw tower heights.
@@ -208,17 +204,16 @@ Never commit actual API keys.
 
 ## Testing and Release Status
 
-- Earlier production baseline: 37/37 automated tests reported passing in PR #15.
-- V37 release candidate: 94/94 automated tests reported passing before this documentation update; the Vercel preview build is ready.
-- Earlier Chromium regression checks passed at mobile portrait, landscape and desktop viewport sizes using synthetic provider responses.
+- Live application (main, after merging V38): 107/107 automated tests pass (`npm test`).
+- Chromium regression checks with synthetic provider responses at phone portrait and landscape, tablet portrait and landscape, laptop and large desktop sizes: no script errors, no page overflow, Sonar replay reachable on every size.
 - Separate Stability QA workflows recorded successful runs.
-- Development builds have received hands-on Android and iPad feedback; final V37 cross-device acceptance testing remains in progress.
+- Development builds have received hands-on Android and iPad feedback.
 
 Tests cover data normalization, compression, onchain interpretation, API behavior, volume alignment, Aftershock calculations, viewport navigation, replay spacing, elastic boundaries, radio switching, audio-scrub arbitration and minimap layout.
 
 Automated tests and successful builds do not establish uninterrupted live API availability, actual audio pronunciation or complete browser compatibility. Final checks include Android, Safari on iPhone/iPad/Mac, Windows desktop browsers, Turbo and Normal joystick behavior and preference persistence, desktop keyboard and mouse controls, measurement and drawings, live/saved data labeling, reduced motion, rapid station changes, audio priority, minimap placement with indicators in landscape and recorded pronunciation.
 
-The public production code includes merged PRs #14 and #15; V37 remains a separate preview candidate. The V37 public judging URL above is the recommended entry point for evaluating the newer features; the stable production URL remains available.
+The live application runs the main branch, which includes merged PRs #14 to #16 and the V37 and V38 preview work.
 
 ## Hackathon Development
 
