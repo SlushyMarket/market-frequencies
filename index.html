@@ -215,6 +215,7 @@ body.prototype-ui[data-view="chartSection"] #sonarPanel .sonarAbout[open]{max-he
 /* The stacked minimap reserves two readable text lines, without clipping the plot. */
 body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="below"] #microHistoryLabel{font-size:10px;line-height:12px;min-height:24px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;display:flex;align-items:center;justify-content:center;text-align:center}
 body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="below"] #microHistoryMap{flex:none;min-height:0}
+body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-compact-overview="true"] #microHistoryLabel{display:block;min-height:12px;max-height:12px;line-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style><style>
 #radarInfoStatus{font-size:11px;line-height:1.4;color:#a5bdce;margin:4px 0 7px}
 #radarInfoTitle{font-size:15px}
@@ -819,10 +820,11 @@ el('assetSelect').addEventListener('change',stop);
 <script src="prototype-ui.js"></script>
 <script>if('ResizeObserver' in window){let resizeFrame=0,lastSize='';new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{const w=el('chart').clientWidth,h=el('chart').clientHeight,key=w+'x'+h;if(!w||!h){lastSize='';return}if(current&&key!==lastSize){lastSize=key;draw(current)}})}).observe(el('chart'));}</script><script>(()=>{const stage=el('chartRatioStage'),surface=el('chartTouch');let pending=0;const toggle=el('toggleOverview'),prefKey='hackathonOverviewOptInV1';let shown=readChartPref(prefKey,'false')==='true';const aspectButton=el('chartAspectToggle');let fixedRatio=readChartPref('fixedChartRatioV22','false')==='true';aspectButton.setAttribute('aria-pressed',String(fixedRatio));aspectButton.onclick=()=>{endGesture();fixedRatio=!fixedRatio;saveChartPref('fixedChartRatioV22',String(fixedRatio));aspectButton.setAttribute('aria-pressed',String(fixedRatio));schedule()};function syncOverview(){document.body.classList.toggle('overview-disabled',!shown);toggle.checked=shown;schedule()}toggle.onchange=()=>{endGesture();window.microHistory?.cancelNavigation?.();window.dispatchEvent(new Event('overviewvisibilitychange'));shown=toggle.checked;saveChartPref(prefKey,String(shown));syncOverview()};function size(){if(document.body.dataset.view!=='chartSection')return;const w=stage.clientWidth,h=stage.clientHeight;if(w<=0||h<=0)return;const group=el('chartFitGroup'),map=el('microHistory'),overview=el('microHistoryMap'),vol=el('chartVolume'),immersive=document.body.classList.contains('chart-immersive'),a=16/9,gap=5;const showVolume = window.chartVolume?.shown() ?? false;
 const showOverview = shown && !immersive;
-const side = showOverview && w > h * 1.7 && w >= 520;
-const labelH = side ? 14 : 26;
+const side = showOverview && !showVolume && w > h * 1.7 && w >= 520;
+const compactBelow = showOverview && showVolume && w > h * 1.7;
+const labelH = side ? 14 : compactBelow ? 12 : 26;
 const below = showOverview && !side;
-const overviewH = below ? Math.min(100, Math.round(h * .20)) : 0;
+const overviewH = below ? (compactBelow ? Math.min(64, Math.max(32, Math.round(h * .18))) : Math.min(100, Math.round(h * .20))) : 0;
 const volH = showVolume ? Math.min(96, Math.round(h * .25)) : 0;
 const ow = side ? Math.round((w-gap)*.25) : below ? w : 0;
 const maxW = Math.max(1,side?w-gap-ow:w);
@@ -830,6 +832,7 @@ const maxH = Math.max(1,h-(showVolume?volH+gap:0)-(below?overviewH+gap:0));
 const width = fixedRatio ? Math.min(maxW,maxH*16/9) : maxW;
 const height = fixedRatio ? width*9/16 : Math.min(maxH,width*2/3);
 group.dataset.mapplacement=side?'side':'below';
+group.dataset.compactOverview=String(compactBelow);
 group.style.display='grid';
 group.style.width=(side?width+gap+ow:width)+'px';stage.closest('.chartCanvas')?.style.setProperty('--chart-group-w',width+'px');
 group.style.height=(side?Math.max(height+(showVolume?volH+gap:0),fixedRatio?Math.min(h,height+(showVolume?volH+gap:0)):h):height+(showVolume?volH+gap:0)+(below?overviewH+gap:0))+'px';
