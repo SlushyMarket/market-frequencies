@@ -181,9 +181,8 @@ Market Frequencies is a read-only analytics platform and does not require wallet
 
 Requirements:
 
-- Node.js 22+
-- CoinGecko Pro API key
-- Vercel CLI
+- Node.js 22 or newer (no npm packages to install)
+- A CoinGecko API key for the Pro API (`pro-api.coingecko.com`), for example the complimentary hackathon Analyst key
 
 ```sh
 git clone https://github.com/SlushyMarket/market-frequencies.git
@@ -200,8 +199,10 @@ COINGECKO_API_KEY=your_api_key
 Run locally:
 
 ```sh
-npx vercel dev
+npm start
 ```
+
+Then open http://localhost:3000. `npm start` serves the app and runs the same `/api` functions that Vercel runs in production, so no Vercel account is needed. The key stays on the server and is never sent to the browser. Use `PORT=4000 npm start` for another port. If you use the Vercel CLI, `npx vercel dev` works too.
 
 Run automated tests:
 
