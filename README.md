@@ -16,6 +16,26 @@ Market Frequencies combines ecosystem discovery, interactive charting, market so
 
 Discover market behavior, investigate it visually and hear it through sound.
 
+## Screenshots
+
+Taken from the live application with live CoinGecko data on 14 December 2026.
+
+**Discovery Radar (Orbit).** Ten Solana ecosystem tokens around SOL, colored by performance against SOL, with the selected token's details and Solana DEX buy share.
+
+![Discovery Radar in Orbit view with JUP selected](docs/screenshots/discovery-radar.jpg)
+
+**Discovery Radar (Spectrum).** The same comparison as bars around a zero line: outperformers on the right, underperformers on the left.
+
+![Discovery Radar in Spectrum view](docs/screenshots/spectrum.jpg)
+
+**Chart Labs.** Daily CoinGecko candles at 16:9 with Compression Sonar zones, Volume Aftershock under the chart and the Sonar replay panel.
+
+![Chart Labs with Volume Aftershock and Compression Sonar](docs/screenshots/chart-labs.jpg)
+
+**On a phone.** Discovery Radar, Chart Labs and Slushy Radio with a briefing transcript.
+
+![Market Frequencies on a phone: radar, chart and radio](docs/screenshots/mobile.jpg)
+
 ## Core Features
 
 ### Discovery Radar
