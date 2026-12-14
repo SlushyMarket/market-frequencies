@@ -2,6 +2,7 @@ import datetime as dt, json, os, pathlib, urllib.request, subprocess, shutil
 from zoneinfo import ZoneInfo
 from market_intelligence import collect
 from validate import TOKENS, validate
+from pronunciation import spoken_text
 
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "daily-output"
@@ -57,7 +58,9 @@ assert set(scripts)==TOKENS
 (out/"facts.json").write_text(json.dumps(snapshot,indent=2))
 (out/"scripts.json").write_text(json.dumps(scripts,indent=2))
 voices={"Slushy":"lgLugeUVLjaikI8T0ukn","Dusty":"w0wrCFJVxWAQEgNWVMsD"}
-batch={k:[{"voice_id":voices[t["speaker"]],"text":t["text"]} for t in v["dialogue"]] for k,v in scripts.items()}
+transcript_batch={k:[{"voice_id":voices[t["speaker"]],"text":t["text"]} for t in v["dialogue"]] for k,v in scripts.items()}
+# Apply pronunciation aliases only at the synthesis boundary.
+batch={k:[{**t,"text":spoken_text(t["text"])} for t in lines] for k,lines in transcript_batch.items()}
 budget=3000
 lengths={k:sum(len(t["text"]) for t in v) for k,v in batch.items()}
 if sum(lengths.values())>budget: raise SystemExit("Input budget exceeded")
@@ -79,7 +82,7 @@ for k,lines in batch.items():
     file=k.lower()+".mp3"
     (out/file).write_bytes(audio)
     subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(out/file),"-f","null","-"],check=True)
-    manifest[k]={"file":file,"timestamp":markets[k]["updated_at"],"dialogue":lines,"reported_cost":reported,"review_only":False}
+    manifest[k]={"file":file,"timestamp":markets[k]["updated_at"],"dialogue":transcript_batch[k],"reported_cost":reported,"review_only":False}
 assert set(manifest)==TOKENS
 (out/"manifest.json").write_text(json.dumps(manifest,indent=2))
 print("Complete audio test batch; reported credits:",cost)
