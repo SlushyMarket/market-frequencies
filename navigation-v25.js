@@ -19,9 +19,9 @@
   // Focus the actual candle under a horizontal plot coordinate, never a future slot.
   function focusAt(g,fraction,total){
     if(!g||!Number.isFinite(fraction)||fraction<0||fraction>=1||!Number.isInteger(total)||total<1)return null;
-    const width=g.axisEnd-g.start;
+    const width=g.count??(g.axisEnd-g.start);
     if(!Number.isFinite(width)||width<1)return null;
-    const index=g.start+Math.floor(width*fraction);
+    const index=Math.floor((g.origin??g.start)+width*fraction);
     if(!Number.isInteger(index)||index<0||index>=g.end||index>=total)return null;
     // A 40% step in zoom, with an odd window for a precisely centered candle when possible.
     const old=Math.min(total,width),min=Math.min(8,total);
@@ -53,7 +53,15 @@
     const count=Math.min(60,end+4),axisEnd=end+4,start=Math.max(0,axisEnd-count);
     return {count,offset:total-axisEnd,start,end,axisEnd};
   }
-  const api={rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow,replayWindow};
+  // Fractional viewport, integer data bounds. Keep the last real candle visible.
+  function fluidWindow(offset,count,total){
+    count=Math.max(1,Math.min(total,count));
+    offset=Math.max(1-count,Math.min(total-count,offset));
+    const origin=total-offset-count,limit=total-offset;
+    return {count,offset,origin,start:Math.floor(origin+1e-9),end:Math.min(total,Math.ceil(limit-1e-9)),axisEnd:Math.ceil(limit-1e-9)};
+  }
+  function momentum(v,dt){return v*Math.exp(-Math.max(0,dt)/95);}
+  const api={rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow,replayWindow,fluidWindow,momentum};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.ChartNavigation=api;
 })(typeof window==='undefined'?globalThis:window);

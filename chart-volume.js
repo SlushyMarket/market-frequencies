@@ -77,6 +77,7 @@
     const n = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
     if (text !== undefined) n.textContent = text;
+    if(parent===root&&(tag==='rect'||tag==='ellipse'||tag==='path'))n.setAttribute('clip-path','url(#fluidVolumeClip)');
     parent.append(n);
     return n;
   };
@@ -103,7 +104,7 @@
     const compactPane = W < 520;
     const top = 17, base = H - 3, h = Math.max(1, base - top);
     const max = Math.max(A.THRESHOLD, ...towers.filter(v => v !== null));
-    const x = i => 8 * sx + step * (i + 0.5);
+    const x = i => (g.left??8) * sx + step * (i + 0.5);
     const y = (v, scale) => base - h * Math.min(1, v / scale);
     const defs = add('defs', {});
     gradient(defs, 'plasmaActive', [['0%', '#073710'], ['65%', '#58d900'], ['100%', '#b4ff55']]);
@@ -153,6 +154,7 @@
     root.setAttribute('viewBox', `0 0 ${W} ${H}`);
     // The pane has the chart's width, so the chart's own x positions are reused after scaling.
     const sx = W / g.W, right = g.right * sx, step = g.step * sx;
+    const clipDefs=add('defs',{}),clip=add('clipPath',{id:'fluidVolumeClip'},undefined,clipDefs);add('rect',{x:8*sx,y:0,width:right-8*sx,height:H},undefined,clip);
     const label = d.volumeKind === 'daily' ? 'Volume · daily · CoinGecko' : 'Volume · rolling 24h · CoinGecko';
     const list = Array.isArray(d.volumes) && d.volumes.length === d.candles.length ? d.volumes : null;
     add('line', { x1: 8 * sx, x2: right, y1: H - 0.5, y2: H - 0.5, stroke: '#344252' });
@@ -177,7 +179,7 @@
           const c = d.candles[g.start + i];
           const up = c[4] >= c[1];
           const bar = Math.max(1, h * v / max);
-          const x=8*sx+step*(i+.18),w=Math.max(.6,step*.64),y=base-bar;
+          const x=(g.left??8)*sx+step*(i+.18),w=Math.max(.6,step*.64),y=base-bar;
           add('rect',{x,y,width:w,height:bar,rx:Math.min(3,w/2,bar/2),fill:up?'url(#liquidUp)':'url(#liquidDown)','data-liquid-volume':v,'data-direction':up?'up':'down'});
           if(bar>1)add('ellipse',{cx:x+w/2,cy:y+Math.min(1,bar/2),rx:w*.45,ry:Math.min(1.7,bar/2),fill:up?'#b4ff55':'#438b32'});
         });
@@ -185,7 +187,7 @@
         let path = '', area = '', prev = false, first = null, last = null;
         seen.forEach((v, i) => {
           if (!Number.isFinite(v)) { prev = false; return; }
-          const x = 8 * sx + step * (i + 0.5), y = base - h * v / max;
+          const x = (g.left??8) * sx + step * (i + 0.5), y = base - h * v / max;
           path += (prev ? ' L' : ' M') + x + ' ' + y;
           area += (area ? ' L' : 'M') + x + ' ' + y;
           if (first === null) first = x;
