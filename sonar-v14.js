@@ -230,6 +230,18 @@ function createPlayer(options) {
       if (source.cleanup) source.cleanup();
     }
   }
+  function releaseNote(source) {
+    // Stop queued echoes before they can leak into the next radio briefing.
+    // Give a note that's already sounding a short tail to avoid a click.
+    try {
+      if (source.release && source.context.state === 'running') {
+        source.release();
+        return;
+      }
+      source.stop();
+    } catch {}
+    source.cleanup?.();
+  }
   function soundWanted() { return isPlaying() && !mute.checked; }
   function soundReady() { return audio?.state === 'running' && !audioNeedsReplacement; }
   function updateSoundControl() {
@@ -286,13 +298,22 @@ function createPlayer(options) {
       volume.gain.linearRampToValueAtTime(0, at + duration);
     }
     source.cleanup = () => disposeNote(source, volume);
+    source.release = () => {
+      const t = source.context.currentTime;
+      if (at > t) { source.stop(); source.cleanup(); return; }
+      const p = volume.gain;
+      if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t);
+      else { const v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); }
+      p.linearRampToValueAtTime(0, t + .012);
+      source.stop(t + .013);
+    };
     source.onended = source.cleanup;
     try { source.connect(volume).connect(audio.destination); liveNotes.add(source); source.start(at, 0, duration); }
     catch (error) { source.cleanup(); audioNeedsReplacement = true; updateSoundControl(); console.warn('Sonar audio scheduling failed', error); }
     return source;
   }
   function clearPulses() {
-    for (const source of activePulses) { try { source.stop(); } catch {} }
+    for (const source of activePulses) releaseNote(source);
     activePulses.clear(); pulsePhase = 1; pulseIndex = 0; lastPulseState = null; meterPulses = [];
   }
   function playPulses(bar, start, audible) {
@@ -550,6 +571,7 @@ function createPlayer(options) {
     if (!document.hidden && soundWanted()) { resetAudioClock(); void enableSound(); updateSoundControl(); }
   }
   function stop() {
+    for (const source of [...liveNotes]) if (!activePulses.has(source)) releaseNote(source);
     clearPulses();
     wallTimers.forEach(clearTimeout); wallTimers = []; onWall(null);
     cancelAnimationFrame(waveFrame); waveFrame = 0; meterClock = null;

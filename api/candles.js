@@ -1,3 +1,5 @@
+const {createGuard}=require('../lib/api-guard.cjs');
+const guard=createGuard({ttl:900000,maxKeys:30,maxLoads:40});
 // GET /api/candles?id=<coingecko id>&tf=1h|4h|1d
 // Candles for the chart, from CoinGecko, with trading volume per candle when available
 // (`volumes`, same length as `candles`, and `volumeKind`: daily or rolling24h). The key stays on the
@@ -77,12 +79,12 @@ module.exports = async function (req, res) {
   const key = process.env.COINGECKO_API_KEY;
   if (!key) return res.status(503).json({ error: 'Market provider not configured' });
   try {
-    const result = tf === '1d' ? await daily(id, key) : await intraday(id, tf, key);
-    Object.assign(result, await volumes(id, tf, key, result.candles));
+    const result = await guard.get(id+':'+tf,async()=>{const data=tf==='1d'?await daily(id,key):await intraday(id,tf,key);Object.assign(data,await volumes(id,tf,key,data.candles));return {...data,retrievedAt:new Date().toISOString()};});
     res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=120');
     return res.status(200).json({ id, source: 'CoinGecko', retrievedAt: new Date().toISOString(), timeframe: tf, aggregated: false, ...result });
   } catch (error) {
     // Only the status is passed on; the key is in a header and never in a message.
+    if(error.localLimit){res.setHeader('Retry-After','60');return res.status(429).json({error:'Temporarily busy'});}
     return res.status(502).json({ error: 'Historical data unavailable', providerStatus: error.providerStatus ?? error.status });
   }
 };

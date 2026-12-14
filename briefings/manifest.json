@@ -1,222 +1,188 @@
 {
   "SOL": {
     "file": "sol.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] All ten of our tracked currencies gained in this December seventh snapshot. Is Solana leading the pack?"
+        "text": "[relaxed, conversational, lower register] Solana's at $57.34, down about 1.1 percent over 24 hours. Most of the group went the other way."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Not quite. Solana gained about six percent, and four others did better. These are rolling twenty-four-hour readings from CoinGecko."
+        "text": "Seven of the ten tokens are up. Of the three that are down, only Raydium fell more than Solana."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] So a rising market puts those individual gains in perspective. This is market education, not investment advice."
+        "text": "[relaxed, conversational, lower register] We're comparing CoinGecko's rolling 24-hour snapshots throughout the show, not returns from completed trading sessions. This is for education, not financial advice."
       }
     ],
-    "reported_cost": "190",
-    "review_only": true
+    "reported_cost": "193",
+    "review_only": true,
+    "edition": "1"
   },
   "JUP": {
     "file": "jup.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Jupiter came third in our scan, up about nine and a half percent."
+        "text": "Jupiter leads the ten with a gain of just under 4 percent. That puts it a little over five percentage points ahead of Solana on this snapshot."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] And how does its trading activity compare with Solana?"
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Relative to market cap, about eight percent traded in dollar volume, versus nearly twelve percent for Solana. Stronger returns don't necessarily come with higher turnover."
+        "text": "[relaxed, conversational, lower register] Jito's only about half a percentage point behind Jupiter. After those two, nobody else in the group is up even 1 percent."
       }
     ],
-    "reported_cost": "147",
-    "review_only": true
+    "reported_cost": "134",
+    "review_only": true,
+    "edition": "1"
   },
   "BONK": {
     "file": "bonk.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Bonk topped our return rankings with a gain of nearly fourteen percent. Was it miles ahead?"
+        "text": "[relaxed, conversational, lower register] Bonk barely moved. It's up about three hundredths of a percent, the smallest move in either direction among the ten."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Not really. Raydium was less than one percentage point behind. Bonk's lead over Solana was much wider, about seven and a half percentage points."
+        "text": "Bonk and Raydium each recorded a little over $10 million in trading volume, but their returns look quite different. Raydium was down about 1.2 percent."
       }
     ],
-    "reported_cost": "122",
-    "review_only": true
+    "reported_cost": "136",
+    "review_only": true,
+    "edition": "1"
   },
   "RAY": {
     "file": "ray.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Here's a curious comparison. Raydium and Pyth are almost the same size by market cap."
-      },
-      {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Around three hundred and thirty million dollars each. But Raydium gained nearly thirteen percent, while Pyth gained about four."
+        "text": "Raydium comes in last on 24-hour returns, down 1.21 percent at $1.10."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Quite a gap for two markets of similar size."
+        "text": "[relaxed, conversational, lower register] Last sounds a little more dramatic than the gap actually is. Solana was down nearly as much."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Market cap alone doesn't explain price behavior."
+        "text": "Only about fourteen hundredths of a percentage point separated them. Those two were the only declines bigger than 1 percent."
       }
     ],
-    "reported_cost": "172",
-    "review_only": true
+    "reported_cost": "144",
+    "review_only": true,
+    "edition": "1"
   },
   "PYTH": {
     "file": "pyth.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Pyth had the lowest trading volume relative to market cap in our group."
-      },
-      {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Does that mean it was having an unusually quiet day?"
+        "text": "[relaxed, conversational, lower register] Pyth picked up just under half a percent, good for fourth place. Orca was close behind at 0.44 percent."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "We can't establish that from this scan. About seventeen million dollars traded against a cap of three hundred and thirty million. We'd need its own volume history to judge what's unusual."
+        "text": "Their trading volumes were close, too, around seven and a half million dollars each. What stands out is the difference in size: Pyth's market cap is more than five times Orca's."
       }
     ],
-    "reported_cost": "155",
-    "review_only": true
+    "reported_cost": "142",
+    "review_only": true,
+    "edition": "1"
   },
   "PENGU": {
     "file": "pengu.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Pengu is near the top of our trading activity comparison, but near the bottom for returns."
-      },
-      {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Second by volume relative to market cap, ninth by return. About fifty-one million dollars traded."
+        "text": "Pudgy Penguins posted about $36 million in trading volume. Only Solana and Jupiter recorded more in this group."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Does that mean lots of different people were trading?"
+        "text": "[relaxed, conversational, lower register] Third on volume and third on returns, with a gain of about nine tenths of a percent."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Not necessarily. Dollar volume doesn't tell us how many individual traders participated."
+        "text": "That volume was nearly 18 percent of its market cap. Only Drift had a higher turnover ratio."
       }
     ],
-    "reported_cost": "182",
-    "review_only": true
+    "reported_cost": "145",
+    "review_only": true,
+    "edition": "1"
   },
   "JTO": {
     "file": "jto.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] I wouldn't normally think to compare Jito with Bonk, but their trading volume relative to market cap is almost identical."
+        "text": "[relaxed, conversational, lower register] Jito's up about 3.5 percent. It came close to Jupiter's return, but on trading volume the two are nowhere near each other."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "About fourteen and a half percent each. Yet Bonk leads our return rankings and Jito comes last."
-      },
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Quite a difference."
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "And even last place gained over three percent in this snapshot."
+        "text": "Just under $10 million for Jito, against nearly $48 million for Jupiter. As a share of market cap, though, Jito's volume was higher: about 11.6 percent compared with Jupiter's 7.1 percent."
       }
     ],
-    "reported_cost": "169",
-    "review_only": true
+    "reported_cost": "155",
+    "review_only": true,
+    "edition": "1"
   },
   "ORCA": {
     "file": "orca.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Orca and Solana look fairly similar on our turnover measure."
+        "text": "Orca's gain of 0.44 percent puts it fifth out of ten on returns. Its trading volume relative to market cap ranks third."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] About twelve percent of market cap for each. Orca's price gain was smaller, though."
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "So similar relative trading activity, but different returns."
-      },
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Exactly. Neither measurement tells us the cause of that difference."
+        "text": "[relaxed, conversational, lower register] That's $7.7 million in volume against a market cap of about $62 million. So roughly one dollar traded for every eight dollars of market value."
       }
     ],
-    "reported_cost": "157",
-    "review_only": true
+    "reported_cost": "133",
+    "review_only": true,
+    "edition": "1"
   },
   "HNT": {
     "file": "hnt.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Of the four currencies ahead of Solana, Helium had the smallest dollar trading volume."
-      },
-      {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] How much are we talking?"
+        "text": "[relaxed, conversational, lower register] Helium's down about eight tenths of a percent, the mildest of the three declines in this snapshot."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "About two and a half million dollars. Its gain of just over eight percent put it fourth in our group."
-      },
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] An interesting reminder that dollar volume and return rankings aren't the same thing."
+        "text": "It had the lowest dollar volume of the ten, just over a million dollars. As a share of market cap, that works out to 2.8 percent, a little higher than Pyth's 2.3 percent."
       }
     ],
-    "reported_cost": "168",
-    "review_only": true
+    "reported_cost": "136",
+    "review_only": true,
+    "edition": "1"
   },
   "DRIFT": {
     "file": "drift.mp3",
-    "timestamp": "2026-12-07T09:45:54Z",
+    "timestamp": "2026-12-13T13:33:54+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Dusty, Drift has the lowest dollar trading volume in our entire scan."
+        "text": "[relaxed, conversational, lower register] Drift has the smallest market cap here, just over $5 million, and the highest turnover ratio by quite a margin."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "It does. But relative to its market cap, it actually has the highest turnover."
+        "text": "Its $1.4 million in trading volume comes to nearly 28 percent of market cap. Pudgy Penguins is next at about 18 percent."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[calm, relaxed, a little slower and lower] Lowest and highest at the same time?"
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Exactly. Almost two million dollars in trading against a market cap of roughly five and a half million. About thirty-five percent. That doesn't tell us how easily a trade could be filled."
+        "text": "[relaxed, conversational, lower register] The price move was much less notable. Drift finished the 24-hour snapshot up about two tenths of a percent."
       }
     ],
-    "reported_cost": "201",
-    "review_only": true
+    "reported_cost": "186",
+    "review_only": true,
+    "edition": "1"
   }
 }

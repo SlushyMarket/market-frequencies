@@ -1,3 +1,5 @@
+const {createGuard}=require('../lib/api-guard.cjs');
+const guard=createGuard({ttl:900000,maxKeys:1,maxLoads:2});
 // GET /api/radar
 // The whole Discovery Radar in one answer, built on the server from CoinGecko data:
 // - 180 daily candles per token, cleaned (lib/candles.mjs)
@@ -84,6 +86,7 @@ function compressionFor(t, lib) {
 
 module.exports = async function (req, res) {
   if (req.method !== 'GET') return res.status(405).end();
+  if(Object.keys(req.query||{}).length)return res.status(400).json({error:'Unexpected query parameters'});
   const key = process.env.COINGECKO_API_KEY;
   if (!key) return res.status(503).json({ error: 'Market provider not configured' });
 
@@ -94,6 +97,7 @@ module.exports = async function (req, res) {
   }
 
   try {
+    const body=await guard.get('radar',async()=>{
     const { createClient } = await import('../lib/coingecko.mjs');
     const { buildSnapshot } = await import('../lib/snapshot.mjs');
     const compressionLib = await import('../lib/compression.mjs');
@@ -106,10 +110,10 @@ module.exports = async function (req, res) {
 
     const scored = snapshot.tokens.filter((t) => t.unusual || t.performance.length).length;
     if (!snapshot.baseline.candles.length || scored === 0) {
-      return res.status(502).json({ error: 'Radar data unavailable', errors: snapshot.baseline.errors });
+      throw new Error('Radar data unavailable');
     }
 
-    const body = {
+    return {
       source: 'CoinGecko',
       attribution: snapshot.attribution,
       builtAt: snapshot.builtAt,
@@ -117,16 +121,19 @@ module.exports = async function (req, res) {
       baseline: slim(snapshot.baseline, true, compressionFor(snapshot.baseline, compressionLib)),
       tokens: snapshot.tokens.map((t) => slim(t, false, compressionFor(t, compressionLib))),
     };
+    });
     cached = { at: now, body };
     res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=600');
     return res.status(200).json(body);
   } catch (error) {
+    if(error.localLimit){res.setHeader('Retry-After','60');return res.status(429).json({error:'Temporarily busy'});}
     return res.status(502).json({ error: 'Radar data unavailable', providerStatus: error.status });
   }
 };
 
 // For tests: start from an empty cache.
 module.exports.reset = () => {
+  guard.reset();
   cached = null;
   metaCache = { at: 0, map: new Map() };
 };

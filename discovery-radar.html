@@ -898,6 +898,7 @@
     /* Market Frequencies integration (not part of the V154 design): the page sits inside the
        Discovery Radar card, which already carries the heading. */
     main { padding: 4px 0 6px; }
+    #stage .bubble, #stage .half[role="button"], #radarControls button { touch-action: manipulation; }
     .tile > small + b + small { display: block; margin-top: 4px; font-size: 12px; }
   </style>
   <style>
@@ -1555,7 +1556,16 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
     function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return "Historical turnover unavailable";const asOf=volumeHistory?.asOf;const stamp=asOf&&Number.isFinite(Date.parse(asOf))?new Date(asOf).toLocaleString():"";return (volumeFailed?"Saved · refresh unavailable":"Daily turnover snapshots")+(stamp?" · "+stamp:"");}
     async function loadVolumeHistory(){if(volumeLoading||Date.now()-volumeAttempt<30000)return;volumeAttempt=Date.now();volumeLoading=true;volumeFailed=false;present();try{const r=await fetch("/api/volume-history",{signal:AbortSignal.timeout(35000)});if(!r.ok)throw Error("Historical volume unavailable");const d=await r.json();if(!Array.isArray(d.rows))throw Error("Invalid historical volume");volumeHistory={at:Date.now(),asOf:d.asOf,rows:new Map(d.rows.map(row=>[row.id,row]))};}catch{volumeFailed=true}finally{volumeLoading=false;present()}}
-    function selectRadarAsset(symbol){selected=symbol;showDetail();window.dispatchEvent(new CustomEvent("mf:user-selection",{detail:symbol}))}
+    let detailFrame = null;
+    function selectRadarAsset(symbol) {
+      selected = symbol;
+      // Forward every tap in the gesture. Only the visual details can wait.
+      window.dispatchEvent(new CustomEvent("mf:user-selection", {detail: symbol, cancelable: true}));
+      if (detailFrame === null) detailFrame = requestAnimationFrame(() => {
+        detailFrame = null;
+        showDetail();
+      });
+    }
     function draw() {
       nav("views", ["Spectrum", "Orbit"], view, (x) => {
         view = x;
@@ -1570,8 +1580,13 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         period = x;
         chooseMarket();
       });
-      let list = data.filter((a) => a.n !== "SOL" && val(a) != null),
-        max = Math.max(1, ...list.map((a) => Math.abs(val(a))));
+      let list = data.filter((a) => a.n !== "SOL" && Number.isFinite(val(a)));
+      const volumeSpectrum=view==="Spectrum"&&!snapshot&&metric==="Volume activity";
+      const turnoverValues=volumeSpectrum?list.map(val).sort((a,b)=>a-b):[];
+      const mid=Math.floor(turnoverValues.length/2);
+      const benchmark=turnoverValues.length?(turnoverValues.length%2?turnoverValues[mid]:(turnoverValues[mid-1]+turnoverValues[mid])/2):0;
+      const spectrumValue=a=>val(a)-(volumeSpectrum?benchmark:0);
+      const max=Math.max(volumeSpectrum?0.000001:1,...list.map(a=>Math.abs(spectrumValue(a))));
       let stage = $("stage");
       stage.classList.toggle("paused", paused);
       stage.classList.toggle("orbit-view", view !== "Spectrum");
@@ -1587,10 +1602,12 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       } else if (view === "Spectrum") {
         stage.innerHTML =
           '<div class="heads"><span class="pink">UNDERPERFORM</span><span class="cyan">OUTPERFORM</span></div><div class="bars"><div class="axis" aria-hidden="true"></div></div><div class="zero-label">0</div>';
-        if (metric !== "vs SOL")
-          stage.querySelector(".heads").innerHTML = "<span>LOWER ACTIVITY</span><span>HIGHER ACTIVITY</span>";
-        let neg = list.filter((a) => val(a) < 0).sort((a, b) => val(a) - val(b)),
-          pos = list.filter((a) => val(a) >= 0).sort((a, b) => val(b) - val(a));
+        if(volumeSpectrum){
+          stage.querySelector(".heads").innerHTML="<span>BELOW MEDIAN</span><span>AT / ABOVE MEDIAN</span>";
+          stage.querySelector(".zero-label").textContent="Token median: "+fmtVolume(benchmark)+" · bars show deviation";
+        }
+        let neg=list.filter(a=>spectrumValue(a)<0).sort((a,b)=>spectrumValue(a)-spectrumValue(b)),
+          pos=list.filter(a=>spectrumValue(a)>=0).sort((a,b)=>spectrumValue(b)-spectrumValue(a));
         for (let i = 0; i < Math.max(neg.length, pos.length); i++) {
           let row = document.createElement("div");
           row.className = "pair";
@@ -1601,7 +1618,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
               h.style.setProperty("--offset", -((i * 3.7 + k * 5.1) % 16) + "s");
               h.innerHTML =
                 '<div class="bar" style="width:' +
-                (Math.abs(val(a)) / max) * 55 +
+                (Math.abs(spectrumValue(a)) / max) * 55 +
                 '%"></div><span class="tag ' +
                 (k ? "cyan" : "pink") +
                 '">' +
@@ -1610,6 +1627,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
                 " " +
                 (a.n === "SOL" ? "Benchmark" : fmtRadar(val(a))) +
                 "</span>";
+              if(volumeSpectrum)h.title=a.n+" · turnover "+fmtVolume(val(a))+" · "+(spectrumValue(a)>=0?"+":"")+spectrumValue(a).toFixed(2)+" percentage points vs token median";
               h.tabIndex = 0;
               h.setAttribute("role", "button");
               h.onclick = () => {
@@ -1672,10 +1690,12 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           b.setAttribute("aria-pressed", String(selected === a.n));
           b.onclick = () => {
             selectRadarAsset(a.n);
-            for (const token of o.querySelectorAll(".bubble")) {
-              token.classList.toggle("selected", token === b);
-              token.setAttribute("aria-pressed", String(token === b));
-            }
+            const previous = o.querySelector(".bubble.selected");
+            if (previous === b) return;
+            previous?.classList.remove("selected");
+            previous?.setAttribute("aria-pressed", "false");
+            b.classList.add("selected");
+            b.setAttribute("aria-pressed", "true");
           };
         }
         let sol = data.find((a) => a.n === "SOL");
@@ -1875,7 +1895,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       const post = (message) => host?.postMessage(message, location.origin);
       const money = (v) => (Number.isFinite(v) ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 }).format(v) : "—");
       let onchain = {};
-      window.addEventListener("mf:user-selection",event=>{if(data.some(a=>a.n===event.detail))post({type:"mf:select",symbol:event.detail})});
+      window.addEventListener("mf:user-selection",event=>{if(!event.defaultPrevented&&data.some(a=>a.n===event.detail))post({type:"mf:select",symbol:event.detail})});
 
       function tile(label, value, note, tone) {
         const box = document.createElement("div");
@@ -1932,7 +1952,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
           onchain = m.rows;
           showDetail();
         } else if (m.type === "mf:selected" && data.some((a) => a.n === m.symbol)) {
-          if (selected === m.symbol) return showDetail();
+          if (selected === m.symbol) return;
           selected = m.symbol;
           for (const b of document.querySelectorAll(".bubble")) {
             b.classList.toggle("selected", b.dataset.asset === selected);
