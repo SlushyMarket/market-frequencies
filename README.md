@@ -8,7 +8,9 @@ Built for the CoinGecko × Superteam Long Tail Hackathon 2026 — Analytics, Dat
 
 **[Open Market Frequencies — public live application](https://market-frequencies.vercel.app/)**
 
-The link above is the official application for judges and visitors. No wallet or Vercel account is required. The public production build and the V37 release candidate are maintained separately. This README describes the production foundation and subsequent hackathon development; candidate-only features are identified below.
+**[Open V37 — public hackathon release candidate](https://market-frequencies-v37-judges.vercel.app/)**
+
+Both links are accessible to judges and visitors without a wallet or Vercel account. V37 is the newer candidate for judging; the original live application is available as a stable fallback. The public production build and the V37 release candidate are maintained separately. This README describes the production foundation and subsequent hackathon development; candidate-only features are identified below.
 
 [Release-candidate source and documentation](https://github.com/SlushyMarket/market-frequencies/tree/preview-release-fixes-v37-6b65af6)
 
@@ -167,7 +169,7 @@ Tests cover data normalization, compression, onchain interpretation, API behavio
 
 Automated tests and successful builds do not establish uninterrupted live API availability, actual audio pronunciation or complete browser compatibility. Final checks include Safari on iPhone/iPad/Mac, desktop keyboard and mouse controls, live provider data and recorded audio.
 
-The public production code includes merged PRs #14 and #15; V37 remains a separate preview candidate. The official public URL above is the recommended entry point for judges.
+The public production code includes merged PRs #14 and #15; V37 remains a separate preview candidate. The V37 public judging URL above is the recommended entry point for evaluating the newer features; the stable production URL remains available.
 
 ## Hackathon Development
 
