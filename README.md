@@ -1,22 +1,25 @@
-Market Frequencies
+# Market Frequencies
 
-A Solana ecosystem radar you can see and hear.
+**A Solana ecosystem radar you can see and hear.**
 
-By SlushyMarkets, in collaboration with Nimia Studio.
+By **SlushyMarkets**, in collaboration with **Nimia Studio**.
 
 Built for the CoinGecko × Superteam Long Tail Hackathon 2026 — Analytics, Data & Media.
 
-"Live Application" (https://market-frequencies.vercel.app)
+- [Live application](https://market-frequencies.vercel.app)
+- [V37 release-candidate preview](https://market-frequencies-4tgo0qh47-slushy-markets-1e08f667.vercel.app/) (Vercel authentication may be required)
 
-Overview
+This README documents the V37 release candidate. The production application is maintained separately; not all candidate features are in production yet.
+
+## Overview
 
 Market Frequencies combines ecosystem discovery, interactive charting, market sonification, onchain analytics and audio briefings into one responsive market intelligence platform.
 
 Discover market behavior, investigate it visually and hear it through sound.
 
-Core Features
+## Core Features
 
-Discovery Radar
+### Discovery Radar
 
 - Ten assets: SOL, JUP, BONK, RAY, PYTH, PENGU, JTO, ORCA, HNT and DRIFT.
 - Relative performance against SOL across 24H, 7D and 30D.
@@ -24,34 +27,64 @@ Discovery Radar
 - Electric Tendrils, Sideways Energy Vortex and Solar Tempest.
 - Turnover-driven gas cores and compression-driven breathing animations.
 
-Chart Labs
+### Chart Labs — Interactive Market Sonification
 
-- Interactive 1H, 4H and 1D candlestick charts.
-- Joystick navigation, drawing tools and indicators.
-- Synchronized volume and historical audio replay.
+Chart Labs combines responsive cryptocurrency charting with interactive auditory exploration on phones, tablets and desktop computers.
 
-Compression Sonar V14
+- **Historical candles:** Interactive 1H, 4H and 1D candlestick charts powered by CoinGecko.
+- **Adaptive joystick:** One-finger navigation, automatic candle centering and zoom on touch, variable acceleration, and simultaneous horizontal panning and zooming.
+- **Fluid navigation:** Fractional candle positioning, pinch gestures, momentum scrolling, bounded joystick coasting and elastic feedback at chart boundaries. Glide behavior depends on gesture, available history and device performance.
+- **Future chart space:** Pan beyond the latest candle and extend drawings without fabricating future candles, prices or volume.
+- **Interactive minimap:** An optional synchronized overview of loaded history; tap, drag or pinch the overview to navigate the main chart. The minimap stacks below the main chart when volume or Compression Sonar is enabled.
+- **Audio scrubbing (experimental):** Enable under Indicators to hear Sonar-inspired cues and daily Volume Aftershock accents while navigating historical candles. Sound follows the central playhead; empty future space stays silent. Active Radio playback takes priority over scrubbing.
+- **Event navigation:** Jump to detected compression starts, breakouts and volume shocks within loaded history.
+- **Volume Aftershock:** Optional daily-volume visualization with neon plasma towers, adjustable smoothing and an intensity level from 1 to 15.
+- **Drawing and desktop controls:** Trend lines, free-moving crosshair, mouse navigation and arrow-key controls.
+- **Responsive layouts:** Natural sizing, optional 16:9 aspect ratio, immersive chart mode and a subtle electric-lime grid.
 
-Transforms market compression, expansion and persistence into coordinated visual and audible information.
+#### Quick controls
 
-Slushy Radio
+| Control | Action |
+| --- | --- |
+| Joystick | Press a candle to focus, then move your finger to pan or zoom; diagonal movement combines both |
+| Pinch mode | Drag to pan; pinch to zoom |
+| Left / right arrow | Move toward older / newer candles |
+| Up / down arrow | Zoom in / out |
+| Shift + left / right | Faster keyboard navigation |
+| Home / End | Oldest available history / latest candles |
+| Indicators | Enable minimap, volume, Compression Sonar or experimental audio scrubbing |
+
+Rather than treating sound only as a notification system, Market Frequencies integrates it into the exploration of market behavior.
+
+### Compression Sonar V14
+
+Transforms market compression, expansion and persistence into coordinated visual and audible information. Historical replay reveals successive candles with four empty spaces ahead of the active candle. The replay is separate from manual audio scrubbing; future candle data is not drawn in those empty spaces.
+
+### Slushy Radio
 
 Slushy and Dusty deliver recorded, data-driven audio briefings about individual Solana ecosystem assets.
 
-CoinGecko Integration
+- Dedicated cryptocurrency selector, previous/next station controls, playback progress, mute and transcripts.
+- Recorded briefings are dated snapshots, not live commentary. Device-generated speech is an optional alternative.
+- Radio can continue playing during ordinary chart navigation. Audio scrubbing yields to an active briefing; explicitly starting Sonar replay switches the audio experience.
+- Daily generation and publishing are scheduled through GitHub Actions. The publishing workflow checks the Pacific-time schedule, validates scripts, checks for duplicate batches, and validates generated audio before publishing a complete batch.
+- The daily generator on `radio-daily-release` includes a speech-only pronunciation correction for PYTH while preserving the original spelling in transcripts. Newly synthesized audio still requires listening verification; existing recordings are not retroactively corrected.
+
+## CoinGecko Integration
 
 CoinGecko powers the application's market data and analytical features through its Pro API.
 
-Endpoint| Purpose
-"/coins/markets"| Prices, returns, volume and capitalization
-"/coins/{id}/ohlc"| Historical candles and compression
-"/coins/{id}/market_chart"| Volume and historical turnover
-"/coins/{id}"| Token metadata and Solana mints
-"/onchain/networks/solana/tokens/{mint}"| Solana DEX activity
+| Endpoint | Purpose |
+| --- | --- |
+| `/coins/markets` | Prices, returns, volume and capitalization |
+| `/coins/{id}/ohlc` | Historical candles and compression |
+| `/coins/{id}/market_chart` | Volume and historical turnover |
+| `/coins/{id}` | Token metadata and Solana mints |
+| `/onchain/networks/solana/tokens/{mint}` | Solana DEX activity |
 
 Requests are authenticated server-side and cached. Missing observations are not fabricated.
 
-Data Methodology
+## Data Methodology
 
 Radar performance is calculated from the token's USD growth factor divided by SOL's USD growth factor, minus one. Historical snapshot analytics separately calculate percentage-point differences.
 
@@ -59,12 +92,14 @@ Volume activity measures trading volume relative to market capitalization. Longe
 
 Chart Labs distinguishes between:
 
-- 1D: completed UTC daily volume, displayed as bars.
-- 1H and 4H: rolling 24-hour volume, displayed as a line rather than incorrectly labeled per-candle volume.
+- **1D:** Completed UTC daily volume, displayed as bars by default or as Volume Aftershock.
+- **1H and 4H:** Rolling 24-hour volume, displayed as a line rather than incorrectly labeled per-candle volume. Volume Aftershock is daily-only.
 
-Visual amplification never changes actual returns or rankings.
+Volume Aftershock uses a trailing 30-day volume baseline, positive excess above that baseline and a decaying contribution from up to 13 observations (decay factor 0.8). Adjustable exponential smoothing (1–40 candles, default 10) produces a separate intensity curve and level from 1 to 15. Missing observations leave gaps; smoothing does not change the raw tower heights.
 
-Solana Integration
+Visual amplification never changes actual returns or rankings. Indicator readings are descriptive, not predictions or claims of trading profitability.
+
+## Solana Integration
 
 Market Frequencies retrieves real Solana token metadata and decentralized exchange activity through CoinGecko's onchain API.
 
@@ -74,7 +109,7 @@ Buy and sell counts account for base-token and quote-token relationships. Potent
 
 Market Frequencies is a read-only analytics platform and does not require wallet access or transaction execution.
 
-Getting Started
+## Getting Started
 
 Requirements:
 
@@ -82,67 +117,87 @@ Requirements:
 - CoinGecko Pro API key
 - Vercel CLI
 
+```sh
 git clone https://github.com/SlushyMarket/market-frequencies.git
 cd market-frequencies
 cp .env.example .env.local
+```
 
-Configure ".env.local":
+Configure `.env.local`:
 
+```dotenv
 COINGECKO_API_KEY=your_api_key
+```
 
 Run locally:
 
+```sh
 npx vercel dev
+```
 
 Run automated tests:
 
+```sh
 npm test
+```
 
-Prerecorded audio works without additional credentials. Briefing generation workflows use OpenAI and ElevenLabs credentials stored as GitHub Actions secrets.
+Prerecorded audio works without additional credentials. Audio production is supported by OpenAI and ElevenLabs; the scheduled daily generator uses CoinGecko and ElevenLabs credentials stored as GitHub Actions secrets.
 
 Never commit actual API keys.
 
-Architecture
+## Architecture
 
-- Frontend: HTML, CSS, JavaScript and browser audio.
+- Frontend: HTML, CSS, JavaScript, responsive SVG charts and browser audio.
 - Backend: Vercel serverless functions.
 - Data: CoinGecko Pro and Solana onchain endpoints.
-- Analytics: Node.js modules for market normalization, relative performance, compression and volume.
-- Media: Recorded briefings and automated editorial workflows.
+- Analytics: Modules for market normalization, relative performance, compression and volume.
+- Navigation: Shared viewport, joystick, momentum and boundary calculations with dedicated regression tests.
+- Media: Recorded briefings, browser audio playback and automated editorial workflows.
 
-Testing
+## Testing and Release Status
 
-- 37/37 automated tests passed in PR #15.
-- Chromium regression checks passed at mobile portrait, landscape and desktop viewport sizes using synthetic provider responses.
+- Earlier production baseline: 37/37 automated tests reported passing in PR #15.
+- V37 release candidate: 94/94 automated tests reported passing before this documentation update; the Vercel preview build is ready.
+- Earlier Chromium regression checks passed at mobile portrait, landscape and desktop viewport sizes using synthetic provider responses.
 - Separate Stability QA workflows recorded successful runs.
-- Production build includes merged PRs #14 and #15.
+- Development builds have received hands-on Android and iPad feedback; final V37 cross-device acceptance testing remains in progress.
 
-Tests cover data normalization, compression, onchain interpretation, API behavior and volume alignment. Simulated-provider tests do not guarantee uninterrupted live API availability.
+Tests cover data normalization, compression, onchain interpretation, API behavior, volume alignment, Aftershock calculations, viewport navigation, replay spacing, elastic boundaries, radio switching, audio-scrub arbitration and minimap layout.
 
-Hackathon Development
+Automated tests and successful builds do not establish uninterrupted live API availability, actual audio pronunciation or complete browser compatibility. Final checks include Safari on iPhone/iPad/Mac, desktop keyboard and mouse controls, live provider data and recorded audio.
+
+The production build includes merged PRs #14 and #15; V37 remains a separate preview candidate.
+
+## Hackathon Development
 
 Market Frequencies development began on December 6, 2026.
 
-Built during the hackathon:
+### Built or substantially extended during the hackathon
 
-- Discovery Radar and its data-driven visualizations.
-- CoinGecko and Solana onchain integrations.
-- SOL-relative analytics and turnover measurements.
-- Compression-driven radar animations.
-- Chart volume integration.
-- Token-specific audio briefing integration.
+- Discovery Radar and its data-driven Orbit and Spectrum visualizations.
+- CoinGecko Pro and Solana onchain integrations for the ten-asset ecosystem.
+- SOL-relative analytics, turnover measurements and compression-driven radar animations.
+- Chart Labs integration with CoinGecko historical candles and volume, including daily versus rolling 24-hour volume handling.
+- Integration of Volume Aftershock into Chart Labs, with daily smoothing and intensity visualization.
+- Expanded adaptive joystick interaction, touch-to-focus navigation, diagonal pan and zoom, continuous panning, momentum and elastic boundary feedback.
+- Interactive historical minimap, future chart space, responsive chart modes and desktop keyboard navigation.
+- Experimental audio scrubbing and event navigation across historical market behavior.
+- Compression Sonar integration with Chart Labs and revised replay layout.
+- Token-specific audio briefing integration, station selection, playback reliability improvements and scheduled daily publishing.
+- Automated regression coverage and iterative Android/iPad testing.
 
-Pre-existing SlushyMarkets technology:
+### Pre-existing SlushyMarkets technology
 
-- Compression Sonar V14.
-- Earlier Chart Lab functionality.
+- Compression Sonar V14 and its underlying sound and compression concepts.
+- Earlier Chart Lab functionality and chart-navigation foundations.
 - Slushy Radio presenters and voices.
+- Earlier market sonification research and indicator concepts, including Volume Aftershock.
 
-Market Frequencies combines these foundations with new ecosystem analytics and an original integrated interface.
+Market Frequencies combines these foundations with new ecosystem analytics, an original integrated interface and substantial interaction, data and audio improvements developed during the hackathon. The distinction is between the earlier analytical concepts and their new implementation or integration in Market Frequencies.
 
-Attribution
+## Attribution
 
-Market data provided by "CoinGecko" (https://www.coingecko.com/).
+Market data provided by [CoinGecko](https://www.coingecko.com/).
 
 Solana onchain data accessed through CoinGecko.
 
