@@ -33,6 +33,7 @@ Chart Labs combines responsive cryptocurrency charting with interactive auditory
 
 - **Historical candles:** Interactive 1H, 4H and 1D candlestick charts powered by CoinGecko.
 - **Adaptive joystick:** One-finger navigation, automatic candle centering and zoom on touch, variable acceleration, and simultaneous horizontal panning and zooming.
+- **Turbo / Normal joystick speed:** Open Navigation settings (gear icon), select Joystick and toggle Turbo for faster travel and zoom across loaded history, or Normal for more gradual control. Turbo is enabled by default for new users; the selected preference is saved locally. V37 refines the response curve and speed relative to the earlier joystick implementation.
 - **Fluid navigation:** Fractional candle positioning, pinch gestures, momentum scrolling, bounded joystick coasting and elastic feedback at chart boundaries. Glide behavior depends on gesture, available history and device performance.
 - **Future chart space:** Pan beyond the latest candle and extend drawings without fabricating future candles, prices or volume.
 - **Interactive minimap:** An optional synchronized overview of loaded history; tap, drag or pinch the overview to navigate the main chart. The minimap stacks below the main chart when volume or Compression Sonar is enabled.
@@ -47,6 +48,7 @@ Chart Labs combines responsive cryptocurrency charting with interactive auditory
 | Control | Action |
 | --- | --- |
 | Joystick | Press a candle to focus, then move your finger to pan or zoom; diagonal movement combines both |
+| Navigation settings → Joystick → Turbo / Normal | Switch between accelerated and gradual joystick response |
 | Pinch mode | Drag to pan; pinch to zoom |
 | Left / right arrow | Move toward older / newer candles |
 | Up / down arrow | Zoom in / out |
@@ -164,7 +166,7 @@ Never commit actual API keys.
 
 Tests cover data normalization, compression, onchain interpretation, API behavior, volume alignment, Aftershock calculations, viewport navigation, replay spacing, elastic boundaries, radio switching, audio-scrub arbitration and minimap layout.
 
-Automated tests and successful builds do not establish uninterrupted live API availability, actual audio pronunciation or complete browser compatibility. Final checks include Safari on iPhone/iPad/Mac, desktop keyboard and mouse controls, live provider data and recorded audio.
+Automated tests and successful builds do not establish uninterrupted live API availability, actual audio pronunciation or complete browser compatibility. Final checks include Safari on iPhone/iPad/Mac, Turbo and Normal joystick behavior and preference persistence, desktop keyboard and mouse controls, live provider data and recorded audio.
 
 The production build includes merged PRs #14 and #15; V37 remains a separate preview candidate.
 
@@ -179,7 +181,7 @@ Market Frequencies development began on December 6, 2026.
 - SOL-relative analytics, turnover measurements and compression-driven radar animations.
 - Chart Labs integration with CoinGecko historical candles and volume, including daily versus rolling 24-hour volume handling.
 - Integration of Volume Aftershock into Chart Labs, with daily smoothing and intensity visualization.
-- Expanded adaptive joystick interaction, touch-to-focus navigation, diagonal pan and zoom, continuous panning, momentum and elastic boundary feedback.
+- Expanded adaptive joystick interaction, refined Turbo/Normal acceleration and speed controls, touch-to-focus navigation, diagonal pan and zoom, continuous panning, momentum and elastic boundary feedback.
 - Interactive historical minimap, future chart space, responsive chart modes and desktop keyboard navigation.
 - Experimental audio scrubbing and event navigation across historical market behavior.
 - Compression Sonar integration with Chart Labs and revised replay layout.
