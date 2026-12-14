@@ -4,7 +4,7 @@
 
 By **SlushyMarkets**, in collaboration with **Nimia Studio**.
 
-Built for the CoinGecko × Superteam Long Tail Hackathon 2026 — Analytics, Data & Media.
+Built for the CoinGecko × Superteam Long Tail Hackathon 2026, Analytics, Data & Media track.
 
 **[Open Market Frequencies: live application](https://market-frequencies.vercel.app/)**
 
@@ -35,13 +35,13 @@ Discover market behavior, investigate it visually and hear it through sound.
 | --- | --- |
 | Blue/cyan versus crimson/magenta edges | Outperformance versus underperformance against SOL, respectively |
 | Corona reach and strength | Absolute magnitude of SOL-relative performance, regardless of direction |
-| Gas-core shade in Orbit volume view | Trading volume divided by market capitalization, on a fixed 0–50% scale; shade saturates at 50% and above |
+| Gas-core shade in Orbit volume view | Trading volume divided by market capitalization, on a fixed 0 to 50% scale; shade saturates at 50% and above |
 | Sphere breathing | Daily Compression Sonar state, independent of the selected return or turnover period |
 | SOL violet | The benchmark asset |
 
-The three corona styles — Electric Tendrils, Sideways Energy Vortex and Solar Tempest — rotate through a three-day UTC cycle. Certain styles amplify magnitude visually for readability, but exact values, rankings and positions are unchanged. The style of the day is decorative, not a signal. Gas footprint is fixed relative to the sphere; shade, not footprint, encodes turnover. Spectrum offers an alternative comparative presentation. None of these descriptive encodings predicts future returns.
+The three corona styles (Electric Tendrils, Sideways Energy Vortex and Solar Tempest) rotate through a three-day UTC cycle. Certain styles amplify magnitude visually for readability, but exact values, rankings and positions are unchanged. The style of the day is decorative, not a signal. Gas footprint is fixed relative to the sphere; shade, not footprint, encodes turnover. Spectrum offers an alternative comparative presentation. None of these descriptive encodings predicts future returns.
 
-### Chart Labs — Interactive Market Sonification
+### Chart Labs: Interactive Market Sonification
 
 Chart Labs combines responsive cryptocurrency charting with interactive auditory exploration on phones, tablets and desktop computers. The public application includes historical candles (1H, 4H and 1D), chart navigation with Turbo/Normal joystick speed settings, drawing tools, indicators, synchronized volume and historical audio replay.
 
@@ -118,7 +118,7 @@ Use the [live application](https://market-frequencies.vercel.app/).
 
 Data varies with provider availability and market conditions; a particular breakout or unusually large daily move is not guaranteed at the time of judging.
 
-## CoinGecko Integration
+## How CoinGecko API is used
 
 CoinGecko powers the application's market data and analytical features through its Pro API.
 
@@ -143,11 +143,11 @@ Chart Labs distinguishes between:
 - **1D:** Completed UTC daily volume, displayed as bars by default, with the optional Volume Aftershock visualization.
 - **1H and 4H:** Rolling 24-hour volume, displayed as a line rather than incorrectly labeled per-candle volume. Volume Aftershock is daily-only.
 
-Volume Aftershock uses a trailing 30-day volume baseline, positive excess above that baseline and a decaying contribution from up to 13 observations (decay factor 0.8). Adjustable exponential smoothing (1–40 candles, default 10) produces a separate intensity curve and level from 1 to 15. Missing observations leave gaps; smoothing does not change the raw tower heights.
+Volume Aftershock uses a trailing 30-day volume baseline, positive excess above that baseline and a decaying contribution from up to 13 observations (decay factor 0.8). Adjustable exponential smoothing (1 to 40 candles, default 10) produces a separate intensity curve and level from 1 to 15. Missing observations leave gaps; smoothing does not change the raw tower heights.
 
 Visual amplification never changes actual returns or rankings. Indicator readings are descriptive, not predictions or claims of trading profitability.
 
-## Solana Integration
+## How Solana is used
 
 Market Frequencies retrieves real Solana token metadata and decentralized exchange activity through CoinGecko's onchain API.
 
@@ -249,7 +249,7 @@ Market Frequencies combines these foundations with new ecosystem analytics, an o
 
 Market data provided by [CoinGecko](https://www.coingecko.com/).
 
-Solana onchain data accessed through CoinGecko.
+Solana onchain data provided by [GeckoTerminal](https://www.geckoterminal.com/), accessed through the CoinGecko API.
 
 Audio production supported by OpenAI and ElevenLabs.
 
