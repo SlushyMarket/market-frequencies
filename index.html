@@ -406,7 +406,7 @@ body.prototype-ui #radioDesk .options input[type=checkbox]{width:22px;height:22p
 <div class="radioTransport"><button id="dockPrev" aria-label="Previous briefing" title="Previous briefing"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h3v16H4Zm16 0L8 12l12 8Z"/></svg></button><button id="dockPlay" aria-label="Play Slushy Radio" title="Play Slushy Radio"><svg class="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 3 15 9-15 9Z"/></svg><svg class="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M5 3h5v18H5Zm9 0h5v18h-5Z"/></svg></button><button id="dockNext" aria-label="Next briefing" title="Next briefing"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 4h3v16h-3ZM4 4l12 8-12 8Z"/></svg></button><button id="dockMute" aria-label="Mute radio" title="Mute radio" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Zm13-1a7 7 0 0 1 0 8m3-12a12 12 0 0 1 0 16"/></svg></button></div>
 <div class="dockProgress"><input id="progress" type="range" min="0" max="1" step="0.001" value="0" disabled aria-label="Briefing playback position"><small id="elapsed">Ready</small></div><p id="playing" role="status">Ready</p><strong id="dockAsset" hidden>SOL</strong><button id="dockPause" hidden>Pause</button><button id="dockStop" hidden>Stop</button>
 </section>
-<section id="radioDesk"><label class="radioStationPicker" for="radioAssetSelect"><span>Cryptocurrency</span><select id="radioAssetSelect" aria-label="Choose cryptocurrency to listen to"></select></label><div class="eyebrow" hidden>Slushy Radio</div><strong id="radioTitle" hidden>Market briefing</strong><div id="recorded" hidden></div><audio id="authentic" preload="none"></audio><details><summary>Transcript &amp; source details</summary><p id="brief"></p><div id="dialogue"></div></details><details><summary>Radio settings</summary><label>Audio source <select id="source"><option value="recorded">Recorded presenters</option><option value="device">Current snapshot · device voices</option></select></label><div class="options"><label><input type="checkbox" id="autoTune" checked> Play on asset change</label><label><input type="checkbox" id="continuous"> Continuous radio</label><select id="order" aria-label="Discovery order"><option value="sequence">Ecosystem order</option><option value="relative">Most unusual first</option></select><label><input type="checkbox" id="tones"> Tuning sound</label></div><small>Recorded briefings are dated snapshots.</small></details><div hidden><button id="listen">Listen</button><button id="pause">Pause</button><button id="stop">Stop</button></div></section>
+<section id="radioDesk"><div class="stationConsole" hidden id="stationConsole"><div class="stationConsoleHead"><div><span class="stationKicker">S L U S H Y  /  R A D I O</span><h3>Choose your frequency</h3></div><span class="stationCount">10 stations</span></div><div class="stationNow"><div class="stationSignal" aria-hidden="true">◉</div><div><strong id="stationNowName">Solana · SOL</strong><small id="stationNowDate">Recorded market briefing</small></div><div class="stationHosts"><span>SLUSHY</span><span>DUSTY</span></div></div><div id="stationGrid" class="stationGrid" role="group" aria-label="Radio stations"></div></div><label class="radioStationPicker" for="radioAssetSelect"><span>Cryptocurrency</span><select id="radioAssetSelect" aria-label="Choose cryptocurrency to listen to"></select></label><div class="eyebrow" hidden>Slushy Radio</div><strong id="radioTitle" hidden>Market briefing</strong><div id="recorded" hidden></div><audio id="authentic" preload="none"></audio><details><summary>Transcript &amp; source details</summary><p id="brief"></p><div id="dialogue"></div></details><details><summary>Radio settings</summary><label>Audio source <select id="source"><option value="recorded">Recorded presenters</option><option value="device">Current snapshot · device voices</option></select></label><div class="options"><label><input type="checkbox" id="autoTune" checked> Play on asset change</label><label><input type="checkbox" id="continuous"> Continuous radio</label><select id="order" aria-label="Discovery order"><option value="sequence">Ecosystem order</option><option value="relative">Most unusual first</option></select><label><input type="checkbox" id="tones"> Tuning sound</label></div><small>Recorded briefings are dated snapshots.</small></details><div hidden><button id="listen">Listen</button><button id="pause">Pause</button><button id="stop">Stop</button></div></section>
 <footer>Market data provided by <a href="https://www.coingecko.com/?utm_source=market-frequencies&amp;utm_medium=referral">CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=market-frequencies&amp;utm_medium=referral">GeckoTerminal</a>. USD. Educational prototype. Market and chart snapshots may differ in time.</footer>
 </main>
 <button type="button" id="radioRetry" hidden></button>
@@ -973,4 +973,41 @@ new MutationObserver(()=>{if(document.body.dataset.view!=='chartSection'||docume
   if(view==='chartSection')requestAnimationFrame(focusChart);
 })();
 </script>
-</body></html>
+<style id="radioConsoleV40">
+body.prototype-ui #radioDesk{background:#080d10;border-color:#273a33;border-radius:16px;padding:clamp(9px,1.5vw,18px)}
+.stationConsole{max-width:980px;margin:auto;display:grid;gap:10px}
+.stationConsoleHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stationKicker{color:#aaff36;font:700 9px system-ui;letter-spacing:.12em}
+.stationConsoleHead h3{margin:3px 0 0;font-size:clamp(15px,2.2vw,24px);line-height:1.1;color:#f5fff0}
+.stationCount{color:#96aa9c;font-size:11px;white-space:nowrap}
+.stationNow{display:flex;align-items:center;gap:10px;min-width:0;background:linear-gradient(105deg,#17251b,#10131f);border:1px solid #3c6040;border-radius:12px;padding:10px}
+.stationSignal{display:grid;place-items:center;flex:none;width:33px;height:33px;border:1px solid #8cff28;border-radius:50%;color:#aaff36;font-size:22px;box-shadow:0 0 14px #94ff2225}
+.stationNow>div:nth-child(2){min-width:0;flex:1}
+.stationNow strong,.stationNow small{display:block;overflow-wrap:anywhere}
+.stationNow strong{font-size:14px;color:#eaffd3}
+.stationNow small{font-size:10px;color:#a6b9a9;line-height:1.35;margin-top:3px}
+.stationHosts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;font:700 9px system-ui}
+.stationHosts span{border:1px solid #48553d;border-radius:5px;padding:4px;color:#b8ff72}
+.stationHosts span+span{color:#d6b2ff;border-color:#57446a}
+.stationGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+body.prototype-ui #radioDesk .stationGrid button{display:flex;align-items:center;gap:8px;text-align:left;min-height:56px;min-width:0;padding:7px 9px;border:1px solid #263c33;background:#0d1718;color:#e4f0e5;border-radius:10px;box-shadow:none}
+.stationGrid button .stationGlyph{display:grid;place-items:center;flex:none;width:23px;height:23px;border:1px solid #3d534a;border-radius:50%;font-size:11px;color:#b7d1c5}
+.stationGrid button .stationText{min-width:0}
+.stationGrid button b,.stationGrid button small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stationGrid button b{font-size:13px}
+.stationGrid button small{color:#9baea4;font-size:10px;font-weight:400}
+body.prototype-ui #radioDesk .stationGrid button[aria-pressed="true"]{border-color:#aaff36;background:#1b2e16;color:#dfff9d;box-shadow:inset 0 0 12px #aaff3610}
+.stationGrid button[aria-pressed="true"] .stationGlyph{border-color:#aaff36;color:#aaff36}
+body.prototype-ui[data-view="radioDesk"] #dock{border-color:#48643c;background:#0b1513}
+body.prototype-ui[data-view="radioDesk"] #dock #dockPlay{background:#183120;border-color:#b4ff46;box-shadow:0 0 13px #aaff3640}
+body.prototype-ui #radioDesk .stationConsole~details{max-width:980px;margin:10px auto 0;border:1px solid #293a35;border-radius:8px;padding:8px 10px}
+@media(max-width:680px){.stationGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.stationConsole{gap:8px}body.prototype-ui #radioDesk .stationGrid button{min-height:44px;padding:5px 8px}.stationNow{padding:7px}.stationHosts{max-width:66px}}
+@media(orientation:landscape) and (max-height:650px){.stationGrid{grid-template-columns:repeat(5,minmax(0,1fr))}body.prototype-ui #radioDesk .stationGrid button{min-height:44px;padding:5px}.stationGrid button .stationGlyph{display:none}.stationConsoleHead h3{font-size:15px}.stationNow{padding:6px}}
+</style><script>
+(()=>{const consolePanel=el('stationConsole'),grid=el('stationGrid'),select=el('radioAssetSelect');if(!consolePanel||!grid||!select)return;
+const buttons=new Map();
+for(const a of assets){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Tune into '+a[2]);const glyph=document.createElement('span');glyph.className='stationGlyph';glyph.textContent='◉';glyph.setAttribute('aria-hidden','true');const t=document.createElement('span');t.className='stationText';const sym=document.createElement('b'),name=document.createElement('small');sym.textContent=a[0];name.textContent=a[2];t.append(sym,name);b.append(glyph,t);b.addEventListener('click',()=>{if(select.value!==a[1]){select.value=a[1];select.dispatchEvent(new Event('change',{bubbles:true}))}});buttons.set(a[1],b);grid.append(b)}
+function sync(){const a=assets.find(a=>a[1]===select.value)||assets[0];for(const [id,b] of buttons)b.setAttribute('aria-pressed',String(id===a[1]));el('stationNowName').textContent=a[2]+' · '+a[0];el('stationNowDate').textContent=el('source').value==='recorded'?(el('recorded').textContent||'Recorded market briefing'):'Current snapshot · device voices';}
+select.addEventListener('change',sync);el('source').addEventListener('change',sync);new MutationObserver(sync).observe(el('recorded'),{childList:true,characterData:true,subtree:true});new MutationObserver(sync).observe(el('dockAsset'),{childList:true,characterData:true,subtree:true});sync();consolePanel.hidden=false;select.closest('label').hidden=true;
+})();
+</script></body></html>
