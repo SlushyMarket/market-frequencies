@@ -17,8 +17,7 @@
     chartMessageNode.replaceChildren();
     const heading=document.createElement('strong'),message=document.createElement('p');
     heading.textContent=state==='loading'?'Loading '+active[0]+' / '+chartTf.toUpperCase():'Candle data unavailable';
-    // Technical details stay in Chart data details; the overlay keeps a friendly message.
-    message.textContent=state==='loading'?'Getting candle history…':'We could not load candles from CoinGecko just now. Please retry in a moment or try another timeframe.';
+    message.textContent=state==='loading'?'Getting candle history…':'Could not load candle data. Please retry or try another timeframe.';
     chartMessageNode.append(heading,message);
     if(state==='error'){
       const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>loadChart(active);chartMessageNode.append(retry);
@@ -50,16 +49,13 @@
     const navMute=document.querySelector('.navMute');if(navMute){navMute.textContent=muted?'Unmute':'Mute';navMute.setAttribute('aria-pressed',String(muted));navMute.setAttribute('aria-label',muted?'Unmute radio':'Mute radio');}
   }
   el('dockPlay').onclick=()=>{if(mode)el('pause').click();else listenRadio();syncRadio()};
-  async function moveBriefing(direction){
+  function moveBriefing(direction){
     const order=queue(),next=order[(order.indexOf(active)+direction+order.length)%order.length];
-    const resume=!!mode&&!paused;
-    await tune(next);
-    if(active===next&&resume)listenRadio();
+    tune(next,!!mode&&!paused);
     syncAsset();
   }
   el('dockPrev').onclick=()=>moveBriefing(-1);
   el('dockNext').onclick=()=>moveBriefing(1);
-  for(const event of ['play','pause','ended','error'])audio.addEventListener(event,syncRadio);
   new MutationObserver(syncAsset).observe(el('radioTitle'),{childList:true,characterData:true,subtree:true});
 
   const nav=document.querySelector('.prototypeNav');
@@ -73,6 +69,7 @@
     if(id===page)return;
     positions.set(page,(page==='dock'?radio:el(page)).scrollTop);
     transition?.cancel();
+    if(page==='chartSection'&&id!=='chartSection'&&window.sonarChart?.playing)window.sonarChart.stop();
     page=id;document.body.dataset.view=id;
     player.hidden=id!=='dock';
     radar.hidden=id!=='radarCard';
@@ -84,7 +81,7 @@
     }
     const target=id==='dock'?radio:el(id);
     target.scrollTop=positions.get(id)||0;
-    if(id==='chartSection')requestAnimationFrame(()=>{if(current)draw(current)});
+    if(id==='chartSection'){chartWait?.();}if(id==='chartSection')requestAnimationFrame(()=>{if(current)draw(current)});
     if(!reduced.matches)transition=target.animate([{opacity:0.25},{opacity:1}],{duration:280,easing:'ease-out'});
   }
   for(const a of nav.querySelectorAll('a'))a.addEventListener('click',e=>{
@@ -97,6 +94,7 @@
   nav.querySelector('a[href="#radarCard"]').setAttribute('aria-current','location');
   window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);
+  if(!seq&&!mode)tune(active);
   syncAsset();drawDiscoveryPlot();chartMessage(chartLoadState.state,chartLoadState.detail);
   // One initial scan populates the discovery card; audio starts only on a Play action.
   if(!el('scan').disabled)el('scan').click();

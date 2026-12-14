@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
+const {keyWindow}=createRequire(import.meta.url)('../navigation-v25.js');
+test('keyboard pans one candle or a quarter window with Shift',()=>{assert.equal(keyWindow('ArrowLeft',0,60,180).offset,1);assert.equal(keyWindow('ArrowRight',0,60,180).offset,-1);assert.equal(keyWindow('ArrowLeft',0,60,180,true).offset,15);});
+test('keyboard zoom preserves center to within half a candle',()=>{for(const k of ['ArrowUp','ArrowDown']){const w=keyWindow(k,20,60,180);assert.ok(Math.abs(w.start+w.count/2-130)<=.5);assert.ok(k==='ArrowUp'?w.count<60:w.count>60);}});
+test('keyboard honors oldest, latest and future bounds',()=>{assert.equal(keyWindow('Home',0,60,180).start,0);assert.equal(keyWindow('End',-30,60,180).offset,0);assert.equal(keyWindow('ArrowRight',-59,60,180).end,180);assert.equal(keyWindow('ArrowRight',-59,60,180).offset,-59);assert.equal(keyWindow('ArrowUp',0,8,8).count,8);assert.equal(keyWindow('Escape',0,60,180),null);});

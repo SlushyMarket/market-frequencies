@@ -9,7 +9,7 @@
 (() => {
   'use strict';
   const frame = el('radarFrame');
-  let ready = false;
+  let ready = false, frameSymbol=null, sentScan=null;
   // The embedded radar is viewport-bound on every device; the standalone page is unchanged.
   const send = (message) => { if (ready) frame.contentWindow?.postMessage(message, location.origin) };
 
@@ -20,12 +20,26 @@
     return rows;
   }
   function sync() {
+    if(!ready)return;
+    if(sentScan===radarData&&sentScan!==null){syncSelection();return}
+    sentScan=radarData;
     send({ type: 'mf:compact', enabled: true });
     const rows = onchainRows();
     if (rows) send({ type: 'mf:onchain', rows });
     if (radarData) { const states = {}; for (const t of [radarData.baseline, ...radarData.tokens]) if(t?.symbol) states[t.symbol] = t.compression ?? null; send({type:'mf:compression',states,asOfDay:radarData.asOfDay??null}); }
-    send({ type: 'mf:selected', symbol: active[0] });
+    syncSelection();
   }
+  function onTap(e) {
+    if (e.currentTarget !== frame.contentWindow) return;
+    const a = assets.find(x => x[0] === e.detail);
+    if (!a) return;
+    // Claim the synchronous gesture before playback to avoid a duplicate postMessage on failure.
+    e.preventDefault();
+    frameSymbol = a[0];
+    selectAsset(a);
+  }
+  function bind(){try{frame.contentWindow.addEventListener('mf:user-selection',onTap,true)}catch{}}
+  function syncSelection(){if(ready&&frameSymbol!==active[0]){frameSymbol=active[0];send({type:'mf:selected',symbol:frameSymbol})}}
 
   // The page calls this after every radar scan; the old circular plot is replaced by the frame.
   drawDiscoveryPlot = sync;
@@ -33,23 +47,22 @@
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     const m = event.data || {};
-    if (m.type === 'mf:ready') { ready = true; sync() }
+    if (m.type === 'mf:ready') { ready = true; bind(); sync() }
     // Never let content-height messages expand the embedded viewport.
     else if (m.type === 'mf:select') {
       const a = assets.find((x) => x[0] === m.symbol);
       if (a) {
         // A radar tap selects the asset in both views without unexpectedly leaving the radar.
-        if (a !== active) selectAsset(a);
-        send({ type: 'mf:selected', symbol: a[0] });
+        frameSymbol=a[0];selectAsset(a);
       }
     }
   });
 
   // Recover if the frame announced readiness before this script installed its listener.
   const handshake = () => frame.contentWindow?.postMessage({type:'mf:hello'}, location.origin);
-  frame.addEventListener('load', handshake);
+  frame.addEventListener('load',()=>{ready=false;frameSymbol=null;sentScan=null;bind();handshake()});bind();
   handshake();
   frame.style.removeProperty('height');
-  new MutationObserver(() => send({ type: 'mf:selected', symbol: active[0] }))
+  new MutationObserver(syncSelection)
     .observe(el('symbol'), { childList: true, characterData: true, subtree: true });
 })();
