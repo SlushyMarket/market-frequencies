@@ -3,44 +3,149 @@
  * x positions, so it follows pan, zoom, joystick and timeframe changes.
  *
  * Data: /api/candles `volumes` (CoinGecko market_chart total_volumes, USD, see lib/volume.mjs).
- * - 1D: volume of each UTC day, drawn as bars (cyan up day, magenta down day).
+ * - 1D: volume of each UTC day, drawn as bars (cyan up day, magenta down day), or, if chosen under
+ *   Indicators, as Slushy's Volume Aftershock (Neon Plasma Towers, see volume-aftershock.js).
  * - 4H and 1H: CoinGecko has no volume per candle, so the pane shows the rolling 24 hour volume at
- *   each candle close as a line, and its label says so.
+ *   each candle close as a line, and its label says so. Volume Aftershock is daily only.
  * Missing values stay empty. The pane is on by default and can be turned off under Indicators.
  */
 (() => {
   'use strict';
   const PREF = 'hackathonVolumeV1';
+  const STYLE_PREF = 'chartVolumeStyleV1';
+  const SMOOTH_PREF = 'chartAftershockSmoothV1';
   const root = el('chartVolume');
   const toggle = el('toggleVolume');
   const NS = 'http://www.w3.org/2000/svg';
+  const A = window.VolumeAftershock;
   let shown = readChartPref(PREF, 'true') === 'true';
+  let style = readChartPref(STYLE_PREF, 'bars') === 'aftershock' && A ? 'aftershock' : 'bars';
+  let smoothing = Math.max(1, Math.min(40, Math.round(Number(readChartPref(SMOOTH_PREF, '10'))) || 10));
   toggle.checked = shown;
+
+  // Indicators: Volume style (daily only) and the Aftershock smoothing slider.
+  const styleChoice = document.createElement('label');
+  styleChoice.className = 'indicatorChoice volumeStyleChoice';
+  const select = document.createElement('select');
+  select.id = 'volumeStyle';
+  for (const [value, name] of [['bars', 'Volume'], ['aftershock', 'Volume Aftershock']]) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = name;
+    select.append(option);
+  }
+  select.value = style;
+  styleChoice.append(document.createTextNode('Volume style'), select);
+  const smoothChoice = document.createElement('label');
+  smoothChoice.className = 'indicatorChoice volumeStyleChoice';
+  const smoothText = document.createElement('span');
+  const smoothInput = document.createElement('input');
+  Object.assign(smoothInput, { type: 'range', min: '1', max: '40', step: '1', id: 'aftershockSmoothing', value: String(smoothing) });
+  smoothChoice.append(smoothText, smoothInput);
+  toggle.closest('label').after(styleChoice, smoothChoice);
+
+  let daily = true;
+  function syncControls() {
+    styleChoice.hidden = !shown;
+    select.disabled = !daily || !A;
+    select.title = daily ? 'Choose how daily volume is shown' : 'Volume Aftershock uses daily candles. Switch to 1D to choose it.';
+    smoothChoice.hidden = !shown || !daily || style !== 'aftershock';
+    smoothText.textContent = 'Aftershock smoothing · ' + smoothing + ' candles';
+  }
   toggle.onchange = () => {
     shown = toggle.checked;
     saveChartPref(PREF, String(shown));
+    syncControls();
     window.dispatchEvent(new Event('chartvolumetoggle'));
   };
+  select.onchange = () => {
+    style = select.value === 'aftershock' ? 'aftershock' : 'bars';
+    saveChartPref(STYLE_PREF, style);
+    syncControls();
+    draw();
+  };
+  smoothInput.oninput = () => {
+    smoothing = Math.max(1, Math.min(40, Number(smoothInput.value) || 10));
+    saveChartPref(SMOOTH_PREF, String(smoothing));
+    syncControls();
+    draw();
+  };
+  syncControls();
 
-  const add = (tag, attrs, text) => {
+  const add = (tag, attrs, text, parent = root) => {
     const n = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
     if (text !== undefined) n.textContent = text;
-    root.append(n);
+    parent.append(n);
     return n;
   };
 
+  // Aftershock results depend on the candles and the smoothing only, so pan and zoom reuse them.
+  let cache = { volumes: null, smoothing: 0, result: null };
+  function aftershockFor(volumes) {
+    if (cache.volumes !== volumes || cache.smoothing !== smoothing) {
+      cache = { volumes, smoothing, result: A.calculate(volumes, smoothing) };
+    }
+    return cache.result;
+  }
+
+  function gradient(defs, id, colors) {
+    const grad = add('linearGradient', { id, x1: '0%', x2: '0%', y1: '100%', y2: '0%' }, undefined, defs);
+    colors.forEach(([offset, color]) => add('stop', { offset, 'stop-color': color }, undefined, grad));
+  }
+
+  // Neon Plasma Towers: raw towers on their own scale, a dashed guide at 0.5, bright green above it
+  // and muted green at or below it, and the pale green intensity curve on a separate 0 to 1 scale.
+  function drawAftershock(list, g, W, H, sx, right, step) {
+    const { raw, smooth, level } = aftershockFor(list);
+    const towers = raw.slice(g.start, g.end), curve = smooth.slice(g.start, g.end), levels = level.slice(g.start, g.end);
+    const top = 17, base = H - 3, h = Math.max(1, base - top);
+    const max = Math.max(A.THRESHOLD, ...towers.filter(v => v !== null));
+    const x = i => 8 * sx + step * (i + 0.5);
+    const y = (v, scale) => base - h * Math.min(1, v / scale);
+    const defs = add('defs', {});
+    gradient(defs, 'plasmaActive', [['0%', '#073710'], ['65%', '#20ba0b'], ['100%', '#a1ff58']]);
+    gradient(defs, 'plasmaQuiet', [['0%', '#061509'], ['65%', '#174b20'], ['100%', '#439e32']]);
+    add('line', { x1: 8 * sx, x2: right, y1: y(A.THRESHOLD, max), y2: y(A.THRESHOLD, max), stroke: '#536474', 'stroke-dasharray': '3 3' });
+    towers.forEach((v, i) => {
+      if (v === null) return;
+      const yy = y(v, max), hh = Math.max(0, base - yy), w = Math.max(0.5, step * 0.52), cx = x(i), active = v > A.THRESHOLD;
+      if (active && hh > 0) add('rect', { x: cx - w * 0.8, y: yy, width: w * 1.6, height: hh, rx: Math.min(3, w * 0.8), fill: '#39ff14', opacity: 0.16 });
+      add('rect', { x: cx - w / 2, y: yy, width: w, height: hh, rx: Math.min(3, w / 2, hh / 2), fill: active ? 'url(#plasmaActive)' : 'url(#plasmaQuiet)', 'data-aftershock-raw': v.toFixed(6) });
+      if (hh > 1) add('ellipse', { cx, cy: yy + Math.min(1, hh / 2), rx: w / 2, ry: Math.min(1.6, hh / 2), fill: active ? '#d5ffb1' : '#439e32', opacity: active ? 1 : 0.65 });
+    });
+    let path = '', prev = false;
+    curve.forEach((v, i) => {
+      if (v === null) { prev = false; return; }
+      path += (prev ? ' L' : ' M') + x(i) + ' ' + y(v, 1);
+      prev = true;
+    });
+    if (path) add('path', { d: path.trim(), fill: 'none', stroke: '#d2ffb0', 'stroke-width': 1.5 });
+    add('text', { x: right + 4, y: top + 2, fill: '#a0afbf', 'font-size': 10 }, max.toFixed(1));
+    const label = 'Volume Aftershock · daily · CoinGecko';
+    add('text', { x: 8 * sx, y: 11, fill: '#a5c4cf', 'font-size': 10 }, label);
+    const last = towers.length ? towers[towers.length - 1] : null, lastLevel = levels.length ? levels[levels.length - 1] : null;
+    let reading = 'Warming up or unavailable';
+    if (last !== null) {
+      reading = last.toFixed(2) + ' · ' + (last > A.THRESHOLD ? 'Active' : 'Quiet') + ' · intensity ' + lastLevel + '/15';
+      add('text', { x: right, y: 11, fill: '#d2ffb0', 'font-size': 10, 'text-anchor': 'end' }, last.toFixed(2) + ' · ' + lastLevel + '/15');
+    }
+    add('title', {}, 'Volume Aftershock: each tower is how far daily volume rose above its 30 day average, fading over the next 12 days. Bright green towers are above the dashed 0.5 line. The pale green line is the smoothed intensity, from 1 to 15. Data by CoinGecko.');
+    root.setAttribute('aria-label', label + ', latest ' + reading);
+  }
+
   function draw() {
     root.replaceChildren();
-    if (!shown || root.hasAttribute('hidden')) return;
     const d = current, g = chartGeometry;
+    daily = !d || d.volumeKind !== 'rolling24h';
+    syncControls();
+    if (!shown || root.hasAttribute('hidden')) return;
     const W = root.clientWidth, H = root.clientHeight;
     if (!d || !g || W <= 0 || H <= 0) return;
     root.setAttribute('viewBox', `0 0 ${W} ${H}`);
     // The pane has the chart's width, so the chart's own x positions are reused after scaling.
     const sx = W / g.W, right = g.right * sx, step = g.step * sx;
-    const daily = d.volumeKind === 'daily';
-    const label = daily ? 'Volume · daily · CoinGecko' : 'Volume · rolling 24h · CoinGecko';
+    const label = d.volumeKind === 'daily' ? 'Volume · daily · CoinGecko' : 'Volume · rolling 24h · CoinGecko';
     const list = Array.isArray(d.volumes) && d.volumes.length === d.candles.length ? d.volumes : null;
     add('line', { x1: 8 * sx, x2: right, y1: H - 0.5, y2: H - 0.5, stroke: '#344252' });
     if (!list) {
@@ -48,6 +153,7 @@
       root.setAttribute('aria-label', 'Trading volume unavailable');
       return;
     }
+    if (daily && style === 'aftershock' && A) return drawAftershock(list, g, W, H, sx, right, step);
     const seen = list.slice(g.start, g.end);
     const max = Math.max(0, ...seen.filter(Number.isFinite));
     const top = 14, base = H - 1, h = Math.max(1, base - top);
