@@ -47,7 +47,13 @@
     }else return null;
     return windowFor(o,c,total);
   }
-  const api={rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow};
+  // Four blank slots after the last revealed candle; never include unreplayed data.
+  function replayWindow(revealed,total){
+    const end=Math.max(1,Math.min(total,Math.round(revealed)));
+    const count=Math.min(60,end+4),axisEnd=end+4,start=Math.max(0,axisEnd-count);
+    return {count,offset:total-axisEnd,start,end,axisEnd};
+  }
+  const api={rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow,replayWindow};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.ChartNavigation=api;
 })(typeof window==='undefined'?globalThis:window);
