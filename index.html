@@ -478,7 +478,7 @@ function readChartPref(key,fallback){try{return localStorage.getItem('slushy.cha
 function saveChartPref(key,value){try{localStorage.setItem('slushy.chart.'+key,value)}catch{}}
 let navigationMode=readChartPref('navigationMode',window.matchMedia('(pointer: coarse)').matches?'touch':'desktop');if(!['touch','joystick','desktop'].includes(navigationMode))navigationMode='touch';
 let reversePan=readChartPref('reversePan','false')==='true',reverseZoom=readChartPref('reverseZoom','false')==='true';
-function navigationHint(){if(navigationMode==='touch')return 'Drag left/right · Pinch either chart or across both';if(navigationMode==='desktop')return 'Drag right: earlier · left: later · Wheel to zoom';return 'Touch to center + zoom · Hold: '+(reverseZoom?'↑ zoom out · ↓ zoom in':'↑ zoom in · ↓ zoom out')+' · '+(reversePan?'← later · → earlier':'← earlier · → later')+'. Diagonal: pan + zoom. Move farther to accelerate.'}
+function navigationHint(){if(navigationMode==='touch')return 'Drag left/right · Pinch either chart or across both';if(navigationMode==='desktop')return '← → move through candles · ↑ ↓ zoom · Shift for faster · Drag and scroll wheel work too';return 'Touch to center + zoom · Hold: '+(reverseZoom?'↑ zoom out · ↓ zoom in':'↑ zoom in · ↓ zoom out')+' · '+(reversePan?'← later · → earlier':'← earlier · → later')+'. Diagonal: pan + zoom. Move farther to accelerate.'}
 for(const [id,key] of [['invertPan','reversePan'],['invertZoom','reverseZoom']]){const input=el(id);input.checked=key==='reversePan'?reversePan:reverseZoom;input.addEventListener('change',()=>{endGesture();if(key==='reversePan')reversePan=input.checked;else reverseZoom=input.checked;saveChartPref(key,String(input.checked));if(window.chartTools?.mode()==='pan')el('chartHint').textContent=navigationHint()})}
 const clampNav=(v,a,b)=>Math.max(a,Math.min(b,v));
 let navTurbo=readChartPref('turboDefault','true')==='true';const navRate=(v,axis)=>window.ChartNavigation.rate(v,axis,navTurbo);
@@ -917,4 +917,39 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.open){dismiss
 new MutationObserver(()=>{if(document.body.dataset.view!=='chartSection'||document.body.classList.contains('chart-immersive'))dismiss()}).observe(document.body,{attributes:true,attributeFilter:['data-view','class']});
 })();
 </script><div id="floatingJoy" hidden aria-hidden="true"><svg viewBox="-95 -95 190 190"><defs><radialGradient id="joyGlass"><stop stop-color="#dfb8ff" stop-opacity=".22"/><stop offset=".8" stop-color="#9945ff" stop-opacity=".10"/><stop offset="1" stop-color="#9945ff" stop-opacity=".02"/></radialGradient><radialGradient id="joyKnob" cx=".35" cy=".25"><stop stop-color="#ffb3cf"/><stop offset=".45" stop-color="#d84279"/><stop offset="1" stop-color="#762252"/></radialGradient></defs><ellipse rx="90" ry="75" fill="url(#joyGlass)" stroke="#b58be8" stroke-opacity=".35" stroke-width="1"/><ellipse rx="45" ry="37.5" fill="none" stroke="#c5a8fa" stroke-opacity=".22" stroke-dasharray="2 5"/><path d="M-90 0H90M0 -75V75" stroke="#d4b7ff" stroke-opacity=".18" stroke-dasharray="3 6"/><circle r="5" fill="none" stroke="#f5d6ff" stroke-opacity=".7"/><ellipse id="joyHalo" rx="90" ry="75" fill="none" stroke="#cf75ff" stroke-width="2" opacity=".1"/><line id="joyVector" x1="0" y1="0" x2="0" y2="0" stroke="#f29dcb" stroke-width="2" stroke-opacity=".65"/><g id="joyPuck"><circle r="13" fill="url(#joyKnob)" fill-opacity=".7" stroke="#ffc8e0" stroke-opacity=".8"/><circle r="7" fill="none" stroke="#ffe3ef" stroke-opacity=".45"/></g></svg></div><script src="chart-scrub.js"></script><script src="chart-scrub-ui.js"></script>
+<script>
+/* Desktop keyboard navigation (Slushy, 14 Dec 2026). In Desktop navigation mode, entering Chart Labs
+   puts keyboard focus on the chart, so the arrow keys work at once without clicking the chart first.
+   A mouse click on a chart button (timeframe, 16:9, reset) hands focus back to the chart; keyboard
+   users keep their own focus, and text fields, selects and open menus are never taken over. */
+(()=>{
+  const chart=document.getElementById('chartTouch');
+  if(!chart)return;
+  const typing='input,select,textarea,[contenteditable]:not([contenteditable="false"]),[role="slider"]';
+  function focusChart(){
+    if(document.body.dataset.navigation!=='desktop'||document.body.dataset.view!=='chartSection')return;
+    if(document.body.classList.contains('chart-immersive')&&!chart.offsetParent)return;
+    if(document.querySelector('dialog[open]'))return;
+    const active=document.activeElement;
+    if(active&&active!==document.body&&active.matches(typing))return;
+    if(active&&active.closest&&active.closest('#chartToolsPanel:not([hidden]),#navPreferences[open]'))return;
+    chart.focus({preventScroll:true});
+  }
+  let view=document.body.dataset.view;
+  new MutationObserver(()=>{
+    const next=document.body.dataset.view;
+    if(next===view)return;
+    view=next;
+    if(next==='chartSection')requestAnimationFrame(focusChart);
+  }).observe(document.body,{attributes:true,attributeFilter:['data-view']});
+  document.addEventListener('click',e=>{
+    if(e.detail===0)return;
+    const button=e.target.closest&&e.target.closest('button');
+    if(!button||!button.closest('#chartSection'))return;
+    if(button.closest('#chartToolsPanel,#navPreferences,#sonarPanel,dialog')||button.hasAttribute('aria-controls'))return;
+    requestAnimationFrame(focusChart);
+  });
+  if(view==='chartSection')requestAnimationFrame(focusChart);
+})();
+</script>
 </body></html>
