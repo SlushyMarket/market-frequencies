@@ -118,7 +118,7 @@ Use the [live application](https://market-frequencies.vercel.app/).
 
 Data varies with provider availability and market conditions; a particular breakout or unusually large daily move is not guaranteed at the time of judging.
 
-## CoinGecko Integration
+## How CoinGecko API is used
 
 CoinGecko powers the application's market data and analytical features through its Pro API.
 
@@ -147,7 +147,7 @@ Volume Aftershock uses a trailing 30-day volume baseline, positive excess above 
 
 Visual amplification never changes actual returns or rankings. Indicator readings are descriptive, not predictions or claims of trading profitability.
 
-## Solana Integration
+## How Solana is used
 
 Market Frequencies retrieves real Solana token metadata and decentralized exchange activity through CoinGecko's onchain API.
 
@@ -249,7 +249,7 @@ Market Frequencies combines these foundations with new ecosystem analytics, an o
 
 Market data provided by [CoinGecko](https://www.coingecko.com/).
 
-Solana onchain data accessed through CoinGecko.
+Solana onchain data provided by [GeckoTerminal](https://www.geckoterminal.com/), accessed through the CoinGecko API.
 
 Audio production supported by OpenAI and ElevenLabs.
 

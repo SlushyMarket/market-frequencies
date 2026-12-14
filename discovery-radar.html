@@ -893,7 +893,9 @@
  0%,100% { opacity:.24; transform:rotate(calc(var(--twist) + 48deg)); }
  50% { opacity:.55; transform:rotate(calc(var(--twist) + 42deg)) scale(1.01); }
 }
-</style>
+    .sourceCredit{display:block;grid-column:1/-1;margin-top:4px;font-size:11px;line-height:1.35;color:#8fa3b8}
+    .sourceCredit a{color:#9fe8ff;text-decoration:underline;text-underline-offset:2px}
+  </style>
   <style>
     /* Market Frequencies integration (not part of the V154 design): the page sits inside the
        Discovery Radar card, which already carries the heading. */
@@ -1095,8 +1097,8 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     </nav>
     <small>
       Relative performance uses the asset/SOL price ratio. Volume activity is 24h volume divided by market cap, or the mean daily turnover over the selected 7D or 30D window.
-      Solana DEX figures come from CoinGecko onchain data for each token's top Solana pools.
-      Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by CoinGecko.
+      Solana DEX figures are GeckoTerminal onchain data for each token's top Solana pools, through the CoinGecko API.
+      Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by <a href="https://www.coingecko.com/?utm_source=market-frequencies&amp;utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a>.
     </small></div>
   </main>
   <script>
@@ -1935,6 +1937,13 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
             tile("Solana DEX trades · 24h", share + "% buys", trades, share >= 50 ? "cyan" : "pink"),
             tile("Solana pool liquidity", money(o.liquidityUsd), o.pools > 1 ? "Top " + o.pools + " Solana pools" : "Top Solana pool"),
           );
+        }
+        // Attribution next to the onchain figures (CoinGecko attribution guide).
+        if (o) {
+          const credit = document.createElement("small");
+          credit.className = "sourceCredit";
+          credit.innerHTML = 'On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=market-frequencies&amp;utm_medium=referral" target="_blank" rel="noopener">GeckoTerminal</a> · Data provided by <a href="https://www.coingecko.com/?utm_source=market-frequencies&amp;utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a>';
+          detail.append(credit);
         }
         postInfo();
       };
