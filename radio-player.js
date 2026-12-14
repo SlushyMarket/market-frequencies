@@ -217,7 +217,8 @@ function createRadioPlayer(first, hooks) {
     wake();
     hooks.status('Tuning…');
     s.watch = setInterval(() => {
-      if (!live() || document.hidden) return;
+      if (!live()) return;
+      if (document.hidden) { last = performance.now(); interrupted = 0; clock = ctx?.currentTime; return; }
       const now = performance.now();
       const frozen = d.gain && s.audible && clock === ctx.currentTime;
       clock = ctx?.currentTime;

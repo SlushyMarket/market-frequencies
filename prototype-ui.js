@@ -17,7 +17,7 @@
     chartMessageNode.replaceChildren();
     const heading=document.createElement('strong'),message=document.createElement('p');
     heading.textContent=state==='loading'?'Loading '+active[0]+' / '+chartTf.toUpperCase():'Candle data unavailable';
-    message.textContent=state==='loading'?'Getting candle history…':detail||'Try another timeframe or retry the request.';
+    message.textContent=state==='loading'?'Getting candle history…':'Could not load candle data. Please retry or try another timeframe.';
     chartMessageNode.append(heading,message);
     if(state==='error'){
       const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>loadChart(active);chartMessageNode.append(retry);

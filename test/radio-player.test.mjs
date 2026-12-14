@@ -151,3 +151,17 @@ test('pause, seek, unmute and stop cancel obsolete callbacks',async t=>{
   assert.deepEqual(requests,[orca]);
   assert.equal(a.paused,true);
 });
+
+test('50 rapid selections leave only the final briefing active',async t=>{
+  const {p,all,pending,ready,failures}=setup(t);
+  p.start(sol);ready();
+  for(let i=0;i<50;i++)p.start(i%2?orca:sol);
+  await wait(100);
+  const m=ready();
+  for(const call of pending.slice(0,-1))call.reject({name:'AbortError'});
+  await wait(100);
+  assert.equal(m.src,orca);
+  assert.equal(all.filter(x=>!x.paused).length,1);
+  assert.ok(m.gain.value>0);
+  assert.deepEqual(failures,[]);
+});
