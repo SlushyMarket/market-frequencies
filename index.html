@@ -24,6 +24,25 @@
 #chartTouch[data-tool=pan]{cursor:grab}#chartTouch[data-tool=pan]:active{cursor:grabbing}#chartTouch[data-tool=crosshair],#chartTouch[data-tool=trend]{cursor:crosshair}
 @media(max-width:600px){.chartWorkspace{grid-template-columns:48px minmax(0,1fr);gap:5px;margin-top:7px}.chartToolbar{padding:4px 1px;gap:6px}.chartTool{width:44px;min-height:46px}#chartToolsPanel{left:53px;width:calc(100% - 53px);padding:10px}}
 </style>
+<meta name="description" content="A Solana ecosystem radar you can see and hear: ten Solana tokens measured against SOL with live CoinGecko market and onchain data, an interactive chart with sound, and short radio briefings.">
+<meta name="theme-color" content="#050816">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/brand/mf-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SlushyMarkets">
+<meta property="og:title" content="Market Frequencies by SlushyMarkets">
+<meta property="og:description" content="A Solana ecosystem radar you can see and hear: ten Solana tokens measured against SOL with live CoinGecko market and onchain data, an interactive chart with sound, and short radio briefings.">
+<meta property="og:url" content="https://market-frequencies.vercel.app/">
+<meta property="og:image" content="https://market-frequencies.vercel.app/assets/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Market Frequencies logo with glowing radar rings. See the market. Hear the market.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Market Frequencies by SlushyMarkets">
+<meta name="twitter:description" content="A Solana ecosystem radar you can see and hear: ten Solana tokens measured against SOL with live CoinGecko market and onchain data, an interactive chart with sound, and short radio briefings.">
+<meta name="twitter:image" content="https://market-frequencies.vercel.app/assets/brand/og-image.png">
 <link rel="stylesheet" href="prototype-ui.css"><link rel="stylesheet" href="radar-frame.css"><style>#joystick{display:none!important}body.prototype-ui[data-view="chartSection"] #chartSection{touch-action:none;overscroll-behavior:contain}#chartRatioStage{touch-action:none;overscroll-behavior:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#chartTouch{touch-action:none;overscroll-behavior:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#chart{display:block;width:100%;}</style><style id="mobileChartLayout">
 /* Single mobile-first chart layout, independent of previous ratio/minimap experiments. */
 .prototype-ui #dock[hidden],.prototype-ui #radioDesk[hidden]{display:none!important}
@@ -252,6 +271,8 @@ body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-compact-overview
  body.prototype-ui[data-view="chartSection"] #chartToolsPanel .indicatorChoice{white-space:normal;overflow-wrap:normal;word-break:normal}
  body.prototype-ui[data-view="chartSection"] #chartToolsPanel[hidden]{display:none!important}
 }
+/* Market Frequencies logo mark next to the title. */
+header h1 .brandMark{display:inline-block;height:1.05em;width:auto;vertical-align:-0.2em;margin-right:.32em}
 /* Attribution under the radar info tiles (CoinGecko attribution guide). */
 #radarInfoDialog .radarInfoCredit{display:block;margin:6px 2px 2px;font-size:11px;line-height:1.35;color:#8fa3b8}
 #radarInfoDialog .radarInfoCredit a{color:#9fe8ff;text-decoration:underline;text-underline-offset:2px}
@@ -335,7 +356,7 @@ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:h
 body.prototype-ui #radioDesk .options label{min-height:44px;display:inline-flex;align-items:center;gap:6px}
 body.prototype-ui #radioDesk .options input[type=checkbox]{width:22px;height:22px;flex:none}
 </style></head><body class="prototype-ui overview-disabled"><main>
-<header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1>Market Frequencies</h1></div><small>B3.24</small></header>
+<header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1><img class="brandMark" src="/assets/brand/mf-mark.svg" alt="" width="40" height="40">Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Radio</a><button id="openRadar">Scan markets</button></nav>
 <div class="dashboardGrid">
 <section class="selected" aria-label="Selected market and radar">
