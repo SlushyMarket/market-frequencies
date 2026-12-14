@@ -207,8 +207,13 @@ function createRadioPlayer(first, hooks) {
     });
     on('pause', () => {
       if (m.paused && !m.ended && !m.error && s.audible) {
-        pause();
-        hooks.interrupted();
+        // Explicit controls invalidate this listener before pausing. An
+        // unsolicited foreground pause may be a browser audio interruption.
+        // Do not restart background playback; respect the existing hold path.
+        if (document.hidden) { pause(); hooks.interrupted(); return; }
+        if (!m.seeking && Number.isFinite(m.currentTime)) s.position = m.currentTime;
+        // Share the existing bounded retry budget and session cancellation.
+        fail(null);
       }
     });
     clearTimeout(d.muteTimer);
