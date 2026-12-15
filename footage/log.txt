@@ -1,0 +1,10 @@
+center 24H: SOL · Near its range · 2026-12-14 · 24H USD change: -2.96% | JUP · Near its range · 2026-12-14 · 24H vs SOL: -6.24%
+center 7D: SOL · Near its range · 2026-12-14 · 7D USD change: -7.34% | JUP · Near its range · 2026-12-14 · 7D vs SOL: -1.71%
+center 30D: SOL · Near its range · 2026-12-14 · 30D USD change: -21.77% | JUP · Near its range · 2026-12-14 · 30D vs SOL: -9.21%
+ok radar: 400 frames over 26s, first frame epoch 1797330725.458625, start 1797330725.387
+ok spectrum: 693 frames over 18s, first frame epoch 1797330756.49121, start 1797330756.401
+ok scan: 303 frames over 21s, first frame epoch 1797330780.528112, start 1797330780.373
+ok chart: 79 frames over 21s, first frame epoch 1797330838.170133, start 1797330838.154
+ok sonar: 1613 frames over 28s, first frame epoch 1797330863.984496, start 1797330863.971
+ok radio: 556 frames over 14s, first frame epoch 1797330901.759594, start 1797330901.721
+ok close: 253 frames over 17s, first frame epoch 1797330921.100953, start 1797330921.024
