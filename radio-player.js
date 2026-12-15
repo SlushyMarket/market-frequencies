@@ -2,7 +2,8 @@
 // play() past the trusted tap. Only the current attempt owns events and retries.
 function createRadioPlayer(first, hooks) {
   'use strict';
-  const level = .88, fadeMs = 46, maxRetries = 2;
+  let level = .88;
+  const fadeMs = 46, maxRetries = 2;
   const deck = media => ({media, node: null, gain: null, fading: 0, ramp: 0, muteTimer: 0});
   let decks = [deck(first)], front = decks[0], ctx, nativeOnly = false;
   let session = null, muted = false, previousTap = -Infinity, rapid = 0;
@@ -34,6 +35,9 @@ function createRadioPlayer(first, hooks) {
       gain.connect(ctx.destination);
       d.node = ctx.createMediaElementSource(d.media);
       d.node.connect(gain);
+      if (typeof ctx.createAnalyser === 'function') {
+        try { const analyser=ctx.createAnalyser(); analyser.fftSize=256; gain.connect(analyser); d.analyser=analyser; } catch {} 
+      }
       d.gain = gain.gain;
       // quiet() may have used native volume before the graph was attached.
       // Once routed through Web Audio, only the gain node should attenuate.
@@ -57,7 +61,7 @@ function createRadioPlayer(first, hooks) {
     try { d.node?.disconnect(); } catch {}
     d.media = fresh;
     d.unlocked = false;
-    d.node = d.gain = null;
+    d.node = d.gain = d.analyser = null;
   }
   function ramp(d, value, ms = fadeMs) {
     clearInterval(d.ramp);
@@ -313,6 +317,17 @@ function createRadioPlayer(first, hooks) {
       s.restore = setTimeout(() => restoreLevel(s), 200);
     }, 14);
   }
-  return {start, stop, pause, resume, seek, setMuted, wake};
+  function setVolume(value) {
+    if (!Number.isFinite(value)) return;
+    level=Math.max(0,Math.min(1,value));
+    if(session?.audible&&!session.hold&&!session.scrubbing&&!muted) ramp(front,level,24);
+  }
+  function readSignal() {
+    if(!session?.audible||session.hold||muted||level===0||!front.analyser||ctx?.state!=='running') return null;
+    const a=front.analyser, wave=new Uint8Array(a.fftSize);
+    a.getByteTimeDomainData(wave);
+    return wave;
+  }
+  return {start, stop, pause, resume, seek, setMuted, wake, setVolume, readSignal};
 }
 if (typeof module !== 'undefined') module.exports = createRadioPlayer;
