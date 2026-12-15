@@ -22,7 +22,7 @@ Discover market behavior, investigate it visually and hear it through sound.
 
 Taken from the live application with live CoinGecko data on 14 December 2026.
 
-**Discovery Radar (Orbit).** Ten Solana ecosystem tokens around SOL, colored by performance against SOL, with the selected token's details and Solana DEX buy share.
+**Discovery Radar (Orbit).** Nine Solana ecosystem tokens around SOL, colored by performance against SOL, with the selected token's details and Solana DEX buy share.
 
 ![Discovery Radar in Orbit view with JUP selected](docs/screenshots/discovery-radar.jpg)
 
