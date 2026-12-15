@@ -1534,7 +1534,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     function applySonarVisual(b,a){
       const state=sonarState(a.n),on=view==="Orbit"&&!snapshot;
       b.classList.toggle("sonar-orb",on);
-      if(!on){b.removeAttribute("data-sonar-level");b.querySelector("span").textContent=fmtRadar(val(a));b.setAttribute("aria-label",a.n+" "+fmtRadar(val(a)));b.removeAttribute("title");return;}
+      if(!on){b.removeAttribute("data-sonar-level");b.querySelector("span").textContent=fmtRadar(shown(a));b.setAttribute("aria-label",a.n+" "+(ownUsd(a)?"USD change ":"")+fmtRadar(shown(a)));b.removeAttribute("title");return;}
       const profile=state&&sonarProfiles[state.level];
       b.dataset.sonarLevel=profile?String(state.level):"unknown";
       const isCore=a.n==="SOL",lo=profile?(isCore?Math.max(.84,profile.lo):profile.lo):1,hi=profile?(isCore?Math.min(1.10,profile.hi):profile.hi):1;
@@ -1546,14 +1546,17 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       b.style.setProperty("--logo-high",String(1+(hi-1)*.12));
       b.style.setProperty("--text-low",String(1+(lo-1)*.07));
       b.style.setProperty("--text-high",String(1+(hi-1)*.07));
-      b.querySelector("span").textContent=fmtRadar(val(a));
+      b.querySelector("span").textContent=fmtRadar(shown(a));
       const name=profile?state.label:"Daily Sonar state unavailable";
-      const detail=a.n+" · "+name+" · "+(state?.day||sonarAsOf||"date unavailable")+" · "+period+" "+metric+": "+fmtRadar(val(a));
+      const detail=a.n+" · "+name+" · "+(state?.day||sonarAsOf||"date unavailable")+" · "+period+" "+(ownUsd(a)?"USD change":metric)+": "+fmtRadar(shown(a));
       b.title=detail;b.setAttribute("aria-label",detail);
     }
     function val(a) {
       return snapshot ? a.v : metric === "vs SOL" ? a.v : metric === "Volume activity" ? a.vol : null;
     }
+    /* SOL is the benchmark, so its vs SOL value is always 0. In the vs SOL view the SOL center shows its own USD change for the selected period instead. */
+    const ownUsd=a=>!snapshot&&metric==="vs SOL"&&a.n==="SOL"&&Number.isFinite(a.own?.[period]);
+    const shown=a=>ownUsd(a)?a.own[period]:val(a);
     let volumeHistory=null,volumeLoading=false,volumeFailed=false,volumeAttempt=0;
     const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
     function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return "Historical turnover unavailable";const asOf=volumeHistory?.asOf;const stamp=asOf&&Number.isFinite(Date.parse(asOf))?new Date(asOf).toLocaleString():"";return (volumeFailed?"Saved · refresh unavailable":"Daily turnover snapshots")+(stamp?" · "+stamp:"");}
@@ -1712,7 +1715,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         let breadth = document.createElement("div");
         breadth.className = "breadth";
         const readingSummary = !list.length ? (loading ? "Loading market data…" : "No readings available") : metric==="Volume activity"&&!snapshot ? "Gas shade = turnover · 0–50%+ · color family = vs SOL" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
-        breadth.textContent = !snapshot && list.length ? (metric==="Volume activity" ? "Gas glow = turnover · Color & flares = vs SOL · Breathing = compression" : "Color & flares = vs SOL · Breathing = compression") : readingSummary;
+        breadth.textContent = !snapshot && list.length ? (metric==="Volume activity" ? "Gas glow = turnover · Color & flares = vs SOL · Breathing = compression" : "Color & flares = vs SOL · Breathing = compression · SOL in the center = its own USD change") : readingSummary;
         stage.append(breadth);
       }
       showDetail();
@@ -1723,11 +1726,11 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         '<div class="tile"><small>Selected asset</small><b>' +
         a.n +
         '</b></div><div class="tile"><small>' +
-        (snapshot ? "Unusual behavior" : period + " performance vs SOL") +
+        (snapshot ? "Unusual behavior" : ownUsd(a) ? period + " USD change" : period + " performance vs SOL") +
         '</small><b class="' +
-        (a.v < 0 ? "pink" : "cyan") +
+        (shown(a) < 0 ? "pink" : "cyan") +
         '">' +
-        fmt(a.v) +
+        fmt(shown(a)) +
         '</b></div><div class="tile"><small>' + volumeLabel() + '</small><b>' +
         fmtVolume(a.vol) +
         '</b><small>' + esc(volumeNote(a)) + '</small></div><div class="tile"><small>Market data mode</small><b>' +
@@ -1735,7 +1738,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         "</b></div>";
     }
     // Store just the ten public quotes. A snapshot always has a single source time.
-    const cacheKey = "discovery-radar:markets:v1";
+    const cacheKey = "discovery-radar:markets:v2";
     const maxSavedAge = 24 * 60 * 60 * 1000;
     const freshFor = 2 * 60 * 1000;
     const horizons = Object.keys(periods);
@@ -1748,13 +1751,16 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       const prices = Object.entries(ids).map(([n, id]) => {
         const row = byId.get(id);
         const out = { n, logo: n==="JTO"?"/jto-logo.svg":typeof row?.image === "string" ? row.image : "" };
+        const own = {};
         for (const h of horizons) {
           const key = "price_change_percentage_" + periods[h] + "_in_currency";
           const sol = bench?.[key], change = row?.[key];
+          own[h] = known(change) && change > -100 ? change : null;
           const relative = known(sol) && sol > -100 && known(change) && change >= -100
             ? 100 * ((1 + change / 100) / (1 + sol / 100) - 1) : null;
           out[h] = known(relative) ? relative : null;
         }
+        out.own = own;
         const cap = row?.market_cap, volume = row?.total_volume;
         const ratio = known(cap) && cap > 0 && known(volume) && volume >= 0 ? 100 * volume / cap : null;
         out.vol = known(ratio) ? ratio : null;
@@ -1769,7 +1775,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         if (!known(entry?.at) || entry.at > Date.now() || Date.now() - entry.at >= maxSavedAge) return null;
         const names = Object.keys(ids);
         if (entry.rows?.length !== names.length || !entry.rows.every((p, i) =>
-          p.n === names[i] && typeof p.logo === "string" && fields.every(k => p[k] === null || known(p[k]))
+          p.n === names[i] && typeof p.logo === "string" && fields.every(k => p[k] === null || known(p[k])) && p.own && typeof p.own === "object"
         )) return null;
         return entry;
       } catch { return null; }
@@ -1794,6 +1800,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
         return {
           n, logo: n==="JTO"?"/jto-logo.svg":asset?.logo || "",
           v: snapshot ? sample[i] : asset?.[period] ?? null,
+          own: snapshot ? null : asset?.own ?? null,
           vol: snapshot ? null : period==="24H" ? asset?.vol ?? null : volumeHistory?.rows.get(ids[n])?.[period] ?? null
         };
       });
@@ -1917,7 +1924,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       }
 
       // Solana DEX activity for the selected token, from the radar scan (CoinGecko onchain data).
-      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+" · "+period,""],["Performance vs SOL",fmt(a.v)],["Volume activity",fmtVolume(a.vol)],["Compression Sonar · daily",sonarState(selected)?.label||"Unavailable"],["DEX buy share · 24H",Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+"%":"—"]]){const row=document.createElement("div"),label=document.createElement("small");label.textContent=name;row.append(label);if(value){const v=document.createElement("b");v.textContent=value;row.append(v)}if(name.startsWith("Compression Sonar")||name.startsWith("DEX buy"))row.className="desktop-extra";summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
+      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+" · "+period,""],[ownUsd(a)?"USD change":"Performance vs SOL",fmt(shown(a))],["Volume activity",fmtVolume(a.vol)],["Compression Sonar · daily",sonarState(selected)?.label||"Unavailable"],["DEX buy share · 24H",Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+"%":"—"]]){const row=document.createElement("div"),label=document.createElement("small");label.textContent=name;row.append(label);if(value){const v=document.createElement("b");v.textContent=value;row.append(v)}if(name.startsWith("Compression Sonar")||name.startsWith("DEX buy"))row.className="desktop-extra";summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
       const baseDetail = showDetail;
       showDetail = function () {
         baseDetail();
