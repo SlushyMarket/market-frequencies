@@ -31,10 +31,29 @@ test('serves the app and its scripts', async () => {
 });
 
 test('never serves dotfiles, source folders or paths outside the app', async () => {
-  for (const p of ['/.env.example', '/.github/workflows/discord-devlog.yml', '/api/../lib/coingecko.mjs', '/lib/coingecko.mjs', '/scripts/local-server.mjs', '/%2e%2e/etc/passwd', '/..%2fpackage.json']) {
+  for (const p of ['/.env.example', '/.github/workflows/discord-devlog.yml', '/api/../lib/coingecko.mjs', '/lib/coingecko.mjs', '/scripts/local-server.mjs', '/%2e%2e/etc/passwd', '/..%2fpackage.json', '/audit%2F..%2F.env.example', '/audit%2F..%2Flib%2Fcoingecko.mjs', '/package.json', '/README.md', '/assets/brand/.env.local']) {
     assert.equal((await get(p)).status, 404, p);
   }
   assert.equal((await get('/api/unknown')).status, 404);
+});
+
+test('encoded paths and asset symlinks cannot disclose synthetic local config', async () => {
+  const marker = path.resolve('security-audit-local-marker.txt');
+  const symlink = path.resolve('assets/brand/security-audit-marker.png');
+  assert.equal(fs.existsSync(marker), false);
+  assert.equal(fs.existsSync(symlink), false);
+  fs.writeFileSync(marker, 'synthetic-not-a-real-secret', { flag:'wx' });
+  try {
+    fs.symlinkSync(marker, symlink);
+    for (const p of ['/audit%2F..%2Fsecurity-audit-local-marker.txt', '/assets/brand/security-audit-marker.png']) {
+      const response = await get(p);
+      assert.equal(response.status, 404);
+      assert.doesNotMatch(await response.text(), /synthetic-not-a-real-secret/);
+    }
+  } finally {
+    if (fs.existsSync(symlink)) fs.unlinkSync(symlink);
+    fs.unlinkSync(marker);
+  }
 });
 
 test('runs the Vercel handlers: no key gives a clear 503', async () => {

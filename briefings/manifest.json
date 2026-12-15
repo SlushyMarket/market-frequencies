@@ -1,188 +1,198 @@
 {
   "SOL": {
     "file": "sol.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] Solana's at $57.34, down about 1.1 percent over 24 hours. Most of the group went the other way."
+        "text": "Solana, our benchmark, is down 3.32 percent over twenty-four hours."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Seven of the ten tokens are up. Of the three that are down, only Raydium fell more than Solana."
+        "text": "0 of our ten tokens are positive over the rolling snapshot. That is breadth, not a prediction."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] We're comparing CoinGecko's rolling 24-hour snapshots throughout the show, not returns from completed trading sessions. This is for education, not financial advice."
+        "text": "These are rolling snapshots rather than completed daily candles."
       }
     ],
-    "reported_cost": "193",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "99",
+    "review_only": false
   },
   "JUP": {
     "file": "jup.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "How does Jupiter compare with Solana today?"
+      },
+      {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Jupiter leads the ten with a gain of just under 4 percent. That puts it a little over five percentage points ahead of Solana on this snapshot."
+        "text": "Jupiter is down 10.62 percent, 7.31 percentage points below Solana. Token returns do not measure swap routing activity."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] Jito's only about half a percentage point behind Jupiter. After those two, nobody else in the group is up even 1 percent."
+        "text": "We would need separate on-chain figures to assess routing."
       }
     ],
-    "reported_cost": "134",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "97",
+    "review_only": false
   },
   "BONK": {
     "file": "bonk.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] Bonk barely moved. It's up about three hundredths of a percent, the smallest move in either direction among the ten."
+        "text": "BONK stands at number 4 in our ten-token return ranking."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Bonk and Raydium each recorded a little over $10 million in trading volume, but their returns look quite different. Raydium was down about 1.2 percent."
+        "text": "Its rolling daily return is 5.74 percent lower. The ranking covers this group only, not the entire market."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "A relative ranking says little about future performance."
       }
     ],
-    "reported_cost": "136",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "96",
+    "review_only": false
   },
   "RAY": {
     "file": "ray.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Raydium's token is down 6.32 percent over the rolling day."
+      },
+      {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Raydium comes in last on 24-hour returns, down 1.21 percent at $1.10."
+        "text": "Reported turnover is 4.36 percent of market capitalization. That does not measure pool reserves or exchange protocol volume."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] Last sounds a little more dramatic than the gap actually is. Solana was down nearly as much."
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Only about fourteen hundredths of a percentage point separated them. Those two were the only declines bigger than 1 percent."
+        "text": "Actual swap activity requires a different data source."
       }
     ],
-    "reported_cost": "144",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "104",
+    "review_only": false
   },
   "PYTH": {
     "file": "pyth.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] Pyth picked up just under half a percent, good for fourth place. Orca was close behind at 0.44 percent."
+        "text": "Pyth's token return is 1.49 percentage points below our Solana benchmark."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Their trading volumes were close, too, around seven and a half million dollars each. What stands out is the difference in size: Pyth's market cap is more than five times Orca's."
+        "text": "Its own rolling return is 4.81 percent lower. This tells us about price, not oracle accuracy."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Oracle service quality needs its own measurements."
       }
     ],
-    "reported_cost": "142",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "95",
+    "review_only": false
   },
   "PENGU": {
     "file": "pengu.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Pudgy Penguins posted about $36 million in trading volume. Only Solana and Jupiter recorded more in this group."
-      },
-      {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] Third on volume and third on returns, with a gain of about nine tenths of a percent."
+        "text": "Let's check the consumer-token side of the market. Pengu ranks 8 in our group."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "That volume was nearly 18 percent of its market cap. Only Drift had a higher turnover ratio."
+        "text": "Reported turnover equals 34.69 percent of token market capitalization. These numbers do not measure brand revenue."
       }
     ],
-    "reported_cost": "145",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "84",
+    "review_only": false
   },
   "JTO": {
     "file": "jto.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] Jito's up about 3.5 percent. It came close to Jupiter's return, but on trading volume the two are nowhere near each other."
+        "text": "Jito is down 4.24 percent on the latest daily snapshot."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Just under $10 million for Jito, against nearly $48 million for Jupiter. As a share of market cap, though, Jito's volume was higher: about 11.6 percent compared with Jupiter's 7.1 percent."
+        "text": "Its return sits 0.92 percentage points below Solana. That is a price comparison, rather than staking demand."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Staking statistics would answer a different question."
       }
     ],
-    "reported_cost": "155",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "95",
+    "review_only": false
   },
   "ORCA": {
     "file": "orca.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Orca's reported token turnover is 11.20 percent of market cap."
+      },
+      {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Orca's gain of 0.44 percent puts it fifth out of ten on returns. Its trading volume relative to market cap ranks third."
+        "text": "Across our ten tracked assets its return ranks 7. Turnover is not the same as liquidity or price impact."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] That's $7.7 million in volume against a market cap of about $62 million. So roughly one dollar traded for every eight dollars of market value."
+        "text": "Pool depth requires independent measurements."
       }
     ],
-    "reported_cost": "133",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "93",
+    "review_only": false
   },
   "HNT": {
     "file": "hnt.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] Helium's down about eight tenths of a percent, the mildest of the three declines in this snapshot."
+        "text": "Helium's relative return is 2.65 percentage points below Solana."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "It had the lowest dollar volume of the ten, just over a million dollars. As a share of market cap, that works out to 2.8 percent, a little higher than Pyth's 2.3 percent."
+        "text": "The token is down 5.96 percent over the latest twenty-four hours. Network usage cannot be inferred from this price movement."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Network participation must be measured independently."
       }
     ],
-    "reported_cost": "136",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "106",
+    "review_only": false
   },
   "DRIFT": {
     "file": "drift.mp3",
-    "timestamp": "2026-12-13T13:33:54+00:00",
+    "timestamp": "2026-12-15T01:28:52+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] Drift has the smallest market cap here, just over $5 million, and the highest turnover ratio by quite a margin."
+        "text": "Drift is number 9 in the ten-token return ranking today."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Its $1.4 million in trading volume comes to nearly 28 percent of market cap. Pudgy Penguins is next at about 18 percent."
+        "text": "Reported token turnover equals 45.37 percent of capitalization. Neither figure measures perpetual futures trading activity."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "[relaxed, conversational, lower register] The price move was much less notable. Drift finished the 24-hour snapshot up about two tenths of a percent."
+        "text": "Protocol trading activity needs separate exchange data."
       }
     ],
-    "reported_cost": "186",
-    "review_only": true,
-    "edition": "1"
+    "reported_cost": "103",
+    "review_only": false
   }
 }

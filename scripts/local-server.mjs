@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const require = createRequire(import.meta.url);
 
 export function loadEnvFile(file, env = process.env) {
@@ -24,8 +24,20 @@ export function loadEnvFile(file, env = process.env) {
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp' };
 const API = new Set(['markets', 'radar', 'candles', 'volume-history']);
-// Only the browser app is served; source folders and dotfiles are not.
-const BLOCKED = /^(?:\.|api\/|lib\/|scripts\/|test\/|editorial\/|node_modules\/)/;
+// Serve only the browser's known files and public media, never project configuration.
+const PUBLIC_FILES = new Set([
+  'index.html', 'discovery-radar.html', 'chart-scrub-ui.js', 'chart-scrub.js',
+  'chart-volume.js', 'navigation-v25.js', 'prototype-ui.css', 'prototype-ui.js',
+  'radar-frame.css', 'radar-frame.js', 'radio-player.js', 'sonar-v14.js',
+  'volume-aftershock.js', 'site.webmanifest', 'jto-logo.svg', 'favicon.ico',
+  'apple-touch-icon.png', 'briefings/manifest.json',
+]);
+function isPublic(rel) {
+  if (rel.includes('\\') || rel.split('/').some(p => !p || p.startsWith('.'))) return false;
+  return PUBLIC_FILES.has(rel)
+    || /^assets\/brand\/[a-z0-9_-]+\.(?:png|svg|jpg|webp)$/i.test(rel)
+    || /^briefings\/(?:sol|jup|bonk|ray|pyth|pengu|jto|orca|hnt|drift)\.mp3$/.test(rel);
+}
 
 /** Adds the small part of the Vercel request and response API that the handlers use. */
 function vercelShim(req, res, url) {
@@ -52,12 +64,18 @@ export function createServer() {
     }
     let rel;
     try { rel = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html'; } catch { res.statusCode = 400; return res.end('Bad request'); }
+    if (!['GET', 'HEAD'].includes(req.method)) { res.statusCode = 405; return res.end(); }
+    if (!isPublic(rel)) { res.statusCode = 404; return res.end('Not found'); }
     const file = path.resolve(root, rel);
-    if (!file.startsWith(root + path.sep) || BLOCKED.test(rel.replaceAll('\\', '/'))) { res.statusCode = 404; return res.end('Not found'); }
-    fs.readFile(file, (error, body) => {
+    // Reject symbolic links, including a public asset redirected to a private file.
+    let real;
+    try { real = await fs.promises.realpath(file); } catch { res.statusCode = 404; return res.end('Not found'); }
+    if (real !== file || !real.startsWith(root + path.sep)) { res.statusCode = 404; return res.end('Not found'); }
+    fs.readFile(real, (error, body) => {
       if (error) { res.statusCode = 404; return res.end('Not found'); }
       res.setHeader('content-type', TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream');
-      res.end(body);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.end(req.method === 'HEAD' ? undefined : body);
     });
   });
 }
@@ -65,7 +83,7 @@ export function createServer() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   loadEnvFile(path.join(root, '.env.local'));
   const port = Number(process.env.PORT) || 3000;
-  createServer().listen(port, () => {
+  createServer().listen(port, '127.0.0.1', () => {
     console.log(`Market Frequencies is running at http://localhost:${port}`);
     if (!process.env.COINGECKO_API_KEY) console.log('COINGECKO_API_KEY is not set: copy .env.example to .env.local and add your key, then restart.');
   });

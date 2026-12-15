@@ -11,8 +11,8 @@ test('SOL center shows its own USD change only in the vs SOL view',()=>{
   assert.match(html,/const ownUsd=a=>!snapshot&&metric==="vs SOL"&&a\.n==="SOL"&&Number\.isFinite\(a\.own\?\.\[period\]\);/);
   assert.match(html,/const shown=a=>ownUsd\(a\)\?a\.own\[period\]:val\(a\);/);
   assert.equal((html.match(/fmtRadar\(shown\(a\)\)/g)||[]).length>=3,true);
-  assert.match(html,/period \+ " USD change"/);
-  assert.match(html,/\[ownUsd\(a\)\?"USD change":"Performance vs SOL",fmt\(shown\(a\)\)\]/);
+  assert.match(html,/const performance = selectedPerformance\(a\);/);
+  assert.match(html,/\[performance.label,fmt\(performance.value\)\]/);
 });
 test('saved quotes from before the change are not reused',()=>{
   assert.match(html,/discovery-radar:markets:v2/);

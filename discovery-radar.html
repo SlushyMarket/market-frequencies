@@ -1557,6 +1557,12 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     /* SOL is the benchmark, so its vs SOL value is always 0. In the vs SOL view the SOL center shows its own USD change for the selected period instead. */
     const ownUsd=a=>!snapshot&&metric==="vs SOL"&&a.n==="SOL"&&Number.isFinite(a.own?.[period]);
     const shown=a=>ownUsd(a)?a.own[period]:val(a);
+    // Details always describe returns, regardless of the selected graph metric.
+    function selectedPerformance(a) {
+      if (snapshot) return {label:"Unusual behavior",value:a.v};
+      if (a.n==="SOL") return {label:"USD change",value:a.own?.[period]??null};
+      return {label:"Performance vs SOL",value:a.v};
+    }
     let volumeHistory=null,volumeLoading=false,volumeFailed=false,volumeAttempt=0;
     const volumeLabel=()=>period==="24H"?"24h volume / market cap":period+" average daily turnover";
     function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return "Historical turnover unavailable";const asOf=volumeHistory?.asOf;const stamp=asOf&&Number.isFinite(Date.parse(asOf))?new Date(asOf).toLocaleString():"";return (volumeFailed?"Saved · refresh unavailable":"Daily turnover snapshots")+(stamp?" · "+stamp:"");}
@@ -1722,15 +1728,16 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
     }
     function showDetail() {
       let a = data.find((a) => a.n === selected) || data[0];
+      const performance = selectedPerformance(a);
       $("detail").innerHTML =
         '<div class="tile"><small>Selected asset</small><b>' +
         a.n +
         '</b></div><div class="tile"><small>' +
-        (snapshot ? "Unusual behavior" : ownUsd(a) ? period + " USD change" : period + " performance vs SOL") +
+        (snapshot ? performance.label : period + " " + (performance.label==="USD change"?"USD change":"performance vs SOL")) +
         '</small><b class="' +
-        (shown(a) < 0 ? "pink" : "cyan") +
+        (performance.value < 0 ? "pink" : "cyan") +
         '">' +
-        fmt(shown(a)) +
+        fmt(performance.value) +
         '</b></div><div class="tile"><small>' + volumeLabel() + '</small><b>' +
         fmtVolume(a.vol) +
         '</b><small>' + esc(volumeNote(a)) + '</small></div><div class="tile"><small>Market data mode</small><b>' +
@@ -1924,7 +1931,7 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
       }
 
       // Solana DEX activity for the selected token, from the radar scan (CoinGecko onchain data).
-      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+" · "+period,""],[ownUsd(a)?"USD change":"Performance vs SOL",fmt(shown(a))],["Volume activity",fmtVolume(a.vol)],["Compression Sonar · daily",sonarState(selected)?.label||"Unavailable"],["DEX buy share · 24H",Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+"%":"—"]]){const row=document.createElement("div"),label=document.createElement("small");label.textContent=name;row.append(label);if(value){const v=document.createElement("b");v.textContent=value;row.append(v)}if(name.startsWith("Compression Sonar")||name.startsWith("DEX buy"))row.className="desktop-extra";summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
+      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){const performance=selectedPerformance(a);for(const [name,value] of [[selected+" · "+period,""],[performance.label,fmt(performance.value)],["Volume activity",fmtVolume(a.vol)],["Compression Sonar · daily",sonarState(selected)?.label||"Unavailable"],["DEX buy share · 24H",Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+"%":"—"]]){const row=document.createElement("div"),label=document.createElement("small");label.textContent=name;row.append(label);if(value){const v=document.createElement("b");v.textContent=value;row.append(v)}if(name.startsWith("Compression Sonar")||name.startsWith("DEX buy"))row.className="desktop-extra";summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
       const baseDetail = showDetail;
       showDetail = function () {
         baseDetail();
