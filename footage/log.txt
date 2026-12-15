@@ -1,0 +1,8 @@
+ok radar: 357 frames over 26s, first frame epoch 1797304373.418591, start 1797304373.268
+ok spectrum: 592 frames over 18s, first frame epoch 1797304405.122595, start 1797304404.943
+ok scan: 283 frames over 21s, first frame epoch 1797304429.067885, start 1797304428.95
+chart ratio 2.14 pressed false
+ok chart: 80 frames over 21s, first frame epoch 1797304487.335252, start 1797304487.316
+ok sonar: 1610 frames over 28s, first frame epoch 1797304513.44721, start 1797304513.429
+ok radio: 67 frames over 12s, first frame epoch 1797304551.56425, start 1797304551.535
+ok close: 217 frames over 17s, first frame epoch 1797304567.532493, start 1797304567.433
