@@ -2,6 +2,7 @@ import datetime as dt, json, os, pathlib, urllib.request, subprocess, shutil
 from zoneinfo import ZoneInfo
 from market_intelligence import collect
 from validate import TOKENS, validate
+from pronunciation import spoken
 
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "daily-output"
@@ -59,7 +60,8 @@ assert set(scripts)==TOKENS
 voices={"Slushy":"lgLugeUVLjaikI8T0ukn","Dusty":"w0wrCFJVxWAQEgNWVMsD"}
 batch={k:[{"voice_id":voices[t["speaker"]],"text":t["text"]} for t in v["dialogue"]] for k,v in scripts.items()}
 budget=3000
-lengths={k:sum(len(t["text"]) for t in v) for k,v in batch.items()}
+speech={k:[{"voice_id":t["voice_id"],"text":spoken(t["text"])} for t in v] for k,v in batch.items()}
+lengths={k:sum(len(t["text"]) for t in v) for k,v in speech.items()}
 if sum(lengths.values())>budget: raise SystemExit("Input budget exceeded")
 if os.getenv("GENERATE_AUDIO") != "true":
     print("Data and scripts validated; input characters:",sum(lengths.values()))
@@ -70,7 +72,7 @@ manifest={}
 cost=0
 for k,lines in batch.items():
     if cost+lengths[k]>budget: raise SystemExit("Remaining budget exceeded")
-    req=urllib.request.Request("https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_128",data=json.dumps({"model_id":"eleven_v4","inputs":lines}).encode(),headers={"xi-api-key":os.environ["ELEVENLABS_API_KEY"],"Content-Type":"application/json"})
+    req=urllib.request.Request("https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_128",data=json.dumps({"model_id":"eleven_v4","inputs":speech[k]}).encode(),headers={"xi-api-key":os.environ["ELEVENLABS_API_KEY"],"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=90) as r:
         audio=r.read(); reported=r.headers.get("character-cost",""); typ=r.headers.get("Content-Type","")
     if len(audio)<1000 or "audio" not in typ or not reported.isdigit(): raise SystemExit("Invalid audio or missing cost")
