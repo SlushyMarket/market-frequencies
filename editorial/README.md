@@ -15,3 +15,4 @@ Output JSON keyed by SOL JUP BONK RAY PYTH PENGU JTO ORCA HNT DRIFT, each contai
 Use speaker names Slushy and Dusty. No voice tags in editorial text.
 Require human review of numeric claims, context, and naturalness before synthesis.
 Automated similarity checks are screening, not factual verification.
+Write token names normally (Pyth, Jito). editorial/pronunciation.py respells them only in the text sent to ElevenLabs (Pyth as pith, Jito as JEE-toh), so transcripts keep the real names. Add new names there.
