@@ -47,6 +47,7 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
               print("proceed="+str(proceed).lower(),file=f)
               print("publish="+str(publish and proceed).lower(),file=f)
+              print("sync="+str(publish).lower(),file=f)
           print("Pacific date:",now.date(),"publish:",publish,"already current:",duplicate)
           PY
       - name: Test editorial validation
@@ -91,6 +92,45 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Publish validated daily radio batch"
           git push origin HEAD:radio-daily-release
+      - name: Sync validated radio batch to production branch
+        if: steps.gate.outputs.sync == 'true' && success()
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          target="$RUNNER_TEMP/radio-main"
+          git worktree add --detach "$target" origin/main
+          python - "$target" <<'PY'
+          import datetime as d, json, pathlib, shutil, sys
+          from zoneinfo import ZoneInfo
+          src=pathlib.Path("briefings")
+          dst=pathlib.Path(sys.argv[1])/"briefings"
+          expected=set("SOL JUP BONK RAY PYTH PENGU JTO ORCA HNT DRIFT".split())
+          m=json.loads((src/"manifest.json").read_text())
+          current=json.loads((dst/"manifest.json").read_text())
+          now=d.datetime.now(ZoneInfo("America/Los_Angeles"))
+          def stamp(e):
+              return d.datetime.fromisoformat(e["timestamp"].replace("Z","+00:00"))
+          assert set(m)==expected
+          for k,x in m.items():
+              assert x["file"]==k.lower()+".mp3"
+              assert stamp(x).astimezone(now.tzinfo).date()==now.date()
+              assert stamp(x)<=now+d.timedelta(minutes=1)
+              assert (src/x["file"]).stat().st_size>1000
+              if k in current:
+                  assert stamp(x)>=stamp(current[k]), "Refusing to replace newer production audio"
+          for x in m.values():
+              shutil.copyfile(src/x["file"],dst/x["file"])
+          shutil.copyfile(src/"manifest.json",dst/"manifest.json")
+          PY
+          git -C "$target" config user.name "github-actions[bot]"
+          git -C "$target" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$target" add briefings/
+          if git -C "$target" diff --cached --quiet; then
+            echo "Production radio files already current"
+          else
+            git -C "$target" commit -m "Sync validated daily radio batch to main"
+            git -C "$target" push origin HEAD:main
+          fi
       - uses: actions/upload-artifact@v4
         if: steps.gate.outputs.proceed == 'true' && success()
         with:
