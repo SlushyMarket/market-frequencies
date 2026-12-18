@@ -1,27 +1,27 @@
 {
   "SOL": {
     "file": "sol.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Solana, our benchmark, is down 0.97 percent over twenty-four hours."
+        "text": "Solana, our benchmark, is up 3.59 percent over twenty-four hours."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "8 of our ten tokens are positive over the rolling snapshot. That is breadth, not a prediction."
+        "text": "9 of our ten tokens are positive over the rolling snapshot. That is breadth, not a prediction."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
         "text": "These are rolling snapshots rather than completed daily candles."
       }
     ],
-    "reported_cost": "99",
+    "reported_cost": "98",
     "review_only": false
   },
   "JUP": {
     "file": "jup.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -29,7 +29,7 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Jupiter is up 0.96 percent, 1.94 percentage points above Solana. Token returns do not measure swap routing activity."
+        "text": "Jupiter is up 6.60 percent, 3.01 percentage points above Solana. Token returns do not measure swap routing activity."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -41,7 +41,7 @@
   },
   "BONK": {
     "file": "bonk.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -49,7 +49,7 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Its rolling daily return is 2.07 percent higher. The ranking covers this group only, not the entire market."
+        "text": "Its rolling daily return is 6.18 percent higher. The ranking covers this group only, not the entire market."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -61,15 +61,15 @@
   },
   "RAY": {
     "file": "ray.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Raydium's token is up 5.56 percent over the rolling day."
+        "text": "Raydium's token is up 9.46 percent over the rolling day."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Reported turnover is 4.90 percent of market capitalization. That does not measure pool reserves or exchange protocol volume."
+        "text": "Reported turnover is 5.75 percent of market capitalization. That does not measure pool reserves or exchange protocol volume."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -81,15 +81,15 @@
   },
   "PYTH": {
     "file": "pyth.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Pyth's token return is 1.18 percentage points above our Solana benchmark."
+        "text": "Pyth's token return is 1.40 percentage points above our Solana benchmark."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Its own rolling return is 0.20 percent higher. This tells us about price, not oracle accuracy."
+        "text": "Its own rolling return is 4.99 percent higher. This tells us about price, not oracle accuracy."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -101,15 +101,15 @@
   },
   "PENGU": {
     "file": "pengu.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Let's check the consumer-token side of the market. Pengu ranks 2 in our group."
+        "text": "Let's check the consumer-token side of the market. Pengu ranks 5 in our group."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Reported turnover equals 40.53 percent of token market capitalization. These numbers do not measure brand revenue."
+        "text": "Reported turnover equals 11.74 percent of token market capitalization. These numbers do not measure brand revenue."
       }
     ],
     "reported_cost": "84",
@@ -117,15 +117,15 @@
   },
   "JTO": {
     "file": "jto.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Jito is up 0.29 percent on the latest daily snapshot."
+        "text": "Jito is up 2.80 percent on the latest daily snapshot."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Its return sits 1.27 percentage points above Solana. That is a price comparison, rather than staking demand."
+        "text": "Its return sits 0.79 percentage points below Solana. That is a price comparison, rather than staking demand."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -137,15 +137,15 @@
   },
   "ORCA": {
     "file": "orca.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Orca's reported token turnover is 10.89 percent of market cap."
+        "text": "Orca's reported token turnover is 11.06 percent of market cap."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Across our ten tracked assets its return ranks 8. Turnover is not the same as liquidity or price impact."
+        "text": "Across our ten tracked assets its return ranks 7. Turnover is not the same as liquidity or price impact."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -157,15 +157,15 @@
   },
   "HNT": {
     "file": "hnt.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Helium's relative return is 2.87 percentage points above Solana."
+        "text": "Helium's relative return is 3.18 percentage points below Solana."
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "The token is up 1.89 percent over the latest twenty-four hours. Network usage cannot be inferred from this price movement."
+        "text": "The token is up 0.41 percent over the latest twenty-four hours. Network usage cannot be inferred from this price movement."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -177,7 +177,7 @@
   },
   "DRIFT": {
     "file": "drift.mp3",
-    "timestamp": "2026-12-17T00:50:57+00:00",
+    "timestamp": "2026-12-18T00:49:47+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -185,7 +185,7 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Reported token turnover equals 39.85 percent of capitalization. Neither figure measures perpetual futures trading activity."
+        "text": "Reported token turnover equals 41.71 percent of capitalization. Neither figure measures perpetual futures trading activity."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
