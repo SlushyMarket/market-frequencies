@@ -9,8 +9,13 @@ class PronunciationTests(unittest.TestCase):
                 self.assertTrue(spoken_text(text).startswith("pith"))
 
     def test_other_names_unchanged(self):
-        text = "Python, Pythian, Pythagoras, Solana, Pengu and Jito."
+        text = "Python, Pythian, Pythagoras, Solana, Pengu and Jitomate."
         self.assertEqual(spoken_text(text), text)
+
+    def test_jito(self):
+        for text in ("Jito", "JITO", "Jito's token"):
+            with self.subTest(text=text):
+                self.assertTrue(spoken_text(text).startswith("Jeeto"))
 
     def test_transcript_retains_branding_for_both_voices(self):
         transcript = [{"voice_id": v, "text": "PYTH and Pyth Network."} for v in ("Slushy", "Dusty")]
