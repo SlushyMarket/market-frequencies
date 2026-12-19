@@ -15,3 +15,5 @@ Output JSON keyed by SOL JUP BONK RAY PYTH PENGU JTO ORCA HNT DRIFT, each contai
 Use speaker names Slushy and Dusty. No voice tags in editorial text.
 Require human review of numeric claims, context, and naturalness before synthesis.
 Automated similarity checks are screening, not factual verification.
+
+On-chain lines: each briefing adds one line from CoinGecko onchain data (24h Solana DEX volume, pool liquidity and, except for SOL, the buy share of trades in the top pools). A token whose volume or liquidity is unavailable keeps its price-only closing line. Speech-only aliases: Pyth is voiced as "pith" and Jito as "Jeeto"; transcripts keep the real names.
