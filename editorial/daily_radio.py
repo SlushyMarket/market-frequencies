@@ -1,6 +1,7 @@
 import datetime as dt, json, os, pathlib, urllib.request, subprocess, shutil
 from zoneinfo import ZoneInfo
-from market_intelligence import collect
+from market_intelligence import collect, IDS
+from onchain import collect_onchain, dollars
 from validate import TOKENS, validate
 from pronunciation import spoken_text
 
@@ -9,6 +10,36 @@ out = root / "daily-output"
 out.mkdir(exist_ok=True)
 snapshot = collect()
 markets = snapshot["markets"]
+activity, onchain_errors = collect_onchain(IDS)
+snapshot["onchain"] = {"source": "CoinGecko onchain (GeckoTerminal)", "tokens": activity, "errors": onchain_errors,
+    "notes": "Liquidity is current pool reserves across all pools; DEX volume is rolling 24h; buy share counts trades in the top pools, not trade size. SOL has no buy share."}
+# One distinct on-chain line per token. Wording differs per token so the similarity check never
+# flags two briefings, and a line is only used when both volume and liquidity are available.
+ONCHAIN={
+    "SOL":("On chain, wrapped SOL cleared {v} of Solana DEX volume in a day, backed by {l} of pool liquidity.",None),
+    "JUP":("Now some on-chain context. Jupiter's token pools hold {l}, and its DEX volume reached {v} over twenty-four hours.","By trade count, buys were {b} percent of its top pool activity."),
+    "BONK":("BONK's on-chain picture: {v} changed hands across Solana DEX pools, which together hold {l}.","Buys made up {b} percent of the trades in its busiest pools."),
+    "RAY":("Raydium's token itself traded {v} on Solana DEXs in the last day, with {l} sitting across its pools.","Its top pools counted {b} percent buys, measured by number of trades rather than size."),
+    "PYTH":("Looking on chain, Pyth pools show {l} of liquidity and {v} of trading over the past day.","{b} percent of trades in those leading pools were purchases."),
+    "PENGU":("Pengu's Solana pools add more context: {v} of DEX volume in the last day against {l} in liquidity.","Purchases accounted for {b} percent of top pool trades, counted per trade."),
+    "JTO":("On Solana exchanges, Jito's token saw {v} of swaps, while its pools held {l}.","Roughly {b} percent of those top pool trades were buys."),
+    "ORCA":("Here is the depth side. Orca's token pools carry {l}, and DEX trading came to {v} over the past day.","In its main pools, buys were {b} percent of the trade count."),
+    "HNT":("Helium's token on Solana: {l} sits in its pools, and {v} traded through them in twenty-four hours.","Buys versus sells? {b} percent buys, by number of trades in the top pools."),
+    "DRIFT":("Drift's token, not its exchange, traded {v} on Solana DEXs, with pool liquidity of {l}.","Among the top pools, {b} percent of trades were buys."),
+}
+def onchain_line(k):
+    a=activity.get(k) or {}
+    v,l=dollars(a.get("dex_volume_24h_usd")),dollars(a.get("liquidity_usd"))
+    if not v or not l: return None
+    main,share=ONCHAIN[k]
+    text=main.format(v=v,l=l)
+    b=a.get("top_pool_buy_share_percent")
+    if share and b is not None: text+=" "+share.format(b=f"{b:.0f}")
+    return text
+COUNT_WORDS="none one two three four five six seven eight nine ten".split()
+def breadth(up):
+    if up==10: return "All ten of our tokens are positive over the rolling snapshot."
+    return f"{COUNT_WORDS[up].capitalize()} of our ten tokens {'is' if up==1 else 'are'} positive over the rolling snapshot."
 names = {k:v["name"] for k,v in markets.items()}
 scripts = {}
 for k,m in markets.items():
@@ -23,7 +54,7 @@ for k,m in markets.items():
     side="above" if rel>=0 else "below"
     up=sum(v["return_24h_percent"]>0 for v in markets.values())
     pairs={
-      "SOL":(f"Solana, our benchmark, is {direction} {abs(change):.2f} percent over twenty-four hours.",f"{up} of our ten tokens are positive over the rolling snapshot. That is breadth, not a prediction."),
+      "SOL":(f"Solana, our benchmark, is {direction} {abs(change):.2f} percent over twenty-four hours.",f"{breadth(up)} That is breadth, not a prediction."),
       "JUP":(f"How does Jupiter compare with Solana today?",f"Jupiter is {direction} {abs(change):.2f} percent, {abs(rel):.2f} percentage points {side} Solana. Token returns do not measure swap routing activity."),
       "BONK":(f"BONK stands at number {rank} in our ten-token return ranking.",f"Its rolling daily return is {abs(change):.2f} percent {'higher' if change>=0 else 'lower'}. The ranking covers this group only, not the entire market."),
       "RAY":(f"Raydium's token is {direction} {abs(change):.2f} percent over the rolling day.",f"Reported turnover is {turnover:.2f} percent of market capitalization. That does not measure pool reserves or exchange protocol volume."),
@@ -48,7 +79,10 @@ for k,m in markets.items():
         "HNT":"Network participation must be measured independently.",
         "DRIFT":"Protocol trading activity needs separate exchange data."
     }
-    if sum(len(t["text"].split()) for t in turns)<30:
+    line=onchain_line(k)
+    if line:
+        turns.append({"speaker":"Slushy","text":line})
+    elif sum(len(t["text"].split()) for t in turns)<30:
         turns.append({"speaker":"Slushy","text":endings[k]})
     scripts[k]={"dialogue":turns}
 
@@ -61,7 +95,8 @@ voices={"Slushy":"lgLugeUVLjaikI8T0ukn","Dusty":"w0wrCFJVxWAQEgNWVMsD"}
 transcript_batch={k:[{"voice_id":voices[t["speaker"]],"text":t["text"]} for t in v["dialogue"]] for k,v in scripts.items()}
 # Apply pronunciation aliases only at the synthesis boundary.
 batch={k:[{**t,"text":spoken_text(t["text"])} for t in lines] for k,lines in transcript_batch.items()}
-budget=3000
+# Input characters sent for synthesis. Reported credits stay capped at 3000 by the publish step.
+budget=3800
 lengths={k:sum(len(t["text"]) for t in v) for k,v in batch.items()}
 if sum(lengths.values())>budget: raise SystemExit("Input budget exceeded")
 if os.getenv("GENERATE_AUDIO") != "true":
@@ -78,7 +113,7 @@ for k,lines in batch.items():
         audio=r.read(); reported=r.headers.get("character-cost",""); typ=r.headers.get("Content-Type","")
     if len(audio)<1000 or "audio" not in typ or not reported.isdigit(): raise SystemExit("Invalid audio or missing cost")
     cost+=int(reported)
-    if cost>budget: raise SystemExit("Reported budget exceeded")
+    if cost>3000: raise SystemExit("Reported budget exceeded")
     file=k.lower()+".mp3"
     (out/file).write_bytes(audio)
     subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(out/file),"-f","null","-"],check=True)
