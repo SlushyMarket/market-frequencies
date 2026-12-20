@@ -9,6 +9,10 @@ root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "daily-output"
 out.mkdir(exist_ok=True)
 snapshot = collect()
+from deep_history import collect_history
+from deep_radio_preview import select_line
+history = collect_history()
+snapshot["historical_intelligence"] = history
 markets = snapshot["markets"]
 activity, onchain_errors = collect_onchain(IDS)
 snapshot["onchain"] = {"source": "CoinGecko onchain (GeckoTerminal)", "tokens": activity, "errors": onchain_errors,
@@ -88,6 +92,11 @@ for k,m in markets.items():
         turns.append({"speaker":"Slushy","text":line})
     elif sum(len(t["text"].split()) for t in turns)<30:
         turns.append({"speaker":"Slushy","text":endings[k]})
+    historical = history["tokens"].get(k)
+    extra = select_line(k, historical) if historical else None
+    if extra and line:
+        # Replace optional on-chain detail rather than lengthening every station.
+        turns[-1] = {"speaker":"Slushy","text":extra}
     scripts[k]={"dialogue":turns}
 
 # Reject known editorial regressions before any synthesis request.
@@ -109,7 +118,7 @@ batch={k:[{**t,"text":spoken_text(t["text"])} for t in lines] for k,lines in tra
 budget=3800
 lengths={k:sum(len(t["text"]) for t in v) for k,v in batch.items()}
 if sum(lengths.values())>budget: raise SystemExit("Input budget exceeded")
-if os.getenv("GENERATE_AUDIO") != "true":
+if os.getenv("DEEP_PREVIEW_AUDIO") != "true":
     print("Data and scripts validated; input characters:",sum(lengths.values()))
     raise SystemExit(0)
 if not shutil.which("ffmpeg"): raise SystemExit("Audio decoder missing")
@@ -127,7 +136,7 @@ for k,lines in batch.items():
     file=k.lower()+".mp3"
     (out/file).write_bytes(audio)
     subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(out/file),"-f","null","-"],check=True)
-    manifest[k]={"file":file,"timestamp":markets[k]["updated_at"],"dialogue":transcript_batch[k],"reported_cost":reported,"review_only":False}
+    manifest[k]={"file":file,"timestamp":markets[k]["updated_at"],"dialogue":transcript_batch[k],"reported_cost":reported,"review_only":True}
 assert set(manifest)==TOKENS
 (out/"manifest.json").write_text(json.dumps(manifest,indent=2))
 print("Complete audio test batch; reported credits:",cost)
