@@ -107,15 +107,15 @@
     const x = i => (g.left??8) * sx + step * (i + 0.5);
     const y = (v, scale) => base - h * Math.min(1, v / scale);
     const defs = add('defs', {});
-    gradient(defs, 'plasmaActive', [['0%', '#073710'], ['65%', '#58d900'], ['100%', '#b4ff55']]);
-    gradient(defs, 'plasmaQuiet', [['0%', '#061509'], ['65%', '#174b20'], ['100%', '#439e32']]);
+    gradient(defs, 'plasmaActive', [['0%', '#073807'], ['65%', '#20e600'], ['100%', '#20ff00']]);
+    gradient(defs, 'plasmaQuiet', [['0%', '#061506'], ['65%', '#16471a'], ['100%', '#318a23']]);
     add('line', { x1: 8 * sx, x2: right, y1: y(A.THRESHOLD, max), y2: y(A.THRESHOLD, max), stroke: '#536474', 'stroke-dasharray': '3 3' });
     towers.forEach((v, i) => {
       if (v === null) return;
       const yy = y(v, max), hh = Math.max(0, base - yy), w = Math.max(0.5, step * 0.52), cx = x(i), active = v > A.THRESHOLD;
-      if (active && hh > 0) add('rect', { x: cx - w * 0.8, y: yy, width: w * 1.6, height: hh, rx: Math.min(3, w * 0.8), fill: '#80ff00', opacity: 0.16 });
+      if (active && hh > 0) add('rect', { x: cx - w * 0.8, y: yy, width: w * 1.6, height: hh, rx: Math.min(3, w * 0.8), fill: '#20ff00', opacity: 0.16 });
       add('rect', { x: cx - w / 2, y: yy, width: w, height: hh, rx: Math.min(3, w / 2, hh / 2), fill: active ? 'url(#plasmaActive)' : 'url(#plasmaQuiet)', 'data-aftershock-raw': v.toFixed(6) });
-      if (hh > 1) add('ellipse', { cx, cy: yy + Math.min(1, hh / 2), rx: w / 2, ry: Math.min(1.6, hh / 2), fill: active ? '#d8ffae' : '#439e32', opacity: active ? 1 : 0.65 });
+      if (hh > 1) add('ellipse', { cx, cy: yy + Math.min(1, hh / 2), rx: w / 2, ry: Math.min(1.6, hh / 2), fill: active ? '#caffb7' : '#318a23', opacity: active ? 1 : 0.65 });
     });
     let path = '', prev = false;
     curve.forEach((v, i) => {
@@ -123,7 +123,7 @@
       path += (prev ? ' L' : ' M') + x(i) + ' ' + y(v, 1);
       prev = true;
     });
-    if (path) add('path', { d: path.trim(), fill: 'none', stroke: '#d8ffae', 'stroke-width': 1.5 });
+    if (path) add('path', { d: path.trim(), fill: 'none', stroke: '#caffb7', 'stroke-width': 1.5 });
     if (!compactPane) add('text', { x: right + 4, y: top + 2, fill: '#b7df98', 'font-size': 10 }, max.toFixed(1));
     const label = 'Volume Aftershock · daily · CoinGecko';
     const heading = add('text', { x: 8 * sx, y: 12, fill: '#b7df98', 'font-size': 11 }, compactPane ? 'Volume Aftershock' : label);
@@ -132,7 +132,7 @@
     if (last !== null) {
       reading = last.toFixed(2) + ' · ' + (last > A.THRESHOLD ? 'Active' : 'Quiet') + ' · intensity ' + lastLevel + '/15';
       const edge = compactPane ? W - 4 : right;
-      const value = add('text', { x: edge, y: 12, fill: '#d8ffae', 'font-size': 11, 'text-anchor': 'end' }, last.toFixed(2) + ' · ' + lastLevel + '/15');
+      const value = add('text', { x: edge, y: 12, fill: '#caffb7', 'font-size': 11, 'text-anchor': 'end' }, last.toFixed(2) + ' · ' + lastLevel + '/15');
       if (compactPane && heading.getComputedTextLength() + value.getComputedTextLength() + 20 > W) {
         heading.textContent = 'Aftershock';
         if (heading.getComputedTextLength() + value.getComputedTextLength() + 20 > W) value.textContent = lastLevel + '/15';
@@ -170,7 +170,7 @@
     if (max > 0) {
       if (daily) {
         const defs=add('defs',{});
-        for(const [id,colors] of [['liquidUp',['#082709','#80ff00']],['liquidDown',['#041405','#327d20']]]){
+        for(const [id,colors] of [['liquidUp',['#082707','#20ff00']],['liquidDown',['#041404','#258a1b']]]){
           const grad=document.createElementNS(NS,'linearGradient');grad.id=id;grad.setAttribute('x1','0%');grad.setAttribute('x2','0%');grad.setAttribute('y1','100%');grad.setAttribute('y2','0%');
           colors.forEach((c,i)=>{const stop=document.createElementNS(NS,'stop');stop.setAttribute('offset',i?'100%':'0%');stop.setAttribute('stop-color',c);grad.append(stop)});defs.append(grad);
         }
@@ -181,7 +181,7 @@
           const bar = Math.max(1, h * v / max);
           const x=(g.left??8)*sx+step*(i+.18),w=Math.max(.6,step*.64),y=base-bar;
           add('rect',{x,y,width:w,height:bar,rx:Math.min(3,w/2,bar/2),fill:up?'url(#liquidUp)':'url(#liquidDown)','data-liquid-volume':v,'data-direction':up?'up':'down'});
-          if(bar>1)add('ellipse',{cx:x+w/2,cy:y+Math.min(1,bar/2),rx:w*.45,ry:Math.min(1.7,bar/2),fill:up?'#b4ff55':'#438b32'});
+          if(bar>1)add('ellipse',{cx:x+w/2,cy:y+Math.min(1,bar/2),rx:w*.45,ry:Math.min(1.7,bar/2),fill:up?'#20ff00':'#369d28'});
         });
       } else {
         let path = '', area = '', prev = false, first = null, last = null;
@@ -194,8 +194,8 @@
           last = x;
           prev = true;
         });
-        if (area) add('path', { d: area + ` L${last} ${base} L${first} ${base} Z`, fill: '#80ff00', 'fill-opacity': 0.12 });
-        add('path', { d: path.trim(), fill: 'none', stroke: '#80ff00', 'stroke-width': 1.4 });
+        if (area) add('path', { d: area + ` L${last} ${base} L${first} ${base} Z`, fill: '#20ff00', 'fill-opacity': 0.12 });
+        add('path', { d: path.trim(), fill: 'none', stroke: '#20ff00', 'stroke-width': 1.4 });
       }
       add('text', { x: W - 3, 'text-anchor': 'end', y: top + 9, fill: '#b7df98', 'font-size': 10 }, compact(max));
     }

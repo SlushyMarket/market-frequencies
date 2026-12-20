@@ -19,8 +19,10 @@
     for (const t of [radarData.baseline, ...radarData.tokens]) if (t?.symbol && t.onchain) rows[t.symbol] = t.onchain;
     return rows;
   }
+  function syncVisibility(){send({type:"mf:visibility",visible:document.body.dataset.view==="radarCard"&&!document.hidden})}
   function sync() {
     if(!ready)return;
+    syncVisibility();
     if(sentScan===radarData&&sentScan!==null){syncSelection();return}
     sentScan=radarData;
     send({ type: 'mf:compact', enabled: true });
@@ -62,6 +64,8 @@
   const handshake = () => frame.contentWindow?.postMessage({type:'mf:hello'}, location.origin);
   frame.addEventListener('load',()=>{ready=false;frameSymbol=null;sentScan=null;bind();handshake()});bind();
   handshake();
+  new MutationObserver(syncVisibility).observe(document.body,{attributes:true,attributeFilter:["data-view"]});
+  document.addEventListener("visibilitychange",syncVisibility);
   frame.style.removeProperty('height');
   new MutationObserver(syncSelection)
     .observe(el('symbol'), { childList: true, characterData: true, subtree: true });

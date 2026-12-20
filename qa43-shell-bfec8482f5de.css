@@ -1,0 +1,572 @@
+
+/* Market Frequencies — functional interpretation of the selected concept panels. */
+body.prototype-ui {
+  --ink: #f5f7ff;
+  --muted: #a2abc4;
+  --cyan: #21edff;
+  --pink: #f038ff;
+  --violet: #a575ff;
+  --surface: #070d20;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 1% 12%, #006e9f2c 0, transparent 36%),
+    radial-gradient(ellipse at 100% 18%, #8500ac30 0, transparent 39%),
+    radial-gradient(ellipse at 65% 72%, #33186d2b 0, transparent 42%),
+    #030615;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+  overflow-x: clip;
+}
+.prototype-ui *, .prototype-ui *::before, .prototype-ui *::after { box-sizing: border-box; }
+.prototype-ui [hidden] { display: none !important; }
+.prototype-ui main { max-width: 1280px; padding: 28px 28px 24px; margin: 0 auto; }
+.prototype-ui button, .prototype-ui select, .prototype-ui input { font: inherit; }
+.prototype-ui button { min-height: 44px; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+.prototype-ui button:focus-visible, .prototype-ui input:focus-visible, .prototype-ui select:focus-visible,
+.prototype-ui summary:focus-visible { outline: 2px solid #bcf9ff; outline-offset: 4px; }
+.prototype-ui button:disabled { opacity: .5; cursor: default; }
+.prototype-ui small, .prototype-ui .muted { color: var(--muted); }
+.prototype-ui a { color: #79f4ff; }
+.prototype-ui header {
+  border: 0; border-image: none; padding: 0 2px 26px; gap: 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.prototype-ui header h1 {
+  color: #f4f6ff; font-size: clamp(30px, 3.7vw, 46px); font-weight: 720;
+  line-height: 1.12; letter-spacing: -.035em; margin: 8px 0 0;
+  text-shadow: 0 0 24px #449dff30;
+}
+.prototype-ui header .eyebrow { font-size: 13px; letter-spacing: .06em; color: #c6d5e9; }
+.prototype-ui .brand, .prototype-ui .brandName { font-weight: 750; color: #f4f6ff; letter-spacing: -.04em; }
+.prototype-ui .brand span, .prototype-ui .brandName span { color: var(--cyan); }
+.prototype-ui header > small {
+  padding: 7px 11px; font-size: 11px; border: 1px solid #334166;
+  color: #aeb9d1; border-radius: 20px; white-space: nowrap; background: #0b1227;
+}
+.prototype-ui .prototypeNav {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 7px; align-items: stretch; padding: 6px; margin: 0 0 25px;
+  border: 1px solid #2e6b9b; border-radius: 18px;
+  background: linear-gradient(115deg, #08192cee, #12102bed);
+  box-shadow: inset 0 0 15px #225db22b, 0 0 13px #165cb21a;
+}
+.prototype-ui .prototypeNav a, .prototype-ui .prototypeNav button {
+  display: flex; justify-content: center; align-items: center; text-align: center;
+  min-width: 0; min-height: 45px; padding: 8px 17px; border: 1px solid transparent;
+  border-radius: 13px; background: transparent; color: #edf6ff;
+  font-size: 15px; line-height: 1.25; text-decoration: none; font-weight: 550;
+}
+.prototype-ui .prototypeNav a:hover, .prototype-ui .prototypeNav a:focus-visible,
+.prototype-ui .prototypeNav a[aria-current], .prototype-ui .prototypeNav a.is-active {
+  color: white; background: #371756bd; border-color: #ed9dff;
+  box-shadow: 0 0 3px #f7d8ff, 0 0 12px #ba2af777, inset 0 0 9px #7c36bd4a;
+}
+.prototype-ui .prototypeNav #openRadar {
+  min-width: 145px; background: #301b51; border-color: #9261cb;
+  color: #f7eaff; font-weight: 650;
+}
+.prototype-ui .prototypeNav #openRadar:hover { border-color: #e3baff; box-shadow: 0 0 13px #b841ed5c; }
+.prototype-ui #radarCard, .prototype-ui #chartSection, .prototype-ui #dock { scroll-margin-top: 18px; }
+.prototype-ui .dashboardGrid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 1.05fr);
+  align-items: start; gap: 24px; margin-bottom: 24px;
+}
+.prototype-ui .dashboardGrid > * { min-width: 0; }
+.prototype-ui .panel { margin: 0; }
+.prototype-ui #radarCard, .prototype-ui .chartPanel, .prototype-ui #dock {
+  position: relative; border: 1px solid transparent; border-radius: 24px;
+  background:
+    linear-gradient(135deg, #061020f5, #08091dfc 56%, #130a25f7) padding-box,
+    linear-gradient(115deg, #64f4ff, #28c8e980 29%, #836aff86 63%, #ff55fb) border-box;
+  box-shadow: -3px 0 17px #08dcff15, 3px 3px 22px #f02eff21, inset 0 0 23px #4c4bc611;
+}
+.prototype-ui #radarCard::before, .prototype-ui .chartPanel::before, .prototype-ui #dock::before {
+  content: ""; position: absolute; top: -1px; left: 8%; right: 8%; height: 1px;
+  background: linear-gradient(90deg, transparent, #37edff, #d984ff, #ff51ed, transparent);
+  box-shadow: 0 0 8px #9e75ff8c; pointer-events: none;
+}
+.prototype-ui .selected { padding: 14px 8px 0; }
+.prototype-ui .selected .tuned { align-items: flex-start; padding: 0 6px 12px; }
+.prototype-ui .selected h2 { font-size: 30px; line-height: 1.1; color: var(--cyan); }
+.prototype-ui .selected #name { display: block; margin-top: 5px; font-size: 12px; }
+.prototype-ui .selected .price { font-size: clamp(25px, 2.9vw, 35px); line-height: 1.1; color: white; }
+.prototype-ui .selected #change { margin-top: 7px; font-size: 13px; }
+.prototype-ui .selected #snapshotTime { margin-top: 4px; font-size: 10px; }
+.prototype-ui .selected .stats { font-size: 12px; gap: 12px; }
+.prototype-ui .selected #marketDetails { padding: 8px 6px; margin: 0; }
+.prototype-ui #radarPlot { display: block; width: 100%; max-height: none; min-height: 220px; margin: 5px auto; }
+.prototype-ui #radarPlot > svg { width: 100%; height: auto; max-height: 410px; display: block; overflow: visible; }
+.prototype-ui #radarCard { padding: 21px; overflow: hidden; }
+.prototype-ui #radarCard .radarHeader, .prototype-ui #radarCard > .topline {
+  position: static; background: transparent; padding: 0; border: 0; margin: 0 0 14px;
+}
+.prototype-ui #radarHeading, .prototype-ui #radarCard .radarHeader strong {
+  color: #5cefff; font-size: clamp(23px, 2.5vw, 29px); line-height: 1.15;
+  font-weight: 700; letter-spacing: -.02em; text-shadow: 0 0 17px #00dfff2b;
+  display: flex; align-items: center; gap: 11px;
+}
+.prototype-ui #radarHeading svg { width: 29px; height: 29px; flex: none; }
+.prototype-ui #scan {
+  color: var(--cyan); background: #0d2036; border: 1px solid #26748b;
+  min-height: 40px; padding: 0 14px; border-radius: 11px; font-size: 12px; font-weight: 600;
+}
+.prototype-ui #scan:hover { border-color: var(--cyan); box-shadow: 0 0 12px #05efff25; }
+.prototype-ui #scanStatus { font-size: 11px; color: #a0b3cc; margin: 10px 0 12px; }
+.prototype-ui .radarScroll { overflow: visible; min-height: 0; }
+.prototype-ui .categoryTabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 16px 0 14px; }
+.prototype-ui .categoryTabs button {
+  min-height: 58px; padding: 9px 11px; border-radius: 13px; border: 1px solid #277494;
+  background: linear-gradient(150deg, #0b1a30, #080d21); color: #f0f0ff;
+  line-height: 1.18; font-size: 15px; font-weight: 500; white-space: normal;
+  box-shadow: inset 0 0 9px #192e623b;
+}
+.prototype-ui .categoryTabs button[aria-pressed="true"] {
+  background: linear-gradient(130deg, #7408a9 0, #420063 64%, #250d4b);
+  border-color: #ffb1ff; color: #fff; font-weight: 650;
+  box-shadow: 0 0 3px #ffddff, 0 0 12px #e600e78c, inset 0 0 12px #e230ff55;
+}
+.prototype-ui .radarIntro, .prototype-ui #performancePanel > p, .prototype-ui #volatilityPanel > p, .prototype-ui #onchainPanel > p {
+  font-size: 11px; line-height: 1.5; color: #9facbf; margin: 12px 0;
+}
+.prototype-ui .radarAxis {
+  grid-template-columns: minmax(100px, 1fr) 82px minmax(90px, 1.05fr);
+  gap: 10px; padding: 6px 8px 9px; color: #8799b6; font-size: 10px;
+}
+.prototype-ui .radarAxis i { font-style: normal; }
+.prototype-ui #radar, .prototype-ui #discover, .prototype-ui #volatilityResults, .prototype-ui #onchainResults {
+  max-height: 356px; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #51507a #090f25;
+}
+.prototype-ui #radarCard .radarEmpty {
+  display: grid; place-items: center; min-height: 210px; margin: 0;
+  padding: 28px 18px; border: 1px solid #253551; border-radius: 13px;
+  background: radial-gradient(ellipse at 50% 30%, #0f2b473b, transparent 75%);
+  text-align: center; font-size: 13px; line-height: 1.6; color: #9fb6ce;
+}
+.prototype-ui #radar .radarRow, .prototype-ui #discover .radarRow, .prototype-ui #volatilityResults .radarRow, .prototype-ui #onchainResults .radarRow {
+  display: grid; grid-template-columns: minmax(100px, 1fr) 82px minmax(90px, 1.05fr);
+  gap: 10px; align-items: center; width: 100%; min-height: 57px; margin: 0;
+  padding: 10px 8px; background: transparent; color: white;
+  border: 0; border-bottom: 1px solid #2b3157; border-radius: 0; text-align: left;
+}
+.prototype-ui #radar .radarRow:hover, .prototype-ui #discover .radarRow:hover,
+.prototype-ui #volatilityResults .radarRow:hover, .prototype-ui #onchainResults .radarRow:hover { background: #1223438a; }
+.prototype-ui #radar .radarRow[aria-pressed="true"] { background: #1a21438c; box-shadow: inset 2px 0 0 #34edff; }
+.prototype-ui .radarToken { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.prototype-ui .radarToken img { width: 29px; height: 29px; object-fit: contain; border-radius: 50%; flex: none; }
+.prototype-ui .radarToken strong { font-size: 17px; font-weight: 620; }
+.prototype-ui .radarToken small { display: none; }
+.prototype-ui .radarScore { font-size: 18px; font-weight: 650; letter-spacing: -.035em; white-space: nowrap; }
+.prototype-ui #radar .diffbar, .prototype-ui #discover .diffbar, .prototype-ui #volatilityResults .diffbar, .prototype-ui #onchainResults .diffbar {
+  height: 12px; width: 100%; border-radius: 20px; background: #17264b; overflow: visible;
+}
+.prototype-ui #radar .diffbar i, .prototype-ui #discover .diffbar i, .prototype-ui #volatilityResults .diffbar i, .prototype-ui #onchainResults .diffbar i {
+  height: 12px; top: 0; border-radius: 20px; box-shadow: 0 0 12px #22e9ff48;
+}
+.prototype-ui .radarScore[style*="255, 54, 199"] + .diffbar i,
+.prototype-ui .radarScore[style*="#ff36c7"] + .diffbar i { box-shadow: 0 0 12px #ff24e45c !important; }
+.prototype-ui #radar .diffbar::after, .prototype-ui #discover .diffbar::after,
+.prototype-ui #volatilityResults .diffbar::after, .prototype-ui #onchainResults .diffbar::after { display: none; }
+.prototype-ui #radarCard details { padding-top: 8px; font-size: 11px; }
+.prototype-ui #radarCard summary { font-size: 11px; color: #a9b5d1; }
+.prototype-ui #radarView { margin: 8px 0; gap: 8px; }
+.prototype-ui #radarView button { font-size: 11px; min-height: 36px; background: #121c35; border-color: #34446c; }
+.prototype-ui .chartPanel { padding: 20px; margin-bottom: 22px; }
+.prototype-ui .chartTopbar { display: flex; align-items: center; gap: 17px; padding: 0 2px 18px; }
+.prototype-ui .chartTitle { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 26px; font-weight: 700; letter-spacing: -.025em; }
+.prototype-ui .chartTitle svg { width: 29px; height: 29px; color: var(--cyan); }
+.prototype-ui .chartAssetPicker { display: flex; align-items: center; gap: 8px; position: relative; padding-left: 17px; margin-left: 3px; border-left: 1px solid #617594; min-width: 0; }
+.prototype-ui #chartAssetLogo { width: 27px; height: 27px; flex: none; object-fit: contain; border-radius: 50%; }
+.prototype-ui .chartAssetPicker::after { content: ""; width: 7px; height: 7px; border: solid var(--cyan); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; position: absolute; right: 9px; top: calc(50% - 6px); }
+.prototype-ui .chartAssetPicker select { appearance: none; max-width: 175px; min-width: 105px; padding: 7px 27px 7px 0; min-height: 44px; border: 0; border-radius: 7px; color: white; background: transparent; font-size: 17px; font-weight: 570; cursor: pointer; }
+.prototype-ui select option { background: #111932; color: #f6f7ff; }
+.prototype-ui .timeframePills { display: flex; gap: 7px; margin-left: auto; align-items: center; }
+.prototype-ui .timeframePills button { min-width: 47px; min-height: 39px; padding: 6px 11px; border: 1px solid #28657c; border-radius: 11px; color: #effaff; font-size: 15px; background: linear-gradient(145deg, #0a182c, #080e20); }
+.prototype-ui .timeframePills button[aria-pressed="true"] { color: #bcfcff; border-color: #b2fbff; background: #0c3449; font-weight: 600; text-shadow: 0 0 9px #2bffff; box-shadow: 0 0 3px #fff, 0 0 12px #00e5ff8c, inset 0 0 10px #00bedd66; }
+.prototype-ui #resetChart { width: 44px; min-height: 44px; padding: 6px; flex: none; border: 0; color: #a9f6ff; background: transparent; font-size: 12px; }
+.prototype-ui #resetChart svg { width: 25px; height: 25px; }
+.prototype-ui .chartWorkspace { display: grid; grid-template-columns: 70px minmax(0, 1fr); grid-auto-columns: 235px; position: relative; gap: 13px; margin-top: 0; align-items: start; }
+.prototype-ui .chartWorkspace.indicators-open { grid-template-columns: 70px minmax(0, 1fr) 235px; }
+.prototype-ui .chartToolbar { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: stretch; gap: 7px; padding: 5px; border: 1px solid transparent; border-radius: 14px; background: linear-gradient(#09112a, #0b0920) padding-box, linear-gradient(180deg, #d546f8, #2adaf78a 45%, #a46bff) border-box; box-shadow: 0 0 14px #ac31e62a; }
+.prototype-ui .chartTool { width: 58px; min-height: 65px; padding: 8px 3px 7px; gap: 4px; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 10px; color: #82f3ff; background: linear-gradient(145deg, #0e2335, #060d1e); border: 1px solid #266379; box-shadow: inset 0 0 8px #00769317; }
+.prototype-ui .chartTool svg { width: 25px; height: 25px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.prototype-ui .toolLabel { font-size: 10px; line-height: 1.1; color: #eff8ff; white-space: nowrap; font-weight: 550; }
+.prototype-ui .chartTool[aria-pressed="true"], .prototype-ui .chartTool[aria-expanded="true"] { color: white; background: linear-gradient(145deg, #2a0e50, #131731); border-color: #f0acff; box-shadow: 0 0 3px #ffe9ff, 0 0 12px #dd2df58a, inset 0 0 10px #8d2bba66; }
+.prototype-ui .chartTool:hover { border-color: #96faff; }
+.prototype-ui .chartCanvas { grid-column: 2; grid-row: 1; min-width: 0; }
+.prototype-ui .chartWorkspace .chartShell { padding: 0; border: 1px solid #42e7fbad; border-radius: 14px; overflow: hidden; background: #030a19; box-shadow: 0 0 10px #00caff16, inset 0 0 18px #0730532e; }
+.prototype-ui #chartTouch { background: repeating-linear-gradient(90deg, transparent 0 43px, #1a4d6a22 43px 44px), repeating-linear-gradient(0deg, transparent 0 43px, #1a4d6a22 43px 44px), #030a19; }
+.prototype-ui .chartPanel .chart { width: 100%; height: clamp(300px, 29vw, 390px); margin: 0; aspect-ratio: auto; }
+.prototype-ui #chartToolsPanel { position: relative; grid-column: 3; grid-row: 1; left: auto; right: auto; top: auto; width: 100%; padding: 13px 12px 16px; align-self: start; z-index: 5; border: 1px solid transparent; border-radius: 14px; background: linear-gradient(145deg, #071827f7, #100c29fc) padding-box, linear-gradient(140deg, #2cf0ff, #20426e 45%, #f159ff) border-box; box-shadow: 0 0 14px #00c9ff19, 2px 3px 15px #f127ff17; }
+.prototype-ui #chartToolsPanel .topline { gap: 6px; padding: 0 0 9px; margin: 0 0 9px; border-bottom: 1px solid #35405c; }
+.prototype-ui #chartToolsPanel strong { color: #f4f7ff; font-size: 16px; font-weight: 620; }
+.prototype-ui #closeChartIndicators { min-height: 36px; width: 32px; padding: 0; border: 0; color: #93edff; background: transparent; font-size: 25px; line-height: 1; }
+.prototype-ui .indicatorControls { display: grid; gap: 8px; }
+.prototype-ui .indicatorChoice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 1px; cursor: pointer; color: #f2f4ff; font-size: 13px; line-height: 1.35; }
+.prototype-ui .indicatorChoice input[type="checkbox"] { appearance: none; position: relative; width: 21px; height: 23px; flex: 0 0 21px; margin: 0; border: 1px solid #8ddfe9; border-radius: 5px; background: #060e20; cursor: pointer; }
+.prototype-ui .indicatorChoice input[type="checkbox"]:checked { background: #24eaff; border-color: #96f8ff; box-shadow: 0 0 9px #00ddff66; }
+.prototype-ui .indicatorChoice input[type="checkbox"]:checked::after { content: ""; position: absolute; width: 5px; height: 10px; left: 7px; top: 3px; border: solid #063045; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.prototype-ui .indicatorChoice input:disabled { opacity: .45; cursor: default; }
+.prototype-ui #sonarPlay, .prototype-ui #sonarRestore { min-height: 44px; padding: 8px 14px; border: 1px solid #78539f; border-radius: 10px; color: #dfd4ff; background: #291b43; font-size: 13px; font-weight: 600; }
+.prototype-ui #sonarPlay:disabled { opacity: .55; }
+.prototype-ui #sonarRestore { border-color: #b2fbff; color: #bcfcff; background: #0c3449; box-shadow: 0 0 12px #00e5ff55; }
+.prototype-ui #chartToolsPanel p { font-size: 10px; line-height: 1.5; margin: 11px 0 0; color: #94a4bf; }
+.prototype-ui #indicatorReading, .prototype-ui #sonarReading { color: #c4b5e9; font-size: 11px; line-height: 1.5; margin: 9px 0 0; }
+.prototype-ui .chartToolInfo { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 5px 0; margin: 6px 0 0; }
+.prototype-ui #chartToolStatus { font-size: 11px; color: #bac8e0; }
+.prototype-ui .chart-measure { vector-effect: non-scaling-stroke; stroke-width: 1; fill-opacity: .1; }
+.prototype-ui #chartTouch[data-tool="measure"] { cursor: crosshair; }
+.prototype-ui #clearTrendlines { color: #c7b6ed; border-color: #54416e; background: #17152b; min-height: 36px; font-size: 11px; border-radius: 8px; }
+.prototype-ui .historyNav { gap: 10px; margin: 5px 0; }
+.prototype-ui .historyNav button { min-height: 36px; background: #10172d; border: 1px solid #334261; border-radius: 8px; color: #aebed6; }
+.prototype-ui .historyNav input { height: 14px; accent-color: #8c6bfa; }
+.prototype-ui #chartHint { color: #8394b0; font-size: 10px; line-height: 1.4; margin: 7px 0; }
+.prototype-ui .chartPanel > details { margin-top: 10px; padding-top: 9px; border-top: 1px solid #242b45; }
+.prototype-ui .chartPanel > details summary { color: #8696b2; font-size: 11px; }
+.prototype-ui #chartMessage { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 22px; text-align: center; background: #040c1be8; color: #bbd0e4; font-size: 13px; line-height: 1.5; border-radius: 13px; }
+.prototype-ui #chartMessage strong { color: #eafaff; font-size: 17px; }
+.prototype-ui #chartMessage p { max-width: 34ch; margin: 0; }
+.prototype-ui #chartMessage button { background: #122b40; border: 1px solid #3389a0; color: #75eefa; border-radius: 10px; padding: 8px 15px; }
+.prototype-ui #startOverlay { background: #030c1b99; border-radius: 13px; backdrop-filter: blur(2px); }
+.prototype-ui #startScan { background: linear-gradient(135deg, #1e3954ee, #341558ee); border: 1px solid #53e6ff; border-radius: 15px; color: white; box-shadow: 0 0 23px #20dbff2b; padding: 17px 15px; width: min(88%, 285px); }
+.prototype-ui #startScan strong { font-size: 23px; }
+.prototype-ui #startScan small { color: #c1dced; line-height: 1.4; margin-top: 6px; }
+.prototype-ui #dock {
+  position: sticky; top: auto; bottom: 12px; left: auto; right: auto; z-index: 8;
+  display: grid; grid-template-columns: minmax(260px, 1fr) minmax(120px, .65fr) auto;
+  align-items: center; gap: 12px 22px; width: 100%; margin: 22px 0 14px;
+  padding: 21px 24px 15px; border-radius: 27px;
+  box-shadow: 0 0 4px #ff80fa4f, -4px 0 22px #e02bff40, 4px 1px 25px #19cffe29, inset 0 0 20px #4a146c40;
+}
+.prototype-ui .radioIdentity { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.prototype-ui .radioMark { width: 42px; height: 52px; flex: none; color: #ff88ff; filter: drop-shadow(0 0 7px #fa26e390); }
+.prototype-ui .radioIdentity > div { border-left: 1px solid #a799b7; padding-left: 17px; min-width: 0; }
+.prototype-ui .radioIdentity h2 { margin: 0; color: white; font-size: clamp(23px, 2.7vw, 31px); font-weight: 720; line-height: 1.12; letter-spacing: -.025em; white-space: nowrap; }
+.prototype-ui #radioSubtitle { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: #45eaff; }
+.prototype-ui #radioSubtitle::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #15deef; box-shadow: 0 0 8px #00ddeb65; }
+.prototype-ui .radioWaveform { width: 100%; height: 65px; opacity: .9; overflow: visible; filter: drop-shadow(0 0 5px #6e51ff65); }
+.prototype-ui .radioTransport { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.prototype-ui #dock .radioTransport button { min-width: 44px; min-height: 44px; padding: 9px; border: 0; background: transparent; color: #f5f5ff; border-radius: 50%; }
+.prototype-ui .radioTransport button svg { width: 23px; height: 23px; display: block; }
+.prototype-ui #dock .radioTransport button:hover { background: #192e4870; }
+.prototype-ui #dock #dockPlay { width: 70px; min-width: 70px; height: 70px; min-height: 70px; display: grid; place-items: center; padding: 16px; border: 2px solid #b7faff; border-radius: 50%; background: radial-gradient(circle at 45% 40%, #183149, #07172d 68%); color: white; box-shadow: 0 0 4px #fff, 0 0 16px #00d9ffad, inset 0 0 13px #00c9ef70; }
+.prototype-ui #dockPlay svg { width: 29px; height: 29px; }
+.prototype-ui #dock #dockMute { color: #7bddf2; }
+.prototype-ui #dock #dockMute[aria-pressed="true"] { color: #e18dff; background: #43214c77; }
+.prototype-ui .dockProgress { grid-column: 1 / -1; display: flex; align-items: center; gap: 13px; width: 100%; margin: 0; }
+.prototype-ui #progress { appearance: none; height: 4px; margin: 3px 0; flex: 1; min-width: 0; border: 0; border-radius: 9px; background: #303354; accent-color: #34efff; }
+.prototype-ui #progress::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border: 1px solid #dcffff; border-radius: 50%; background: #28e8ff; box-shadow: 0 0 8px #0bd4ff8a; }
+.prototype-ui #progress::-moz-range-thumb { width: 11px; height: 11px; border: 1px solid #dcffff; border-radius: 50%; background: #28e8ff; box-shadow: 0 0 8px #0bd4ff8a; }
+.prototype-ui #elapsed { color: #bbc8e4; font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prototype-ui #radioDesk { padding: 15px 18px; border: 1px solid #30334e; border-radius: 15px; background: #0a1020b5; margin: 14px 0; }
+.prototype-ui #radioDesk summary { font-size: 12px; color: #b4c3dd; }
+.prototype-ui #radioDesk details { margin: 10px 0; }
+.prototype-ui #radioDesk .speech { font-size: 13px; border-color: #27344b; padding: 11px 0; }
+.prototype-ui #playing { color: #8fdce6; font-size: 12px; }
+.prototype-ui #dock #playing { grid-column: 1 / -1; margin: 0; min-height: 16px; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.prototype-ui .options { font-size: 12px; line-height: 1.5; gap: 12px; }
+.prototype-ui .options input { accent-color: var(--cyan); }
+.prototype-ui footer { color: #7585a0; font-size: 10px; line-height: 1.6; margin: 18px 2px 4px; }
+.prototype-ui #dock[data-playing="true"] .radioWaveform, .prototype-ui #dock.is-playing .radioWaveform { animation: radioGlow 2.2s ease-in-out infinite alternate; }
+@keyframes radioGlow { from { opacity: .68; filter: drop-shadow(0 0 3px #7051ff66); } to { opacity: 1; filter: drop-shadow(0 0 8px #f240ff9c); } }
+@media (max-width: 1050px) {
+  .prototype-ui main { padding-inline: 20px; }
+  .prototype-ui .dashboardGrid { grid-template-columns: minmax(0, .9fr) minmax(345px, 1.1fr); gap: 18px; }
+  .prototype-ui #radarCard { padding: 17px; }
+  .prototype-ui .categoryTabs { gap: 7px; }
+  .prototype-ui .categoryTabs button { padding-inline: 7px; font-size: 13px; }
+  .prototype-ui .radarAxis, .prototype-ui #radar .radarRow, .prototype-ui #discover .radarRow,
+  .prototype-ui #volatilityResults .radarRow, .prototype-ui #onchainResults .radarRow { grid-template-columns: minmax(87px, 1fr) 72px minmax(72px, 1fr); gap: 8px; }
+  .prototype-ui .radarScore { font-size: 16px; }
+  .prototype-ui .radarToken { gap: 7px; }
+  .prototype-ui .chartPanel { padding: 16px; }
+  .prototype-ui .chartTopbar { gap: 10px; }
+  .prototype-ui .chartTitle { font-size: 23px; }
+  .prototype-ui .chartAssetPicker { padding-left: 11px; }
+  .prototype-ui .chartWorkspace { grid-auto-columns: 211px; gap: 10px; }
+  .prototype-ui .chartWorkspace.indicators-open { grid-template-columns: 70px minmax(0, 1fr) 211px; }
+  .prototype-ui .indicatorChoice { font-size: 12px; gap: 8px; }
+  .prototype-ui #dock { grid-template-columns: minmax(250px, 1fr) minmax(70px, .45fr) auto; gap: 11px 12px; padding: 18px 18px 14px; }
+  .prototype-ui .radioTransport { gap: 3px; }
+  .prototype-ui .radioIdentity { gap: 11px; }
+  .prototype-ui .radioMark { width: 34px; }
+  .prototype-ui .radioIdentity > div { padding-left: 13px; }
+}
+@media (max-width: 800px) {
+  .prototype-ui .chartWorkspace, .prototype-ui .chartWorkspace.indicators-open { grid-template-columns: 65px minmax(0, 1fr); gap: 9px; }
+  .prototype-ui .chartToolbar { padding: 4px; }
+  .prototype-ui .chartTool { width: 55px; }
+  .prototype-ui #chartToolsPanel { position: absolute; grid-column: auto; grid-row: auto; top: 0; right: 0; left: auto; width: min(265px, calc(100% - 74px)); background: linear-gradient(145deg, #081828fc, #100c29fc) padding-box, linear-gradient(140deg, #2cf0ff, #20426e 45%, #f159ff) border-box; box-shadow: 0 16px 34px #000b, 0 0 15px #7666ff42; }
+  .prototype-ui #chartToolsPanel strong { font-size: 16px; }
+  .prototype-ui .indicatorChoice { font-size: 13px; min-height: 48px; }
+  .prototype-ui #closeChartIndicators { width: 40px; min-height: 44px; }
+  .prototype-ui .radioIdentity h2 { font-size: 24px; }
+  .prototype-ui #dock { grid-template-columns: minmax(210px, 1fr) auto; }
+  .prototype-ui .radioWaveform { display: none; }
+}
+@media (max-width: 700px) {
+  .prototype-ui main { padding: 20px 14px 16px; }
+  .prototype-ui header { padding: 0 2px 22px; }
+  .prototype-ui header h1 { font-size: 32px; }
+  .prototype-ui .prototypeNav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 5px; margin-bottom: 19px; border-radius: 16px; }
+  .prototype-ui .prototypeNav a, .prototype-ui .prototypeNav button { padding: 7px 6px; font-size: 12px; border-radius: 11px; }
+  .prototype-ui .prototypeNav #openRadar { min-width: 0; }
+  .prototype-ui .dashboardGrid { grid-template-columns: minmax(0, 1fr); gap: 17px; margin-bottom: 20px; }
+  .prototype-ui .selected { padding: 5px 3px 0; }
+  .prototype-ui #radarPlot { min-height: 160px; max-width: 390px; margin: 4px auto; }
+  .prototype-ui #radarPlot > svg { max-height: 300px; }
+  .prototype-ui #radarCard { padding: 17px; border-radius: 20px; }
+  .prototype-ui #radarHeading { font-size: 27px; }
+  .prototype-ui .categoryTabs button { font-size: 14px; min-height: 55px; }
+  .prototype-ui .radarAxis, .prototype-ui #radar .radarRow, .prototype-ui #discover .radarRow,
+  .prototype-ui #volatilityResults .radarRow, .prototype-ui #onchainResults .radarRow { grid-template-columns: minmax(91px, 1fr) 77px minmax(80px, 1fr); gap: 9px; }
+  .prototype-ui .radarScore { font-size: 17px; }
+  .prototype-ui .radarToken strong { font-size: 16px; }
+  .prototype-ui .chartTopbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; padding: 0 0 14px; }
+  .prototype-ui .chartTitle { font-size: 22px; }
+  .prototype-ui .chartTitle svg { width: 23px; height: 23px; }
+  .prototype-ui .chartAssetPicker { margin-left: 0; padding-left: 10px; justify-self: end; }
+  .prototype-ui .chartAssetPicker select { font-size: 15px; min-width: 95px; max-width: 150px; }
+  .prototype-ui #chartAssetLogo { width: 23px; height: 23px; }
+  .prototype-ui .timeframePills { grid-column: 1; justify-self: start; margin: 0; gap: 8px; }
+  .prototype-ui .timeframePills button { min-height: 44px; min-width: 48px; font-size: 14px; padding: 6px 12px; }
+  .prototype-ui #resetChart { grid-column: 2; justify-self: end; }
+  .prototype-ui .chartPanel { padding: 14px 12px; border-radius: 20px; }
+  .prototype-ui .chartPanel .chart { height: clamp(270px, 52vw, 350px); }
+  .prototype-ui .chartToolInfo { margin-top: 8px; }
+  .prototype-ui #dock { position: relative; bottom: auto; margin: 20px 0 12px; padding: 17px 15px 13px; border-radius: 23px; grid-template-columns: minmax(0, 1fr) 90px; gap: 12px; }
+  .prototype-ui .radioIdentity { grid-column: 1; gap: 9px; }
+  .prototype-ui .radioIdentity > div { padding-left: 11px; }
+  .prototype-ui .radioIdentity h2 { font-size: 23px; }
+  .prototype-ui .radioMark { width: 27px; height: 44px; }
+  .prototype-ui #radioSubtitle { font-size: 11px; margin-top: 5px; }
+  .prototype-ui .radioWaveform { display: block; grid-column: 2; grid-row: 1; height: 45px; }
+  .prototype-ui .radioTransport { grid-column: 1 / -1; grid-row: 2; gap: 13px; }
+  .prototype-ui #dock #dockPlay { width: 62px; min-width: 62px; height: 62px; min-height: 62px; padding: 14px; }
+  .prototype-ui #dockPlay svg { width: 27px; height: 27px; }
+  .prototype-ui .dockProgress { grid-row: 3; gap: 8px; }
+  .prototype-ui #dock #playing { grid-row: 4; font-size: 10px; }
+  .prototype-ui #elapsed { font-size: 9px; }
+  .prototype-ui #radioDesk { padding: 12px 14px; }
+}
+@media (max-width: 410px) {
+  .prototype-ui main { padding: 17px 10px 14px; }
+  .prototype-ui header h1 { font-size: 29px; }
+  .prototype-ui header .eyebrow { font-size: 11px; }
+  .prototype-ui header > small { font-size: 9px; padding: 5px 8px; }
+  .prototype-ui .prototypeNav a, .prototype-ui .prototypeNav button { padding-inline: 4px; font-size: 11px; }
+  .prototype-ui #radarCard { padding: 14px 11px; }
+  .prototype-ui #radarHeading { font-size: 25px; }
+  .prototype-ui .categoryTabs { gap: 6px; }
+  .prototype-ui .categoryTabs button { font-size: 12px; padding: 8px 5px; }
+  .prototype-ui .radarAxis, .prototype-ui #radar .radarRow, .prototype-ui #discover .radarRow,
+  .prototype-ui #volatilityResults .radarRow, .prototype-ui #onchainResults .radarRow { grid-template-columns: minmax(84px, 1fr) 71px minmax(72px, 1fr); gap: 7px; padding-inline: 6px; }
+  .prototype-ui .radarToken { gap: 7px; }
+  .prototype-ui .radarToken img { width: 27px; height: 27px; }
+  .prototype-ui .radarScore { font-size: 16px; }
+  .prototype-ui .chartPanel { padding: 13px 9px; }
+  .prototype-ui .chartTitle { font-size: 20px; gap: 6px; }
+  .prototype-ui .chartAssetPicker { border-left: 0; padding-left: 0; gap: 5px; }
+  .prototype-ui .chartAssetPicker select { font-size: 14px; min-width: 89px; max-width: 130px; }
+  .prototype-ui .chartWorkspace, .prototype-ui .chartWorkspace.indicators-open { grid-template-columns: 60px minmax(0, 1fr); gap: 7px; }
+  .prototype-ui .chartToolbar { padding: 3px; gap: 6px; }
+  .prototype-ui .chartTool { width: 52px; min-height: 64px; padding-inline: 2px; }
+  .prototype-ui .toolLabel { font-size: 9px; }
+  .prototype-ui .chartTool svg { width: 24px; height: 24px; }
+  .prototype-ui #chartToolsPanel { width: calc(100% - 67px); padding: 10px; }
+  .prototype-ui .indicatorChoice { font-size: 12px; }
+  .prototype-ui #dock { padding-inline: 12px; grid-template-columns: minmax(0, 1fr) 72px; gap: 11px 8px; }
+  .prototype-ui .radioIdentity h2 { font-size: 21px; }
+  .prototype-ui .radioIdentity { gap: 7px; }
+  .prototype-ui .radioIdentity > div { padding-left: 9px; }
+  .prototype-ui .radioMark { width: 23px; }
+  .prototype-ui .radioTransport { flex-wrap: wrap; gap: 10px; }
+}
+/* Today's standout: the radar's top token, with a button that plays its briefing */
+.prototype-ui #standout { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 12px 14px; border: 1px solid #3a5f8f; border-radius: 13px; background: linear-gradient(130deg, #0c2440, #1b0f3a); }
+.prototype-ui #standout[hidden] { display: none; }
+.prototype-ui #standoutText { flex: 1; margin: 0; font-size: 12px; line-height: 1.5; color: #d6e6ff; }
+.prototype-ui #standoutPlay { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid #b2fbff; border-radius: 11px; color: #bcfcff; background: #0c3449; font-size: 12px; font-weight: 600; box-shadow: 0 0 12px #00e5ff55; }
+@media (max-width: 410px) {
+  .prototype-ui #standout { flex-direction: column; align-items: stretch; }
+}
+/* Performance windows and the Onchain Activity lens */
+.prototype-ui .windowPills { display: flex; gap: 7px; margin: 0 0 10px; }
+.prototype-ui .windowPills button { flex: 1; min-height: 40px; padding: 6px 8px; border: 1px solid #28657c; border-radius: 11px; color: #effaff; font-size: 13px; background: linear-gradient(145deg, #0a182c, #080e20); }
+.prototype-ui .windowPills button[aria-pressed="true"] { color: #bcfcff; border-color: #b2fbff; background: #0c3449; font-weight: 600; box-shadow: 0 0 3px #fff, 0 0 12px #00e5ff8c, inset 0 0 10px #00bedd66; }
+.prototype-ui .onchainCell { display: grid; gap: 5px; min-width: 0; }
+.prototype-ui .onchainMeta { font-size: 10px; color: #8fa3c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prototype-ui #onchainResults .splitbar { position: relative; overflow: hidden; }
+.prototype-ui #onchainResults .splitbar i { position: absolute; border-radius: 0; box-shadow: none; }
+.prototype-ui #onchainResults .splitbar i:first-child { border-radius: 20px 0 0 20px; }
+.prototype-ui #onchainResults .splitbar i:last-child { border-radius: 0 20px 20px 0; }
+@media (max-width: 700px) {
+  .prototype-ui .categoryTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* SOL Compression Sonar V14 panel under the token chart */
+.prototype-ui #sonarPanel { margin: 12px 0 0; padding: 12px 14px; border: 1px solid #283551; border-radius: 13px; background: #11182a; }
+.prototype-ui #sonarPanel[hidden] { display: none; }
+.prototype-ui .sonarTop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.prototype-ui .sonarTop strong { font-size: 13px; color: #effaff; }
+.prototype-ui #sonarPanel #sonarReading { margin: 0; }
+.prototype-ui .sonarHead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 8px 0 0; min-height: 1.45em; }
+.prototype-ui #sonarTitle { font-size: 12px; color: #d6dff1; }
+.prototype-ui #sonarTimings { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.prototype-ui #sonarWave { display: block; width: 100%; height: 98px; margin: 6px 0 0; border-radius: 8px; background: #0a1120; }
+.prototype-ui .sonarControls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0 6px; }
+.prototype-ui .sonarControls label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; color: #d6dff1; }
+.prototype-ui .sonarControls input { width: 18px; height: 18px; accent-color: #34efff; }
+.prototype-ui #sonarPanel > small { display: block; color: #a0afbf; font-size: 11px; line-height: 1.5; }
+.prototype-ui .chime-flash { animation: sonarChime .25s ease-out; }
+@keyframes sonarChime { 0% { text-shadow: 0 0 12px currentColor; filter: brightness(1.7); } 100% { text-shadow: none; filter: none; } }
+@media (max-width: 480px) {
+  .prototype-ui .sonarControls #sonarPlay, .prototype-ui .sonarControls #sonarRestore { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prototype-ui *, .prototype-ui *::before, .prototype-ui *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Persistent navigation for the Radar-to-Chart preview. */
+.prototype-ui .prototypeNav { position:sticky; top:0; z-index:12; background:#0b1019; }
+.prototype-ui #radarCard,.prototype-ui #chartSection,.prototype-ui #dock { scroll-margin-top:100px; }
+
+/* Independent views: keep shared market header and radio dock available. */
+.prototype-ui .dashboardGrid { display:block; }
+.prototype-ui #dock { position:fixed; bottom:0; left:0; right:0; z-index:13; margin:0; }
+.prototype-ui main { padding-bottom:130px; }
+.prototype-ui #radioDesk:not([hidden]) { margin-top:12px; }
+
+/* Fixed viewport shell: no document scrolling; overflow stays inside the active view. */
+html:has(body.prototype-ui),body.prototype-ui { height:100%; overflow:hidden; overscroll-behavior:none; }
+.prototype-ui main { height:100dvh; display:flex; flex-direction:column; overflow:hidden; padding:8px 10px 0; gap:5px; }
+.prototype-ui main > header,.prototype-ui .prototypeNav { flex:none; margin:0; position:static; }
+.prototype-ui .dashboardGrid { display:contents; }
+.prototype-ui .selected { flex:none; margin:0; }
+.prototype-ui #radarCard:not([hidden]),.prototype-ui #chartSection:not([hidden]),.prototype-ui #radioDesk:not([hidden]) { flex:1 1 0; min-height:0; overflow:auto; overscroll-behavior:contain; margin:0; scrollbar-width:thin; }
+.prototype-ui #dock { position:static; flex:0 0 112px; height:112px; min-height:112px; max-height:112px; width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:48px 18px 16px; gap:3px 8px; padding:7px 10px; overflow:hidden; border-radius:14px; }
+.prototype-ui #dock .radioIdentity { min-width:0; overflow:hidden; }
+.prototype-ui #dock .radioIdentity h2 { font-size:15px; margin:0; }
+.prototype-ui #radioSubtitle { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px; }
+.prototype-ui #dock .radioMark,.prototype-ui #dock .radioWaveform { display:none; }
+.prototype-ui #dock .radioTransport { display:flex; gap:0; grid-column:2; grid-row:1; align-items:center; }
+.prototype-ui #dock .radioTransport button { min-width:36px; width:36px; min-height:40px; padding:6px; }
+.prototype-ui #dock #dockPlay { width:44px; min-width:44px; height:44px; min-height:44px; padding:9px; }
+.prototype-ui #dock .dockProgress { grid-row:2; grid-column:1/-1; }
+.prototype-ui #dock #playing { grid-row:3; grid-column:1/-1; height:16px; min-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.prototype-ui main > footer { flex:none; margin:0; font-size:9px; line-height:12px; padding-bottom:env(safe-area-inset-bottom); }
+
+/* B: compact top audio strip, same player DOM and audio engine. */
+.prototype-ui main > header {order:0}.prototype-ui .prototypeNav{order:1}.prototype-ui #dock{order:2;flex:0 0 58px;height:58px;min-height:58px;max-height:58px;grid-template-rows:44px;padding:5px 8px;gap:0 4px}.prototype-ui .selected{order:3}.prototype-ui #radarCard,.prototype-ui #chartSection,.prototype-ui #radioDesk{order:4}.prototype-ui main > footer{order:5}.prototype-ui #dock .dockProgress,.prototype-ui #dock #playing{display:none}.prototype-ui main:has(#radioDesk:not([hidden])) #dock{flex-basis:112px;height:112px;min-height:112px;max-height:112px;grid-template-rows:48px 18px 16px;gap:3px 8px}.prototype-ui main:has(#radioDesk:not([hidden])) #dock .dockProgress{display:flex}.prototype-ui main:has(#radioDesk:not([hidden])) #dock #playing{display:block}
+
+/* C: audio runs in background, no persistent player. */
+.prototype-ui #dock[hidden]{display:none!important}.prototype-ui .headerMute{min-height:32px;padding:0 9px;font-size:11px}.prototype-ui .selected{display:none}.prototype-ui main > header{padding-bottom:3px}.prototype-ui .prototypeNav{padding:3px;gap:4px}.prototype-ui #radarCard:not([hidden]),.prototype-ui #chartSection:not([hidden]){padding:6px}.prototype-ui #radarCard .radarHeader{margin:0}.prototype-ui #radarCard #scanStatus{font-size:10px;margin:2px 0}.prototype-ui .chartPanel .chart{height:clamp(150px,45dvh,480px)}
+
+/* Radio mute in the top navigation, visible in every view (the header is hidden on mobile). */
+.prototype-ui .prototypeNav .navMute{flex:0 0 auto!important;min-width:58px;min-height:40px;padding:3px 10px;border-radius:10px;font-size:11px;white-space:nowrap}
+.prototype-ui .prototypeNav .navMute[aria-pressed="true"]{color:#e18dff;background:#43214c77}
+/* Three tabs share the width; Scan (desktop) and Mute take only what they need. */
+body.prototype-ui main>.prototypeNav{grid-template-columns:repeat(3,minmax(0,1fr)) auto auto!important}
+
+/* Chart Labs volume pane (chart-volume.js), directly under the 16:9 chart in #chartFitGroup. */
+#chartFitGroup #chartVolume{display:block;flex:none;max-width:100%;overflow:visible}
+#chartFitGroup #chartVolume[hidden]{display:none}
+/* With the overview at the side, keep the volume pane under the chart: chart and volume in the first column, overview in the second. */
+body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="side"]:has(>#chartVolume:not([hidden])){display:grid;grid-template-columns:auto auto;align-items:center;column-gap:5px;row-gap:5px}
+body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="side"]:has(>#chartVolume:not([hidden]))>#chartTouch{grid-column:1;grid-row:1}
+body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="side"]:has(>#chartVolume:not([hidden]))>#chartVolume{grid-column:1;grid-row:2}
+body.prototype-ui[data-view="chartSection"] #chartFitGroup[data-mapplacement="side"]:has(>#chartVolume:not([hidden]))>#microHistory{grid-column:2;grid-row:1/3;align-self:center}
+
+
+
+/* Discovery Radar V154 (discovery-radar.html) inside the radar card. */
+.prototype-ui .dashboardGrid { grid-template-columns: minmax(0, 1fr); }
+.prototype-ui .dashboardGrid > .selected { order: 2; }
+#radarFrame {
+  display: block; width: 100%; height: 860px; margin: 10px 0 4px; border: 0;
+  border-radius: 14px; background: #03050a; color-scheme: dark;
+}
+
+
+#joystick{display:none!important}body.prototype-ui[data-view="chartSection"] #chartSection{touch-action:none;overscroll-behavior:contain}#chartRatioStage{touch-action:none;overscroll-behavior:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#chartTouch{touch-action:none;overscroll-behavior:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#chart{display:block;width:100%;}
+
+/* Single mobile-first chart layout, independent of previous ratio/minimap experiments. */
+.prototype-ui #dock[hidden],.prototype-ui #radioDesk[hidden]{display:none!important}
+.prototype-ui[data-view="dock"] .selected{display:none!important}
+body.prototype-ui[data-view="chartSection"]{background:#000;color:#b9d9b8;overflow:hidden}
+body.prototype-ui[data-view="chartSection"] main{max-width:none;width:100%;height:100dvh;display:flex;flex-direction:column;gap:4px;padding:4px;overflow:hidden;background:#000}
+body.prototype-ui[data-view="chartSection"] main>header,body.prototype-ui[data-view="chartSection"] .selected,body.prototype-ui[data-view="chartSection"] main>footer{display:none!important}
+body.prototype-ui[data-view="chartSection"] .prototypeNav{order:2;flex:none;display:flex;gap:3px;position:static;margin:0;padding:3px;border:1px solid #255a22;border-radius:8px;background:#000}
+body.prototype-ui[data-view="chartSection"] .prototypeNav a,body.prototype-ui[data-view="chartSection"] .prototypeNav button{flex:1;min-width:0;min-height:44px;font-size:11px;padding:3px 4px;display:grid;place-items:center;text-align:center;white-space:normal}
+body.prototype-ui[data-view="chartSection"] #chartSection:not([hidden]){position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;margin:0;padding:5px;gap:4px;border:1px solid #255a22;border-radius:9px;background:#000!important;box-shadow:none!important}
+body.prototype-ui[data-view="chartSection"] #chartSection:before{display:none}
+body.prototype-ui[data-view="chartSection"] .chartTopbar{flex:none;position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0;padding:0}
+body.prototype-ui[data-view="chartSection"] .chartTitle{font-size:18px;gap:5px;color:#80ff00;margin:0}
+body.prototype-ui[data-view="chartSection"] .chartTitle svg{width:21px;height:21px;color:#80ff00}
+body.prototype-ui[data-view="chartSection"] .chartAssetPicker{margin-left:auto;padding-left:4px;border-color:#255a22;gap:4px;min-width:0}
+body.prototype-ui[data-view="chartSection"] .chartAssetPicker select{font-size:14px;min-height:36px;min-width:80px;max-width:140px;color:#80ff00!important}
+body.prototype-ui[data-view="chartSection"] #chartAssetLogo{width:20px;height:20px}
+body.prototype-ui[data-view="chartSection"] .timeframePills{margin:0;gap:4px}
+body.prototype-ui[data-view="chartSection"] .timeframePills button{min-height:38px;min-width:40px;padding:3px 8px;font-size:13px}
+body.prototype-ui[data-view="chartSection"] #immersiveChart,body.prototype-ui[data-view="chartSection"] #resetChart{display:grid;place-items:center;width:38px;min-height:38px;padding:3px;margin:0;flex:none}
+body.prototype-ui[data-view="chartSection"] #resetChart{margin-left:auto}
+body.prototype-ui[data-view="chartSection"] #navPreferences{position:relative;z-index:12;margin:0;padding:0;flex:none}
+body.prototype-ui[data-view="chartSection"] #navPreferences summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:38px;height:38px;border:1px solid #255a22;border-radius:7px;color:#80ff00;font-size:20px}
+body.prototype-ui[data-view="chartSection"] #navPreferences summary::-webkit-details-marker{display:none}
+body.prototype-ui[data-view="chartSection"] #navPreferences>div{position:absolute;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;width:190px;padding:8px;gap:5px;background:#050b04;border:1px solid #255a22;border-radius:6px;color:#9bcf92}
+body.prototype-ui[data-view="chartSection"] #navPreferences:not([open])>div{display:none}
+body.prototype-ui[data-view="chartSection"] #navPreferences .navPreferencesHead{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:600;color:#80ff00}
+body.prototype-ui[data-view="chartSection"] #closeNavPreferences{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;padding:0;border:1px solid #255a22;border-radius:6px;background:#10200d;color:#80ff00;font-size:23px;line-height:1;cursor:pointer}
+body.prototype-ui[data-view="chartSection"] #navPreferences label{display:flex;gap:5px;align-items:center;min-height:30px;font-size:12px}
+body.prototype-ui[data-view="chartSection"] .chartWorkspace,body.prototype-ui[data-view="chartSection"] .chartWorkspace.indicators-open{position:relative;flex:1 1 0;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-auto-columns:auto;gap:4px;margin:0;align-items:stretch}
+body.prototype-ui[data-view="chartSection"] .chartCanvas{grid-column:1;grid-row:1;height:100%;min-height:0;min-width:0;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+body.prototype-ui[data-view="chartSection"] .chartWorkspace .chartShell{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:0;overflow:hidden;background:#000!important;border:0!important;box-shadow:none!important;border-radius:7px}
+body.prototype-ui[data-view="chartSection"] #chartRatioStage{flex:1 1 0;min-height:0;min-width:0;position:relative;display:grid;place-items:center;overflow:hidden}
+body.prototype-ui[data-view="chartSection"] #chartTouch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;min-height:0;overflow:hidden;touch-action:none;background:#000!important;box-shadow:inset 0 0 0 1px #255a22;border-radius:7px}
+body.prototype-ui[data-view="chartSection"] #chart{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;margin:0;background:transparent}
+body.prototype-ui[data-view="chartSection"] #chart line[stroke="#344252"]{stroke:#20331c}
+body.prototype-ui[data-view="chartSection"] #chart text[fill="#a0afbf"]{fill:#96ba8e}
+body.prototype-ui[data-view="chartSection"] .chartToolbar{grid-column:1;grid-row:2;align-self:stretch;display:flex;flex-direction:row;align-items:stretch;gap:3px;padding:2px;margin:0;background:#000!important;border:1px solid #255a22;border-radius:7px;box-shadow:none!important}
+body.prototype-ui[data-view="chartSection"] .chartTool{flex:1 1 0;width:auto;min-width:0;min-height:44px;gap:2px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.prototype-ui[data-view="chartSection"] .chartTool svg{width:21px;height:21px}
+body.prototype-ui[data-view="chartSection"] .toolLabel{font-size:10px;line-height:1.1;white-space:nowrap}
+body.prototype-ui[data-view="chartSection"] .chartTool,body.prototype-ui[data-view="chartSection"] .timeframePills button,body.prototype-ui[data-view="chartSection"] .prototypeNav a,body.prototype-ui[data-view="chartSection"] .prototypeNav button,body.prototype-ui[data-view="chartSection"] .chartPanel button,body.prototype-ui[data-view="chartSection"] .chartPanel select{background:#060d05!important;color:#91d785!important;border:1px solid #255a22!important;box-shadow:none!important;text-shadow:none!important}
+body.prototype-ui[data-view="chartSection"] .chartTool[aria-pressed=true],body.prototype-ui[data-view="chartSection"] .chartTool[aria-expanded=true],body.prototype-ui[data-view="chartSection"] .timeframePills button[aria-pressed=true],body.prototype-ui[data-view="chartSection"] .prototypeNav a[aria-current],body.prototype-ui[data-view="chartSection"] #turboNav[aria-pressed=true]{background:#10260b!important;color:#80ff00!important;border-color:#80ff00!important}
+body.prototype-ui[data-view="chartSection"] #chartToolsPanel{position:absolute;z-index:10;left:auto;right:0;top:auto;bottom:50px;width:min(290px,100%);max-height:calc(100% - 50px);overflow:auto;background:#050b04!important;border:1px solid #255a22!important;box-shadow:none!important}
+body.prototype-ui[data-view="chartSection"] #chartToolsPanel strong,body.prototype-ui[data-view="chartSection"] #sonarHeading{color:#80ff00}
+body.prototype-ui[data-view="chartSection"] #sonarPanel:not([hidden]){flex:0 0 auto;min-height:0;max-height:none;overflow:visible;margin:0;padding:5px;background:#030803;border-color:#255a22}
+body.prototype-ui[data-view="chartSection"] #sonarWave{height:112px;min-height:112px;flex:none}
+body.prototype-ui[data-view="chartSection"] #indicatorReading:empty{display:none}
+body.prototype-ui[data-view="chartSection"] #chartSection>details,body.prototype-ui[data-view="chartSection"] .historyNav,body.prototype-ui[data-view="chartSection"] #chartHint{display:none!important}
+body.prototype-ui[data-view="chartSection"] .chartToolInfo{flex:none;min-height:0;margin:0;padding:0;gap:3px}
+body.prototype-ui[data-view="chartSection"] #chartToolStatus{font-size:10px;line-height:13px;color:#8bad83;overflow:hidden}
+body.prototype-ui[data-view="chartSection"] #chartSection .chartToolInfo:after{content:"CoinGecko";font-size:9px;color:#8bad83;flex:none}
+body.prototype-ui[data-view="chartSection"] #exitImmersive{position:absolute;top:8px;right:8px;z-index:20;min-height:36px;font-size:11px;padding:4px 8px}
+@media (orientation:landscape) and (max-height:650px){
+ body.prototype-ui[data-view="chartSection"] main{padding:2px;gap:2px}
+ body.prototype-ui[data-view="chartSection"] #chartSection:not([hidden]){padding:3px;gap:2px}
+ body.prototype-ui[data-view="chartSection"] .prototypeNav{order:0;gap:2px;padding:1px}
+ body.prototype-ui[data-view="chartSection"] .prototypeNav a,body.prototype-ui[data-view="chartSection"] .prototypeNav button{min-height:27px;font-size:10px;padding:2px}
+ body.prototype-ui[data-view="chartSection"] .chartTopbar{flex-wrap:nowrap;gap:4px}
+ body.prototype-ui[data-view="chartSection"] .chartTitle{font-size:15px}
+ body.prototype-ui[data-view="chartSection"] .chartAssetPicker{margin-left:0}
+ body.prototype-ui[data-view="chartSection"] .chartAssetPicker select{font-size:12px;min-height:28px}
+ body.prototype-ui[data-view="chartSection"] .timeframePills button{min-height:28px;min-width:31px;padding:2px 4px;font-size:11px}
+ body.prototype-ui[data-view="chartSection"] #immersiveChart,body.prototype-ui[data-view="chartSection"] #resetChart,body.prototype-ui[data-view="chartSection"] #navPreferences summary{width:30px;min-height:28px;height:28px;margin:0}
+ body.prototype-ui[data-view="chartSection"] .chartWorkspace,body.prototype-ui[data-view="chartSection"] .chartWorkspace.indicators-open{grid-template-columns:minmax(0,1fr) 52px;grid-template-rows:minmax(0,1fr)}
+ body.prototype-ui[data-view="chartSection"] .chartCanvas{grid-column:1;grid-row:1}
+ body.prototype-ui[data-view="chartSection"] .chartToolbar{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(36px,1fr));align-self:center;align-items:stretch;height:min(100%,240px);min-height:154px;gap:2px}
+ body.prototype-ui[data-view="chartSection"] .chartTool{min-height:36px;min-width:0;height:100%;width:100%;gap:2px;padding:2px;overflow:hidden}
+ body.prototype-ui[data-view="chartSection"] .chartTool svg{width:19px;height:19px}
+ body.prototype-ui[data-view="chartSection"] .toolLabel{font-size:8px}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel{right:53px;top:0;bottom:auto;max-height:100%;width:min(270px,calc(100% - 53px));overflow:auto}
+ body.prototype-ui[data-view="chartSection"] #chartToolStatus{white-space:nowrap;text-overflow:ellipsis}
+}
+body.prototype-ui[data-view="chartSection"].chart-immersive .prototypeNav,body.prototype-ui[data-view="chartSection"].chart-immersive .chartTopbar,body.prototype-ui[data-view="chartSection"].chart-immersive .chartToolbar,body.prototype-ui[data-view="chartSection"].chart-immersive #chartToolsPanel,body.prototype-ui[data-view="chartSection"].chart-immersive .chartToolInfo,body.prototype-ui[data-view="chartSection"].chart-immersive #sonarPanel,body.prototype-ui[data-view="chartSection"].chart-immersive #indicatorReading,body.prototype-ui[data-view="chartSection"].chart-immersive #volChart,body.prototype-ui[data-view="chartSection"].chart-immersive #volatilityReading{display:none!important}
+body.prototype-ui[data-view="chartSection"].chart-immersive #chartSection{padding:0;border:0!important}
+body.prototype-ui[data-view="chartSection"].chart-immersive .chartWorkspace{display:flex}
+body.prototype-ui[data-view="chartSection"].chart-immersive .chartCanvas{flex:1}
+/* Center the fitted 16:9 surface on both axes in every orientation. */
+@media (orientation:landscape) and (max-height:650px){body.prototype-ui[data-view="chartSection"] .chartToolbar{max-height:100%;overflow:auto}body.prototype-ui[data-view="chartSection"] #sonarPanel:not([hidden]){flex:0 1 auto;max-height:42%;overflow:auto}}
+
