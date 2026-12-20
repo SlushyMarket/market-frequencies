@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../qa09-controls.js',import.meta.url),'utf8');
 const start=html.indexOf("function size(){if(document.body.dataset.view!=='chartSection')");
 const end=html.indexOf('function schedule(){cancelAnimationFrame(pending)',start);
 assert.ok(start>=0&&end>start);
