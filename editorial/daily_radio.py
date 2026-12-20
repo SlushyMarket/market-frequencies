@@ -53,17 +53,19 @@ for k,m in markets.items():
     rank=m["return_rank_among_available_tokens"]
     side="above" if rel>=0 else "below"
     up=sum(v["return_24h_percent"]>0 for v in markets.values())
+    move = "unchanged" if change == 0 else f"{direction} {abs(change):.2f} percent"
+    comparison = "level with Solana" if rel == 0 else f"{abs(rel):.2f} percentage points {side} Solana"
     pairs={
-      "SOL":(f"Solana, our benchmark, is {direction} {abs(change):.2f} percent over twenty-four hours.",f"{breadth(up)} That is breadth, not a prediction."),
-      "JUP":(f"How does Jupiter compare with Solana today?",f"Jupiter is {direction} {abs(change):.2f} percent, {abs(rel):.2f} percentage points {side} Solana. Token returns do not measure swap routing activity."),
-      "BONK":(f"BONK stands at number {rank} in our ten-token return ranking.",f"Its rolling daily return is {abs(change):.2f} percent {'higher' if change>=0 else 'lower'}. The ranking covers this group only, not the entire market."),
-      "RAY":(f"Raydium's token is {direction} {abs(change):.2f} percent over the rolling day.",f"Reported turnover is {turnover:.2f} percent of market capitalization. That does not measure pool reserves or exchange protocol volume."),
-      "PYTH":(f"Pyth's token return is {abs(rel):.2f} percentage points {side} our Solana benchmark.",f"Its own rolling return is {abs(change):.2f} percent {'higher' if change>=0 else 'lower'}. This tells us about price, not oracle accuracy."),
-      "PENGU":(f"Let's check the consumer-token side of the market. Pengu ranks {rank} in our group.",f"Reported turnover equals {turnover:.2f} percent of token market capitalization. These numbers do not measure brand revenue."),
-      "JTO":(f"Jito is {direction} {abs(change):.2f} percent on the latest daily snapshot.",f"Its return sits {abs(rel):.2f} percentage points {side} Solana. That is a price comparison, rather than staking demand."),
-      "ORCA":(f"Orca's reported token turnover is {turnover:.2f} percent of market cap.",f"Across our ten tracked assets its return ranks {rank}. Turnover is not the same as liquidity or price impact."),
-      "HNT":(f"Helium's relative return is {abs(rel):.2f} percentage points {side} Solana.",f"The token is {direction} {abs(change):.2f} percent over the latest twenty-four hours. Network usage cannot be inferred from this price movement."),
-      "DRIFT":(f"Drift is number {rank} in the ten-token return ranking today.",f"Reported token turnover equals {turnover:.2f} percent of capitalization. Neither figure measures perpetual futures trading activity.")
+      "SOL":("Let's start with Solana. How's our benchmark doing today?",f"It's {move} over the past twenty-four hours. {breadth(up)}"),
+      "JUP":("Over to Jupiter. How does it stack up against Solana?",f"Jupiter is {move} over the past day, putting its return {comparison}. It ranks number {rank} in our group."),
+      "BONK":("Let's check in on BONK. Where does it sit in today's lineup?",f"Number {rank} out of ten. Its price is {move} over the past day, with a return {comparison}."),
+      "RAY":("Raydium is next. What's happening with the token today?",f"It's {move} over twenty-four hours. Reported trading volume equals {turnover:.2f} percent of its market cap."),
+      "PYTH":("Time for Pyth. How is its price holding up against our benchmark?",f"Pyth is {move} over the past day. Its return is {comparison}, and it ranks number {rank} in our group."),
+      "PENGU":("Let's see where Pengu lands in today's ten-token lineup.",f"It's number {rank}, with its price {move} over the past day. Trading volume equals {turnover:.2f} percent of market cap."),
+      "JTO":("Jito is on the radar. What's the latest price move?",f"It's {move} over the past twenty-four hours. That puts its return {comparison}, among the tokens we're tracking today."),
+      "ORCA":("Let's turn to Orca. How has its token performed today?",f"Orca is {move} over the past day and ranks number {rank} in our group. Trading volume equals {turnover:.2f} percent of market cap."),
+      "HNT":("Helium is up next. How does it compare with our benchmark?",f"Its return is {comparison}. The token is {move} over twenty-four hours, placing it at number {rank} in our lineup."),
+      "DRIFT":("And now Drift. Where does the token sit in today's market lineup?",f"Number {rank} among our ten assets, with its price {move} over the past day. Trading volume equals {turnover:.2f} percent of market cap.")
     }
     first,second=pairs[k]
     turns=[{"speaker":"Slushy","text":first},{"speaker":"Dusty","text":second}]
