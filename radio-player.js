@@ -115,9 +115,11 @@ function createRadioPlayer(first, hooks) {
     session = null;
     for (const d of decks) fade ? release(d) : quiet(d);
   }
-  function choose() {
+  function choose(src) {
     // Under a flurry of taps, prefer reusing the still-silent loading deck.
-    if (front.fading) {
+    const ready = decks.find(d => !d.fading && d.media.getAttribute('src') === src && d.media.readyState >= 2 && !d.media.error);
+    if (ready) front = ready;
+    else if (front.fading) {
       if (decks.length === 1) decks.push(second());
       const next = decks.find(d => d !== front);
       if (!next.fading) front = next;
@@ -129,7 +131,7 @@ function createRadioPlayer(first, hooks) {
   }
   function start(src) {
     stop();
-    choose();
+    choose(src);
     const s = session = {src, attempt: 0, failures: 0, hold: false, position: 0, audible: false};
     const now = performance.now();
     rapid = now - previousTap < 90 ? rapid + 1 : 0;
@@ -139,11 +141,11 @@ function createRadioPlayer(first, hooks) {
     if (rapid >= 2 && front.unlocked && ctx?.state === 'running') {
       hooks.status('Tuning…');
       s.pending = setTimeout(() => {
-        if (session === s && !s.hold) attempt(s, true);
-      }, 62);
-    } else attempt(s, true);
+        if (session === s && !s.hold) attempt(s, true, true);
+      }, 24);
+    } else attempt(s, true, true);
   }
-  function attempt(s, reload) {
+  function attempt(s, reload, reuseReady = false) {
     invalidate(s);
     const id = s.attempt, d = front, m = d.media;
     s.loaded = true;
@@ -246,7 +248,10 @@ function createRadioPlayer(first, hooks) {
     try {
       if (reload) {
         // Reload failed resources even when the URL hasn't changed.
-        if (m.getAttribute('src') === s.src) m.load();
+        if (m.getAttribute('src') === s.src) {
+          if (reuseReady && m.readyState >= 2 && !m.error) m.currentTime = 0;
+          else m.load();
+        }
         else m.src = s.src;
       }
       Promise.resolve(m.play()).then(playing, err => fail(err));
@@ -324,7 +329,9 @@ function createRadioPlayer(first, hooks) {
   }
   function readSignal() {
     if(!session?.audible||session.hold||muted||level===0||!front.analyser||ctx?.state!=='running') return null;
-    const a=front.analyser, wave=new Uint8Array(a.fftSize);
+    const a=front.analyser;
+    // The display consumes the array synchronously; reuse it instead of allocating every frame.
+    const wave=front.wave?.length===a.fftSize?front.wave:(front.wave=new Uint8Array(a.fftSize));
     a.getByteTimeDomainData(wave);
     return wave;
   }
