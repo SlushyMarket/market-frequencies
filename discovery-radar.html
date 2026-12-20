@@ -1087,6 +1087,14 @@ background:radial-gradient(circle closest-side,rgba(var(--volume-rgb),calc(var(-
 .bubble .orb>.symmetric-corona[hidden],.bubble .orb>.performance-tongues[hidden]{display:none!important}
 .bubble.performance-corona:not([data-corona-style="tendrils"]) .corona>i,.bubble.performance-corona:not([data-corona-style="tendrils"]) .orb::after{animation:none!important}
 .bubble.performance-corona:not([data-corona-style="tendrils"]) .corona{opacity:.40}
+
+/* Larger touch targets and a clear selected state in SlushyMarkets colors (Slushy, 20 Dec). */
+@media not ((orientation:landscape) and (max-height:650px)){
+  #radarControls button{zoom:1.15}
+}
+#radarControls button:not(.active){border-color:rgba(73,233,255,.34)}
+#radarControls button.active{background:linear-gradient(120deg,#49e9ff,#9a6bff);border-color:#b9f6ff;color:#06101c;font-weight:700;box-shadow:0 0 14px #49e9ff55}
+#radarControls button.active:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style><main>
     <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
     <p id="status" role="status" aria-live="polite" aria-atomic="true">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>

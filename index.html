@@ -1108,4 +1108,16 @@ body.prototype-ui #hifi #hifiPlay,body.prototype-ui #hifiStations button[aria-pr
 body.prototype-ui #hifi #hifiDial{border-color:#a5b1a9;background:repeating-conic-gradient(#ffffff0d 0deg,#00000010 1deg,#ffffff06 2deg),conic-gradient(from 15deg,#000,#777f79,#030403,#909a92,#020302,#4b534d,#000);box-shadow:0 0 0 2px #50ff69,0 0 11px #00ff38aa,inset 0 0 0 5px #000,0 4px 10px #000}
 #hifiPointer::before{background:#91ff9b;box-shadow:0 0 4px #fff,0 0 9px #00ff38}
 body.prototype-ui #radioDesk.hifiActive>details{background:linear-gradient(150deg,#ffffff24,transparent 30%),#020303;border-color:#737d76;box-shadow:inset 0 1px #ffffff70}
+</style>
+<style>
+/* Larger touch targets (Slushy, 20 Dec): main controls are 15% bigger. Compact landscape keeps its tight layout. */
+@media not ((orientation:landscape) and (max-height:650px)){
+  body.prototype-ui[data-view] main>.prototypeNav :is(a,button){min-height:37px!important}
+  @media(max-width:700px){
+    body.prototype-ui[data-view] main>.prototypeNav :is(a,button){min-height:46px!important}
+    body.prototype-ui[data-view="chartSection"] main>.prototypeNav :is(a,button){min-height:50px!important}
+  }
+  body.prototype-ui #radarInfoButton,body.prototype-ui #radarCard #scan{zoom:1.15}
+  body.prototype-ui[data-view="chartSection"] .timeframePills button,body.prototype-ui[data-view="chartSection"] #chartAspectToggle,body.prototype-ui[data-view="chartSection"] #immersiveChart,body.prototype-ui[data-view="chartSection"] #resetChart,body.prototype-ui[data-view="chartSection"] #navPreferences summary{zoom:1.15}
+}
 </style></body></html>
