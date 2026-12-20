@@ -17,6 +17,6 @@ module.exports = async function(req,res) {
  return {source:'CoinGecko',retrievedAt:new Date().toISOString(),missing:ids.filter(id=>!rows.some(r=>r.id===id)),markets:rows.map(r=>({id:r.id,name:r.name,symbol:r.symbol,image:r.image,price:r.current_price,cap:r.market_cap,volume:r.total_volume,change:r.price_change_percentage_24h,updated:r.last_updated,
  // Same field names as CoinGecko for the Discovery Radar (discovery-radar.html), which reads them as in its V154 design.
  market_cap:r.market_cap,total_volume:r.total_volume,price_change_percentage_24h_in_currency:r.price_change_percentage_24h_in_currency,price_change_percentage_7d_in_currency:r.price_change_percentage_7d_in_currency,price_change_percentage_30d_in_currency:r.price_change_percentage_30d_in_currency}))};});
- res.setHeader('Cache-Control','public, s-maxage=60, stale-while-revalidate=60');return res.status(200).json(body);
+ res.setHeader('Cache-Control',body.missing.length===0&&body.markets.length===ids.length&&body.markets.every(m=>Number.isFinite(m.price))?'public, max-age=15, s-maxage=60, stale-while-revalidate=60':'public, s-maxage=60, stale-while-revalidate=60');return res.status(200).json(body);
  } catch(e){if(e.localLimit){res.setHeader('Retry-After','60');return res.status(429).json({error:'Temporarily busy'});}return res.status(502).json({error:'Market data unavailable',providerStatus:e.providerStatus});}
 };

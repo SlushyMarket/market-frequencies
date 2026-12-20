@@ -1,3 +1,33 @@
+// Page-local, bounded, versioned encoded audio cache. No persistent private data.
+function createBriefingCache({fetcher=fetch,urls=URL,limit=3*1024*1024,onChange=()=>{},pinned=()=>false}={}) {
+  const entries=new Map(),retired=new Set();
+  let bytes=0,job=null;
+  const valid=p=>typeof p==='string'&&/^\/briefings\/[a-z0-9-]+\.mp3$/.test(p);
+  function reap(){
+    for(const e of retired)if(!pinned(e.url)){urls.revokeObjectURL(e.url);bytes-=e.size;retired.delete(e)}
+  }
+  function drop(path){const e=entries.get(path);if(!e)return;entries.delete(path);retired.add(e);reap()}
+  function get(path,revision){const e=entries.get(path);return e&&e.revision===revision?e.url:null}
+  function cancel(){if(job)job.controller.abort()}
+  async function warm(path,revision){
+    if(!valid(path)||!revision||job||get(path,revision))return false;
+    const controller=new AbortController();job={controller,path};
+    drop(path);reap();
+    const timeout=setTimeout(()=>controller.abort(),8000);
+    try{
+      const r=await fetcher(path+'?v='+encodeURIComponent(revision),{signal:controller.signal,credentials:'same-origin',cache:'default',priority:'low'});
+      if(!r.ok||controller.signal.aborted||!/^audio\/(mpeg|mp3|x-mpeg)(?:;|$)/i.test(r.headers.get('content-type')||''))return false;
+      const declared=Number(r.headers.get('content-length'));
+      if(declared>512*1024||bytes+declared>limit)return false;
+      const blob=await r.blob();
+      if(controller.signal.aborted||!blob.size||blob.size>512*1024||bytes+blob.size>limit)return false;
+      const url=urls.createObjectURL(blob);entries.set(path,{url,revision,size:blob.size});bytes+=blob.size;
+      return true;
+    }catch{return false}finally{clearTimeout(timeout);job=null;onChange({path,revision,canceled:controller.signal.aborted})}
+  }
+  function invalidate(path,revision){if(job?.path===path)cancel();if(entries.get(path)?.revision!==revision)drop(path)}
+  return {get,warm,cancel,invalidate,reap,stats:()=>({count:entries.size,bytes,busy:!!job})};
+}
 // Reuse two media elements. The old voice can fade without delaying the new
 // play() past the trusted tap. Only the current attempt owns events and retries.
 function createRadioPlayer(first, hooks) {
@@ -115,9 +145,11 @@ function createRadioPlayer(first, hooks) {
     session = null;
     for (const d of decks) fade ? release(d) : quiet(d);
   }
-  function choose() {
+  function choose(src) {
     // Under a flurry of taps, prefer reusing the still-silent loading deck.
-    if (front.fading) {
+    const ready = decks.find(d => d.media.getAttribute('src') === src && !d.media.error);
+    if (ready) front = ready;
+    else if (front.fading) {
       if (decks.length === 1) decks.push(second());
       const next = decks.find(d => d !== front);
       if (!next.fading) front = next;
@@ -127,23 +159,36 @@ function createRadioPlayer(first, hooks) {
     quiet(front);
     connect(front);
   }
-  function start(src) {
+  // One selected station may be buffered silently, only when playback is idle.
+  // Never play or unlock audio from a preload, and never replace an active deck.
+  function prepare(src,cached=null) {
+    if(session||document.hidden||typeof src!=='string'||!/^\/briefings\/[a-z0-9-]+\.mp3$/.test(src))return false;
+    src=cached||src;
+    if(decks.some(d=>d.media.getAttribute('src')===src&&!d.media.error))return true;
+    const d=decks.find(d=>!d.fading&&d.media.paused);
+    if(!d)return false;
+    d.media.preload='auto';d.media.src=src;
+    return true;
+  }
+  function start(src, cached=null) {
+    const mediaSrc=cached||src;
+    const startedAt=performance.now();
     stop();
-    choose();
-    const s = session = {src, attempt: 0, failures: 0, hold: false, position: 0, audible: false};
+    choose(mediaSrc);
+    const s = session = {src:mediaSrc,original:src,cached:!!cached, attempt: 0, failures: 0, hold: false, position: 0, audible: false,startedAt,initialReady:front.media.getAttribute("src")===mediaSrc?front.media.readyState:0,reported:false};
     const now = performance.now();
     rapid = now - previousTap < 90 ? rapid + 1 : 0;
     previousTap = now;
     // Collapse dense bursts only on a deck already unlocked by a gesture.
     // Fresh decks and normal taps always call play() in the input handler.
-    if (rapid >= 2 && front.unlocked && ctx?.state === 'running') {
+    if (rapid >= 2 && front.unlocked && ctx?.state === 'running' && !(front.media.getAttribute('src')===mediaSrc && front.media.readyState>=2 && !front.media.error)) {
       hooks.status('Tuning…');
       s.pending = setTimeout(() => {
-        if (session === s && !s.hold) attempt(s, true);
-      }, 62);
-    } else attempt(s, true);
+        if (session === s && !s.hold) attempt(s, true, true);
+      }, 24);
+    } else attempt(s, true, true);
   }
-  function attempt(s, reload) {
+  function attempt(s, reload, reuseReady = false) {
     invalidate(s);
     const id = s.attempt, d = front, m = d.media;
     s.loaded = true;
@@ -167,6 +212,8 @@ function createRadioPlayer(first, hooks) {
         hooks.failed(error?.name === 'NotAllowedError');
         return;
       }
+      // A blob URL is an optimization only. Recover through the original file.
+      if(s.cached){s.src=s.original;s.cached=false;}
       const wait = ++s.failures * 240, ticket = s.attempt;
       hooks.status('Reconnecting…');
       s.retry = setTimeout(() => {
@@ -179,6 +226,7 @@ function createRadioPlayer(first, hooks) {
         d.unlocked = true;
         s.audible = true;
         ramp(d, muted ? 0 : level);
+        if(!s.reported){s.reported=true;hooks.latency?.({ms:performance.now()-s.startedAt,ready:s.initialReady,muted,cached:s.cached,station:s.original.split("/").pop().replace(".mp3","").toUpperCase(),retries:s.failures});}
       }
       last = performance.now();
       hooks.status('Slushy Radio · recorded briefing');
@@ -246,7 +294,12 @@ function createRadioPlayer(first, hooks) {
     try {
       if (reload) {
         // Reload failed resources even when the URL hasn't changed.
-        if (m.getAttribute('src') === s.src) m.load();
+        if (m.getAttribute('src') === s.src) {
+          if(reuseReady&&!m.error){
+            if(m.readyState>=1&&m.currentTime!==0)m.currentTime=0;
+            // Continue the existing in-progress preload rather than discarding it.
+          }else m.load();
+        }
         else m.src = s.src;
       }
       Promise.resolve(m.play()).then(playing, err => fail(err));
@@ -324,10 +377,12 @@ function createRadioPlayer(first, hooks) {
   }
   function readSignal() {
     if(!session?.audible||session.hold||muted||level===0||!front.analyser||ctx?.state!=='running') return null;
-    const a=front.analyser, wave=new Uint8Array(a.fftSize);
+    const a=front.analyser;
+    // The display consumes the array synchronously; reuse it instead of allocating every frame.
+    const wave=front.wave?.length===a.fftSize?front.wave:(front.wave=new Uint8Array(a.fftSize));
     a.getByteTimeDomainData(wave);
     return wave;
   }
-  return {start, stop, pause, resume, seek, setMuted, wake, setVolume, readSignal};
+  return {start, prepare, stop, pause, resume, seek, setMuted, wake, setVolume, readSignal, references:src=>decks.some(d=>d.media.getAttribute("src")===src), waiting:()=>!!session&&!session.audible&&!session.hold};
 }
-if (typeof module !== 'undefined') module.exports = createRadioPlayer;
+if (typeof module !== 'undefined') {module.exports = createRadioPlayer;module.exports.createBriefingCache=createBriefingCache;}

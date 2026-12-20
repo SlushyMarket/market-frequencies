@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../chart-scrub-ui.js',import.meta.url),'utf8');
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../qa09-core.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../qa09-controls.js',import.meta.url),'utf8');
 function setup(mode,paused=false){
  const nodes=new Map();let resumed=0,stopped=0;
  const el=id=>{if(!nodes.has(id))nodes.set(id,{checked:id==='audioScrubToggle',hidden:false,handlers:{},addEventListener(n,f){this.handlers[n]=f},querySelector(){return null}});return nodes.get(id)};
@@ -13,4 +13,4 @@ function setup(mode,paused=false){
 }
 test('active recorded or device radio survives a chart touch with scrubbing enabled',()=>{for(const m of ['recorded','device']){const x=setup(m);x.touch();assert.equal(x.stopped(),0);assert.equal(x.resumed(),0)}});
 test('paused radio or no station allows scrubbing without resetting radio',()=>{for(const [m,p] of [['recorded',true],['',false]]){const x=setup(m,p);x.touch();assert.equal(x.stopped(),0);assert.equal(x.resumed(),1)}});
-test('starting radio explicitly stops scrub tones and Sonar toggle triggers layout',()=>{assert.match(html,/function listenRadio\(prepared=false\)\{\s*window\.chartScrubUI\?\.stop\(\)/);assert.match(html,/dispatchEvent\(new Event\('sonarvisibilitychange'\)\)/);assert.match(html,/addEventListener\('sonarvisibilitychange',schedule\)/)});
+test('starting radio explicitly stops scrub tones and Sonar toggle triggers layout',()=>{assert.match(html,/function listenRadio\(prepared=false\)\{\s*(?:void loadManifest\(\);\s*)?window\.chartScrubUI\?\.stop\(\)/);assert.match(html,/dispatchEvent\(new Event\('sonarvisibilitychange'\)\)/);assert.match(html,/addEventListener\('sonarvisibilitychange',schedule\)/)});

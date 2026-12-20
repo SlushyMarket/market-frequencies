@@ -1,24 +1,8 @@
-"""Spoken spellings for token names that the voices mispronounce.
-
-Only the text sent to ElevenLabs is changed. Transcripts and the manifest
-keep the real token names.
-"""
+"""Speech-only aliases. Never modify displayed transcript text."""
 import re
 
-# Real name -> spelling that the voices read correctly.
-PRONUNCIATION = {
-    "Pyth": "Pith",      # pith
-    "Jito": "Jeeto",     # JEE-toh
-}
 
-_PATTERNS = [
-    (re.compile(r"\b" + re.escape(name) + r"\b", re.IGNORECASE), spoken)
-    for name, spoken in PRONUNCIATION.items()
-]
-
-
-def spoken(text):
-    """Return text with token names respelled for speech."""
-    for pattern, replacement in _PATTERNS:
-        text = pattern.sub(replacement, text)
-    return text
+def spoken_text(text):
+    """Pyth is pronounced like myth and Jito like JEE-toh, in every capitalization."""
+    text = re.sub(r"\bpyth\b", "pith", text, flags=re.IGNORECASE)
+    return re.sub(r"\bjito\b", "Jeeto", text, flags=re.IGNORECASE)

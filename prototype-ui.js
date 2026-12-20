@@ -62,7 +62,21 @@
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const radar=el('radarCard'), chart=el('chartSection'), radio=el('radioDesk');
   const positions=new Map();
-  let page='radarCard', transition;
+  let page='radarCard', transition, navTicket=0;
+  // A first tap on a hidden module waits only for its exact stylesheet, never for market data.
+  function requestNavigate(id){
+    const ticket=++navTicket;
+    if(id==='radarCard'||window.mfPanelStylesReady?.()!==false){navigate(id);return}
+    const link=nav.querySelector('a[href="#'+id+'"]');
+    if(link)link.setAttribute('aria-busy','true');
+    window.mfLoadPanelStyles().then(ok=>{
+      if(link)link.removeAttribute('aria-busy');
+      if(ticket!==navTicket)return;
+      // If the network failed, leave the current complete Radar visible; the next tap retries.
+      if(ok){if(link){link.removeAttribute('aria-label');link.removeAttribute('title')}navigate(id);}
+      else {if(link){link.title='Could not load panel styling. Tap again to retry.';link.setAttribute('aria-label',link.textContent+' — tap to retry');const original=link.textContent;link.textContent='Retry '+original.replace(/^Retry /,'');setTimeout(()=>{if(link.textContent.startsWith('Retry '))link.textContent=original.replace(/^Retry /,'')},1800)}}
+    });
+  }
   document.body.dataset.view=page;player.hidden=true;
   function navigate(id){
     if(!['radarCard','chartSection','dock'].includes(id))return;
@@ -81,21 +95,37 @@
     }
     const target=id==='dock'?radio:el(id);
     target.scrollTop=positions.get(id)||0;
-    if(id==='chartSection'){chartWait?.();}if(id==='chartSection')requestAnimationFrame(()=>{if(current)draw(current)});
-    if(!reduced.matches)transition=target.animate([{opacity:0.25},{opacity:1}],{duration:280,easing:'ease-out'});
+    if(id==='chartSection'){if(chartDeferred)void loadChart(active);else chartWait?.();requestAnimationFrame(()=>{if(current)draw(current)})}if(id==='dock')void loadManifest();
+    // Display the new module immediately; no artificial 280 ms fade.
   }
   for(const a of nav.querySelectorAll('a'))a.addEventListener('click',e=>{
-    const id=a.hash.slice(1);if(!el(id))return;e.preventDefault();navigate(id);
+    const id=a.hash.slice(1);if(!el(id))return;e.preventDefault();requestNavigate(id);
   });
-  el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))navigate('chartSection')});
-  el('openRadar').onclick=()=>{navigate('radarCard');if(!el('scan').disabled)el('scan').click()};
+  el('radarCard').addEventListener('click',e=>{if(e.target.closest('.radarRow'))requestNavigate('chartSection')});
+  el('openRadar').onclick=()=>{requestNavigate('radarCard');if(!el('scan').disabled)el('scan').click()};
   chart.hidden=true;radio.hidden=true;player.hidden=true;
-  const mute=document.createElement('button');mute.type='button';mute.className='navMute';mute.textContent='Mute';mute.setAttribute('aria-label','Mute radio');mute.onclick=()=>{el('dockMute').click();syncRadio()};nav.append(mute);
+  const mute=nav.querySelector('.navMute');mute.onclick=()=>{el('dockMute').click();syncRadio()};
   nav.querySelector('a[href="#radarCard"]').setAttribute('aria-current','location');
-  window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate};
+  window.prototypeUI={syncAsset,syncRadio,chartMessage,navigate:requestNavigate};
   window.chartTools.setIndicators(window.matchMedia('(min-width:1100px)').matches,false,false);
   if(!seq&&!mode)tune(active);
   syncAsset();drawDiscoveryPlot();chartMessage(chartLoadState.state,chartLoadState.detail);
   // One initial scan populates the discovery card; audio starts only on a Play action.
-  if(!el('scan').disabled)el('scan').click();
+  let scanned=false;
+  el('scan').addEventListener('click',()=>{scanned=true},{capture:true});
+  let scheduled=false;
+  function afterRadar(){if(scheduled)return;scheduled=true;
+    // Keep audio manifest on the same post-Radar path while optional work no longer competes with startup.
+    void loadManifest();
+    const idle=()=>{void window.mfLoadPanelStyles();if(!scanned&&!el('scan').disabled)el('scan').click()};
+    requestAnimationFrame(()=>setTimeout(()=>{if('requestIdleCallback' in window)requestIdleCallback(idle,{timeout:1200});else idle()},100));
+  }
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin||e.source!==el('radarFrame').contentWindow)return;
+    if(e.data?.type==='mf:usable-paint')afterRadar();
+    if(e.data?.type==='mf:data-dom')window.mfStartup.mark(e.data.saved?'radar-saved-data-dom':'radar-live-data-dom');
+  });
+  if(window.mfStartup.marks['radar-usable-paint'])afterRadar();
+  // Data failure must not disable the independent Scan, Radio, or later modules.
+  setTimeout(afterRadar,4000);
 })();
