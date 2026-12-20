@@ -241,23 +241,36 @@ body.prototype-ui .prototypeNav a{touch-action:manipulation}
 #radarFrame{background:#03060c;opacity:0}
 #radarFrame.qa13-frame-painted{opacity:1}
 </style><style id="qa26-electric-green-shared">
-/* Shared control palette across Radar, Chart Labs and Radio. Keep module artwork intact. */
+/* Control palette. Chart Labs keeps its glossy electric green; Radar, Radio and the shared navigation use
+   SlushyMarkets cyan and violet, with a solid fill on the selected control so it stands out at a glance. */
 body.prototype-ui main>.prototypeNav {
-  background:linear-gradient(#111a15,#030805);border-color:#315b19;gap:5px;
+  background:linear-gradient(#101a2c,#060b16);border-color:#2a4a66;gap:5px;
+  box-shadow:inset 0 1px 1px #ffffff14,0 0 6px #49e9ff1a;
+}
+body.prototype-ui[data-view="chartSection"] main>.prototypeNav {
+  background:linear-gradient(#111a15,#030805);border-color:#315b19;
   box-shadow:inset 0 1px 1px #ffffff19,0 0 6px #20ff0019;
 }
 body.prototype-ui main>.prototypeNav>a,body.prototype-ui main>.prototypeNav>button,
+body.prototype-ui[data-view="radarCard"] #radarCard :is(#radarInfoButton,#scan,#standoutPlay) {
+  color:#dff8ff!important;background:linear-gradient(180deg,#16243b,#0b1424 60%,#0e182b)!important;
+  border:1px solid #49e9ff61!important;box-shadow:inset 0 1px 1px #ffffff1c,0 0 5px #49e9ff26!important;
+  text-shadow:none!important;font-weight:550;
+}
+body.prototype-ui main>.prototypeNav>a[aria-current="location"],
+body.prototype-ui main>.prototypeNav>a.is-active,
+body.prototype-ui main>.prototypeNav>button[aria-pressed="true"] {
+  color:#06101c!important;background:linear-gradient(120deg,#49e9ff,#9a6bff)!important;
+  border-color:#b9f6ff!important;box-shadow:inset 0 1px 1px #ffffff66,0 0 12px #49e9ff55!important;font-weight:700;
+}
 body.prototype-ui[data-view="chartSection"] main>.prototypeNav>a,body.prototype-ui[data-view="chartSection"] main>.prototypeNav>button,
-body.prototype-ui[data-view="radarCard"] #radarCard :is(#radarInfoButton,#scan,#standoutPlay),
 body.prototype-ui[data-view="chartSection"] :is(.chartTool,.timeframePills button,.chartPanel button,.chartPanel select,#chartToolsPanel button,#volumeStyle) {
   color:#20ff00!important;background:linear-gradient(180deg,#252c28,#101713 17%,#030805 58%,#111a15)!important;
   border:1px solid #29b713!important;box-shadow:inset 0 1px 1px #ffffff28,0 0 5px #20ff0038!important;
   text-shadow:none!important;font-weight:550;
 }
-body.prototype-ui main>.prototypeNav>a[aria-current="location"],
 body.prototype-ui[data-view="chartSection"] main>.prototypeNav>a[aria-current="location"],
-body.prototype-ui main>.prototypeNav>a.is-active,
-body.prototype-ui main>.prototypeNav>button[aria-pressed="true"],
+body.prototype-ui[data-view="chartSection"] main>.prototypeNav>a.is-active,
 body.prototype-ui[data-view="chartSection"] main>.prototypeNav>button[aria-pressed="true"],
 body.prototype-ui[data-view="chartSection"] :is(.chartTool,.timeframePills button,.chartPanel button,#chartToolsPanel button)[aria-pressed="true"],
 body.prototype-ui[data-view="chartSection"] :is(.chartTool,.chartPanel button,#chartToolsPanel button)[aria-expanded="true"] {
