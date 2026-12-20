@@ -60,12 +60,12 @@ for k,m in markets.items():
       "JUP":("Over to Jupiter. How does it stack up against Solana?",f"Jupiter is {move} over the past day, putting its return {comparison}. It ranks number {rank} in our group."),
       "BONK":("Let's check in on BONK. Where does it sit in today's lineup?",f"Number {rank} out of ten. Its price is {move} over the past day, with a return {comparison}."),
       "RAY":("Raydium is next. What's happening with the token today?",f"It's {move} over twenty-four hours. Reported trading volume equals {turnover:.2f} percent of its market cap."),
-      "PYTH":("Time for Pyth. How is its price holding up against our benchmark?",f"Pyth is {move} over the past day. Its return is {comparison}, and it ranks number {rank} in our group."),
+      "PYTH":("Time for Pyth. How is its price holding up against our benchmark?",f"On the price scoreboard, Pyth comes in at number {rank}. Over twenty-four hours it's {move}, leaving its return {comparison}."),
       "PENGU":("Let's see where Pengu lands in today's ten-token lineup.",f"It's number {rank}, with its price {move} over the past day. Trading volume equals {turnover:.2f} percent of market cap."),
       "JTO":("Jito is on the radar. What's the latest price move?",f"It's {move} over the past twenty-four hours. That puts its return {comparison}, among the tokens we're tracking today."),
       "ORCA":("Let's turn to Orca. How has its token performed today?",f"Orca is {move} over the past day and ranks number {rank} in our group. Trading volume equals {turnover:.2f} percent of market cap."),
       "HNT":("Helium is up next. How does it compare with our benchmark?",f"Its return is {comparison}. The token is {move} over twenty-four hours, placing it at number {rank} in our lineup."),
-      "DRIFT":("And now Drift. Where does the token sit in today's market lineup?",f"Number {rank} among our ten assets, with its price {move} over the past day. Trading volume equals {turnover:.2f} percent of market cap.")
+      "DRIFT":("And now Drift. Where does the token sit in today's market lineup?",f"Drift's daily price is {move}. In our group it takes spot {rank}. For every hundred dollars of token market value, reported trading volume was {turnover:.2f} dollars.")
     }
     first,second=pairs[k]
     turns=[{"speaker":"Slushy","text":first},{"speaker":"Dusty","text":second}]
