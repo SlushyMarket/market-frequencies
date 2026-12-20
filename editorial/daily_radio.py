@@ -67,17 +67,19 @@ for k,m in markets.items():
     }
     first,second=pairs[k]
     turns=[{"speaker":"Slushy","text":first},{"speaker":"Dusty","text":second}]
+    # Missing optional on-chain data must never become a request for more data.
+    # Use only already validated market facts; keep the two-host format.
     endings={
-        "SOL":"These are rolling snapshots rather than completed daily candles.",
-        "JUP":"We would need separate on-chain figures to assess routing.",
-        "BONK":"A relative ranking says little about future performance.",
-        "RAY":"Actual swap activity requires a different data source.",
-        "PYTH":"Oracle service quality needs its own measurements.",
-        "PENGU":"Keep token economics separate from the consumer business.",
-        "JTO":"Staking statistics would answer a different question.",
-        "ORCA":"Pool depth requires independent measurements.",
-        "HNT":"Network participation must be measured independently.",
-        "DRIFT":"Protocol trading activity needs separate exchange data."
+        "SOL":f"Reported trading volume equals {turnover:.2f} percent of Solana's market capitalization.",
+        "JUP":f"Jupiter ranks number {rank} among our ten tracked tokens by daily return.",
+        "BONK":f"Reported BONK trading volume equals {turnover:.2f} percent of its market capitalization.",
+        "RAY":f"Against Solana, Raydium's daily return is {abs(rel):.2f} percentage points {side}.",
+        "PYTH":f"Pyth ranks number {rank} in today's tracked group by rolling return.",
+        "PENGU":f"Pengu's own daily return is {abs(change):.2f} percent {'higher' if change>=0 else 'lower'}.",
+        "JTO":f"Reported Jito turnover stands at {turnover:.2f} percent of token capitalization.",
+        "ORCA":f"Orca is {direction} {abs(change):.2f} percent over the rolling twenty-four hours.",
+        "HNT":f"Helium ranks number {rank} among the ten assets we follow by daily return.",
+        "DRIFT":f"Drift's own token return is {abs(change):.2f} percent {'higher' if change>=0 else 'lower'} over the rolling day."
     }
     line=onchain_line(k)
     if line:
@@ -86,6 +88,12 @@ for k,m in markets.items():
         turns.append({"speaker":"Slushy","text":endings[k]})
     scripts[k]={"dialogue":turns}
 
+# Reject known editorial regressions before any synthesis request.
+import re
+for token, script in scripts.items():
+    for turn in script["dialogue"]:
+        if re.search(r"\b(?:need(?:s|ed)?|require(?:s|d)?|must be measured)\b[^.!?]{0,90}\b(?:data|measurements?|independently|statistics|figures)\b", turn["text"], re.I):
+            raise SystemExit("Editorial regression: "+token)
 errors=validate(scripts)
 if errors: raise SystemExit(str(errors))
 assert set(scripts)==TOKENS
