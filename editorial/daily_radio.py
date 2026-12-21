@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 from market_intelligence import collect, IDS
 from onchain import collect_onchain, dollars
 from validate import TOKENS, validate
-from pronunciation import spoken_text
+from pronunciation import dialogue_batch
 
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "daily-output"
@@ -103,12 +103,14 @@ assert set(scripts)==TOKENS
 (out/"scripts.json").write_text(json.dumps(scripts,indent=2))
 voices={"Slushy":"lgLugeUVLjaikI8T0ukn","Dusty":"w0wrCFJVxWAQEgNWVMsD"}
 transcript_batch={k:[{"voice_id":voices[t["speaker"]],"text":t["text"]} for t in v["dialogue"]] for k,v in scripts.items()}
-# Apply pronunciation aliases only at the synthesis boundary.
-batch={k:[{**t,"text":spoken_text(t["text"])} for t in lines] for k,lines in transcript_batch.items()}
-# Input characters sent for synthesis. Reported credits stay capped at 3000 by the publish step.
+# Apply pronunciation and delivery instructions only at the synthesis boundary.
+# Keep the original spoken-text cap, allowing only the exact fixed tag overhead.
+batch, spoken_chars, tag_chars = dialogue_batch(transcript_batch, voices["Slushy"])
 budget=3800
+if spoken_chars>budget: raise SystemExit("Input budget exceeded")
+budget+=tag_chars
 lengths={k:sum(len(t["text"]) for t in v) for k,v in batch.items()}
-if sum(lengths.values())>budget: raise SystemExit("Input budget exceeded")
+if sum(lengths.values())>budget: raise SystemExit("Tagged input budget exceeded")
 if os.getenv("GENERATE_AUDIO") != "true":
     print("Data and scripts validated; input characters:",sum(lengths.values()))
     raise SystemExit(0)
