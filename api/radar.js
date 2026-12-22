@@ -23,7 +23,7 @@ let metaCache = { at: 0, map: new Map() };
 
 const round = (n, d = 4) => (Number.isFinite(n) ? Math.round(n * 10 ** d) / 10 ** d : null);
 
-function slim(t, isBaseline = false, compression = null) {
+function slim(t, isBaseline = false, compression = null, flowAsOf = null) {
   const u = t.unusual;
   const v = t.volatility;
   const o = t.onchain;
@@ -70,6 +70,11 @@ function slim(t, isBaseline = false, compression = null) {
       sells24h: o.sells24h,
       buyShare24h: round(o.buyShare24h, 4),
       pools: o.topPools.length,
+      buyVolume24hUsd: isBaseline ? null : round(o.buyVolume24hUsd, 2),
+      sellVolume24hUsd: isBaseline ? null : round(o.sellVolume24hUsd, 2),
+      flowPools: isBaseline ? 0 : o.flowPools,
+      flowEligiblePools: isBaseline ? 0 : o.flowEligiblePools,
+      flowAsOf,
     },
     compression,
     errors: t.errors,
@@ -119,7 +124,7 @@ module.exports = async function (req, res) {
       builtAt: snapshot.builtAt,
       asOfDay: snapshot.asOfDay,
       baseline: slim(snapshot.baseline, true, compressionFor(snapshot.baseline, compressionLib)),
-      tokens: snapshot.tokens.map((t) => slim(t, false, compressionFor(t, compressionLib))),
+      tokens: snapshot.tokens.map((t) => slim(t, false, compressionFor(t, compressionLib), snapshot.builtAt)),
     };
     });
     cached = { at: now, body };

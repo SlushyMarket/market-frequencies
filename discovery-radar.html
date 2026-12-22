@@ -5,8 +5,8 @@
   <meta name="robots" content="noindex" />
   <title>Discovery Radar</title>
   <meta name="color-scheme" content="dark"><link rel="stylesheet" href="/qa86-press.css"><script defer src="/qa86-press.js"></script>
-  <style>html{background:#03060c;color-scheme:dark}html.qa75-input #radarControls,html.qa75-input #radarControls button{touch-action:pinch-zoom}/* Absolute divergence preview */.bubble.divergence-preview:not(.anchor){transition:width .18s ease-out,height .18s ease-out;min-width:44px;min-height:44px}.bubble.divergence-preview:not(.anchor):not(.performance-corona) .corona{opacity:0}@media(prefers-reduced-motion:reduce){.bubble.divergence-preview{transition:none!important}}</style>
-  <link rel="preload" as="script" fetchpriority="high" href="/radar-divergence-preview-v1.js">
+  <style>html{background:#03060c;color-scheme:dark}html.qa75-input #radarControls,html.qa75-input #radarControls button{touch-action:pinch-zoom}/* Absolute divergence preview */.bubble.divergence-preview:not(.anchor){transition:width .18s ease-out,height .18s ease-out;min-width:44px;min-height:44px}.bubble.divergence-preview:not(.anchor):not(.performance-corona) .corona{opacity:0}@media(prefers-reduced-motion:reduce){.bubble.divergence-preview{transition:none!important}}.orbit .dual-flow-glow,.orbit .dual-flow-particles{pointer-events:none!important}#stage.orbit-view .breadth[data-base-legend]{white-space:pre-line;line-height:1.16}</style>
+  <link rel="preload" as="script" fetchpriority="high" href="/radar-dual-plasma-preview-v1.js">
   <link rel="preload" as="image" href="/assets/radar-plumes-68ca1cdd949f.webp" type="image/webp">
   <link rel="preload" as="image" href="/assets/radar-fringe-5d6ae5773ecf.webp" type="image/webp">
   <script>if(window.parent!==window)document.documentElement.classList.add("embedded-radar","compact-radar");</script>
@@ -32,7 +32,8 @@
       Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by <a href="https://www.coingecko.com/?utm_source=market-frequencies&amp;utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a>.
     </small></div>
   </main>
-  <script src="/radar-divergence-preview-v1.js"></script>
+  <script src="/radar-dual-plasma-preview-v1.js"></script>
+  <script src="/dual-plasma-flow-v1.js"></script>
 
   <!-- Market Frequencies integration (not part of the V154 design): onchain details, token selection
        shared with the page around it, and the frame height. Messages are same origin only. -->
@@ -94,6 +95,12 @@
             tile("Solana pool liquidity", money(o.liquidityUsd), o.pools > 1 ? "Top " + o.pools + " Solana pools" : "Top Solana pool"),
           );
         }
+        if(symbol!=="SOL"){
+          const flow=window.DualPlasmaFlow?.pair(o);
+          const coverage=(o?.flowPools??0)+"/"+(o?.flowEligiblePools??0)+" tracked pools";
+          const note=flow?coverage+" · 24h as of "+new Date(flow.at).toLocaleString():coverage+" · incomplete or stale data; currents hidden";
+          detail.append(tile("DEX buy volume · 24h",flow?money(flow.buy):"Unavailable",note,"cyan"),tile("DEX sell volume · 24h",flow?money(flow.sell):"Unavailable",note,"pink"));
+        }
         // Attribution next to the onchain figures (CoinGecko attribution guide).
         if (o) {
           const credit = document.createElement("small");
@@ -107,7 +114,7 @@
       window.addEventListener("message", (event) => {
         if (event.origin !== window.origin || event.source !== host) return;
         const m = event.data || {};
-        if(m.type==="mf:visibility"){document.documentElement.classList.toggle("mf-inactive",!m.visible);if(m.visible){scheduleFit();warmCoronas()}else stopWarm();if(qa37CanvasEnabled)qa37Sync();return}
+        if(m.type==="mf:visibility"){document.documentElement.classList.toggle("mf-inactive",!m.visible);if(m.visible){scheduleFit();warmCoronas()}else stopWarm();if(qa37CanvasEnabled)qa37Sync();window.DualPlasmaFlow?.sync();return}
         if(m.type==="mf:request-info"){parentInfoOpen=true;showDetail();if(needsVolumeHistory())void loadVolumeHistory();return}
         if(m.type==="mf:close-info"){parentInfoOpen=false;return}
         if(m.type==="mf:refresh-info"){ $("refresh").click();showDetail();return }
@@ -117,6 +124,7 @@
         if(m.type==="mf:compression"&&m.states&&typeof m.states==="object"){qa23SonarRevision++;sonarStates.clear();sonarAsOf=typeof m.asOfDay==="string"?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&&Number.isInteger(c.level)&&c.level>=0&&c.level<=4&&typeof c.label==="string")sonarStates.set(symbol,c)}if(view==="Orbit"){for(const b of $("stage").querySelectorAll(".bubble")){const a=data.find(a=>a.n===b.dataset.asset);if(a){applySonarVisual(b,a);applyPerformanceCorona(b,a)}}}showDetail();return}
         if (m.type === "mf:onchain" && m.rows && typeof m.rows === "object") {
           onchain = m.rows;
+          window.DualPlasmaFlow?.setRows(onchain);
           showDetail();
         } else if (m.type === "mf:selected" && data.some((a) => a.n === m.symbol)) {
           if (selected === m.symbol) return;
