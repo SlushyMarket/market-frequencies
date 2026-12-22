@@ -12,6 +12,12 @@ out = root / "daily-output"
 out.mkdir(exist_ok=True)
 # A verified complete V2.3 handoff must not depend on an unnecessary
 # second live provider call. If it fails, collect a fresh fallback snapshot.
+# Production pinning is explicitly separate from legacy V1 HMAC credentials.
+v2_writer_key=os.getenv("SLUSHY_EDITORIAL_V2_WRITER_PUBLIC_KEY") or os.getenv("SLUSHY_EDITORIAL_HMAC_KEY")
+v2_reviewer_key=os.getenv("SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY") or os.getenv("SLUSHY_EDITORIAL_REVIEW_HMAC_KEY")
+if os.getenv("SLUSHY_EDITORIAL_V2_REQUIRE_PUBLIC_KEYS") == "true":
+    v2_writer_key=os.getenv("SLUSHY_EDITORIAL_V2_WRITER_PUBLIC_KEY") or "ed25519:missing"
+    v2_reviewer_key=os.getenv("SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY") or "ed25519:missing"
 preselected = None
 reviewed_snapshot = None
 if os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true" and os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true":
@@ -20,8 +26,8 @@ if os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true" and os.getenv("SLUSHY_EDITORI
         candidate = read_json(os.getenv("SLUSHY_EDITORIAL_V2_CANDIDATE_PATH"), 65536)
         review = read_json(os.getenv("SLUSHY_EDITORIAL_V2_REVIEW_PATH"), 32768)
         prior = previous_news(read_json(root/"briefings"/"manifest.json",1024*1024)) if candidate["payload"]["news"] else ()
-        preselected = select_v2(candidate,review,os.getenv("SLUSHY_EDITORIAL_HMAC_KEY"),
-            os.getenv("SLUSHY_EDITORIAL_REVIEW_HMAC_KEY"),reviewed_snapshot,
+        preselected = select_v2(candidate,review,v2_writer_key,
+            v2_reviewer_key,reviewed_snapshot,
             dt.datetime.now(dt.timezone.utc),int(os.getenv("SLUSHY_EDITORIAL_MIN_VERSION","1")),prior)
     except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError):
         reviewed_snapshot = None
@@ -120,9 +126,10 @@ else:
         reviewed_snapshot=None,require_reviewed_snapshot=True,
         candidate_path=os.getenv("SLUSHY_EDITORIAL_V2_CANDIDATE_PATH"),
         review_path=os.getenv("SLUSHY_EDITORIAL_V2_REVIEW_PATH"),
-        review_key=os.getenv("SLUSHY_EDITORIAL_REVIEW_HMAC_KEY"),
+        review_key=v2_reviewer_key,
         previous_manifest_path=root/"briefings"/"manifest.json",
-        path=os.getenv("SLUSHY_EDITORIAL_POLICY_PATH"), writer_key=os.getenv("SLUSHY_EDITORIAL_HMAC_KEY"),
+        path=os.getenv("SLUSHY_EDITORIAL_POLICY_PATH"), writer_key=v2_writer_key,
+        v1_writer_key=os.getenv("SLUSHY_EDITORIAL_HMAC_KEY"),
         minimum=os.getenv("SLUSHY_EDITORIAL_MIN_VERSION", "1"),
         approved_path=os.getenv("SLUSHY_EDITORIAL_APPROVED_PATH"),
         approved_key=os.getenv("SLUSHY_EDITORIAL_APPROVED_HMAC_KEY"),
