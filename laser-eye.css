@@ -28,3 +28,22 @@
 #leCursor::after{content:'';position:absolute;inset:9px;background:#fff;border-radius:50%}
 #leMessage{position:absolute;top:5px;left:5px;max-width:42%;font:600 10px system-ui;color:#9effff;background:#081623c9;padding:4px 6px;border-radius:5px;pointer-events:none}
 #leClose,#leCancel{min-width:44px}
+#leDialog [hidden]{display:none!important}
+#leDialog #leInstantSettings input{width:22px;height:22px}
+#leTarget.neutral{opacity:1!important;pointer-events:none;box-shadow:0 0 32px #4efae8}
+#leHud.leSystem .leZone{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#leHud.leSystem .leZone:focus-visible{outline:3px solid #ff9af4;outline-offset:2px}
+/* Chart Labs applies its own global glossy styling to all chart buttons.
+   Explicitly isolate gaze arrows so they remain at their intended edges. */
+html body.prototype-ui[data-view] #chartSection #leHud button.leZone{
+ position:absolute!important;isolation:isolate;display:grid!important;place-items:center;align-content:center;
+ width:clamp(58px,19%,88px)!important;height:clamp(48px,24%,70px)!important;
+ margin:0!important;padding:2px!important;background:#071823df!important;border:1px solid #6be5f4a8!important;border-radius:11px!important;
+ color:#9effff!important;box-shadow:0 0 10px #48f4ff38!important;line-height:1!important;inset:auto;
+}
+html body.prototype-ui[data-view] #chartSection #leHud button.leZone::before{content:none!important;display:none!important}
+html body.prototype-ui[data-view] #chartSection #leHud button.leZone.active{background:#391237ed!important;border-color:#ff80e8!important;box-shadow:0 0 18px #ff46e678!important}
+html body.prototype-ui[data-view] #chartSection #leHud button[data-zone=left]{left:4px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
+html body.prototype-ui[data-view] #chartSection #leHud button[data-zone=right]{right:4px!important;left:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
+html body.prototype-ui[data-view] #chartSection #leHud button[data-zone=in]{top:4px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+html body.prototype-ui[data-view] #chartSection #leHud button[data-zone=out]{bottom:4px!important;top:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}

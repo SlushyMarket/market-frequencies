@@ -2745,8 +2745,20 @@ window.addEventListener("mf:audio-latency",update);update();let count=0;const t=
 
 // Laser Eye preview bridge: intentionally shares the existing keyboard window math;
 // never changes the user's navigation preference or synthesizes pointer input.
+let laserSteeredData=null;
 window.mfLaserEyeChart=Object.freeze({
   ready(){return document.body.dataset.view==='chartSection'&&!document.hidden&&!!current?.candles?.length&&!!chartGeometry&&window.chartTools?.mode()==='pan'&&!window.sonarChart?.playing&&navigationMode!=='tilt'&&!gesture&&!pinch&&!fingers.size&&!document.querySelector('dialog[open],#navPreferences[open],#chartToolsPanel:not([hidden])')},
+  steer(x,y,dt){
+    if(!this.ready()||![x,y,dt].every(Number.isFinite)||dt<=0||dt>.085||Math.abs(x)>1||Math.abs(y)>1)return false;
+    if(!x&&!y){this.finish();return false}
+    if(laserSteeredData!==current){endGesture();window.microHistory?.cancelNavigation?.();laserSteeredData=current}
+    const n=current.candles.length,center=n-viewOffset-viewCount/2,count=clampNav(viewCount*Math.exp(-y*dt*1.0),Math.min(8,n),n);
+    const nextCenter=center+x*dt*Math.max(4,count*.85);
+    const w=window.ChartNavigation.fluidWindow(n-nextCenter-count/2,count,n);
+    if(Math.abs(w.count-viewCount)<1e-6&&Math.abs(w.offset-viewOffset)<1e-6)return false;
+    viewCount=w.count;viewOffset=w.offset;manualView=true;draw(current,true);return true;
+  },
+  finish(){const d=laserSteeredData;laserSteeredData=null;if(d&&d===current&&document.body.dataset.view==='chartSection'&&!document.hidden)draw(d)},
   command(direction){
     if(!this.ready())return false;
     const key={left:'ArrowLeft',right:'ArrowRight',in:'ArrowUp',out:'ArrowDown'}[direction];
