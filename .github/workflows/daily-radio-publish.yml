@@ -56,9 +56,19 @@ jobs:
       - name: Install decoder before any paid requests
         if: steps.gate.outputs.publish == 'true'
         run: |
+          # A third-party apt source being down (Dec 21: packages.microsoft.com 403) must not stop the daily batch.
+          # Try apt with retries, ignoring update errors from other sources; fall back to the static PyPI build.
           if ! command -v ffmpeg >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends ffmpeg
+            for attempt in 1 2 3; do
+              sudo apt-get update -qq -o Acquire::Retries=3 || echo "::warning::apt-get update reported errors (attempt $attempt)"
+              if sudo apt-get install -y --no-install-recommends ffmpeg; then break; fi
+              sleep $((attempt * 10))
+            done
+          fi
+          if ! command -v ffmpeg >/dev/null; then
+            echo "::warning::apt could not install ffmpeg; using imageio-ffmpeg static build"
+            python -m pip install --disable-pip-version-check -q imageio-ffmpeg
+            sudo ln -sf "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
           fi
           ffmpeg -version
       - name: Generate and validate batch
