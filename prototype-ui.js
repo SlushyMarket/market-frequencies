@@ -117,8 +117,9 @@
   function afterRadar(){if(scheduled)return;scheduled=true;
     // Keep audio manifest on the same post-Radar path while optional work no longer competes with startup.
     void loadManifest();
-    const idle=()=>{void window.mfLoadPanelStyles();if(!scanned&&!el('scan').disabled)el('scan').click()};
-    requestAnimationFrame(()=>setTimeout(()=>{if('requestIdleCallback' in window)requestIdleCallback(idle,{timeout:1200});else idle()},100));
+    const idle=()=>{if(Date.now()<(window.mfRadarPriorityUntil||0)){setTimeout(queueIdle,180);return}if(document.hidden){setTimeout(queueIdle,500);return}void window.mfLoadPanelStyles();if(!scanned&&!el('scan').disabled){const ready=window.mfStartup.marks['history-response'];const started=window.mfStartup.marks['history-request-init'];if(started&&!ready&&performance.now()-started<12000){setTimeout(queueIdle,400);return}el('scan').click()}};
+    const queueIdle=()=>{if('requestIdleCallback' in window)requestIdleCallback(idle,{timeout:1200});else idle()};
+    requestAnimationFrame(()=>setTimeout(queueIdle,100));
   }
   window.addEventListener('message',e=>{
     if(e.origin!==location.origin||e.source!==el('radarFrame').contentWindow)return;

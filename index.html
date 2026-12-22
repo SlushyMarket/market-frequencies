@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Frequencies · SlushyMarkets</title><meta name="color-scheme" content="dark"><style>html{background:#0b1019;color-scheme:dark}</style><link rel="preload" as="style" href="/qa43-shell-bfec8482f5de.css">
-<script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Frequencies · SlushyMarkets</title><meta name="color-scheme" content="dark"><link rel="stylesheet" href="/qa86-press.css"><script defer src="/qa86-press.js"></script><style>html{background:#0b1019;color-scheme:dark}</style><script>
 // A single bounded request is shared by the parent and same-origin Radar iframe.
 (() => {
   let pending=null, recent=null, completed=0;
@@ -11,13 +10,23 @@
   window.mfSavedMarket=()=>{try{const raw=localStorage.getItem(cacheKey);if(!raw||raw.length>65536)return null;const d=JSON.parse(raw);return valid(d)?d:null}catch{return null}};
   window.mfStartup={marks:{},mark(name){if(!(name in this.marks)){this.marks[name]=performance.now();try{performance.mark('mf:'+name)}catch{}}}};
   window.mfStartup.mark('market-request-init');
+  const frameObserver=new MutationObserver(()=>{
+    const f=document.getElementById("radarFrame");if(!f)return;
+    window.mfStartup.mark("radar-frame-dom-observed");
+    window.mfStartup.mark("radar-frame-discovered");
+    f.addEventListener("load",()=>{window.mfStartup.mark("radar-frame-load");setTimeout(()=>f.classList.add("qa13-frame-painted"),1500)},{once:true});
+    frameObserver.disconnect();
+  });
+  frameObserver.observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener("pagehide",()=>frameObserver.disconnect(),{once:true});
+
   let panelStylesTask=null,panelStylesReady=false;
   window.mfPanelStylesReady=()=>panelStylesReady;
   window.mfLoadPanelStyles=()=>{
     if(panelStylesReady)return Promise.resolve(true);
     if(panelStylesTask)return panelStylesTask;
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
-    panelStylesTask=fetch('/qa15-panel-styles.json',{priority:'low',signal:controller.signal}).then(async r=>{
+    panelStylesTask=fetch('/qa79-panel-styles-11a438ab3703.json',{priority:'low',signal:controller.signal}).then(async r=>{
       if(!r.ok)throw Error('Panel styles unavailable');
       const css=await r.json(),nodes=[...document.querySelectorAll('style[data-mf-panel-style]')];
       if(nodes.length!==15||nodes.some(n=>typeof css[n.dataset.mfPanelStyle]!=='string'||!css[n.dataset.mfPanelStyle]))throw Error('Incomplete panel styles');
@@ -50,20 +59,45 @@
   };
   // Begin the shared market request before parsing the hidden module markup.
   window.mfMarketSnapshot().catch(()=>{});
-  // QA40: fetch the exact fingerprinted Radar artwork before iframe parsing.
-  // Market data retains high priority; these small shared hints are low priority.
-  const startup=new URLSearchParams(location.hash.slice(1)).get('startup')??new URLSearchParams(location.search).get('startup');
-  if(startup==="1"){
-    for(const href of ["/assets/radar-plumes-68ca1cdd949f.webp","/assets/radar-fringe-5d6ae5773ecf.webp"]){
-      const link=document.createElement("link");link.rel="preload";link.as="image";link.type="image/webp";link.href=href;link.setAttribute("fetchpriority","low");document.head.append(link);
-    }
+  // QA79 Instant Engine: start one low-priority history request alongside the market
+  // on a cold visit. A valid fresh ten-asset snapshot needs no extra request.
+  let historyTask=null, historyIssued=0;
+  function historyFresh(){
+    try{const d=JSON.parse(localStorage.getItem('mf:historical-turnover:v1')),at=Date.parse(d?.asOf),now=Date.now();
+      if(d?.source!=='CoinGecko'||d.stale||!Number.isFinite(at)||at>now||now-at>=3600000||d.rows?.length!==ids.length)return false;
+      if(d.sampleThrough!=null){const t=Date.parse(d.sampleThrough),mid=Math.floor(at/86400000)*86400000;if(!Number.isFinite(t)||t%86400000!==0||t>mid||t<mid-86400000)return false}
+      return ids.every(id=>d.rows.some(r=>r?.id===id&&['7D','30D'].every(k=>Number.isFinite(r[k])&&r[k]>=0)));
+    }catch{return false}
   }
+  function beginHistory(){
+    if(historyTask)return historyTask;
+    historyIssued=performance.now();window.mfStartup.mark('history-request-init');
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    // Read the small JSON body before releasing timeout; preserve retry metadata.
+    historyTask=fetch('/api/volume-history',{priority:'low',signal:controller.signal}).then(async r=>{
+      const body=await r.text();window.mfStartup.mark('history-response');
+      return {body,status:r.status,headers:[...r.headers]};
+    }).finally(()=>clearTimeout(timer));
+    historyTask.catch(()=>{});
+    return historyTask;
+  }
+  window.mfHistoryResponse=async()=>{
+    const task=historyTask||beginHistory();
+    try{const r=await task;return new Response(r.body,{status:r.status,headers:r.headers})}
+    finally{if(historyTask===task)historyTask=null}
+  };
+  // The frame consumes this exact in-flight response, avoiding two provider calls.
+  if(!document.hidden&&!navigator.connection?.saveData&&!historyFresh())beginHistory();
+
+  // QA48: preload discovery is in the HTML head, ahead of parsing hidden modules.
+  // The same exact artwork remains loaded by the iframe.
 
 })();
 </script>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0b1019;color:#eaf0f6;font:15px system-ui,sans-serif}main{max-width:960px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:5px 0}h2{margin:0;font-size:30px}small,.muted{color:#a0afbf}a{color:#00e5ff}.eyebrow{font-size:11px;letter-spacing:2px;color:#00e5ff;text-transform:uppercase}.panel{background:#151e2c;border:1px solid #2d3c4e;border-radius:12px;padding:16px;margin:12px 0}.tuned{display:flex;justify-content:space-between;align-items:center;gap:12px}.price{font-size:26px;font-weight:700;text-align:right}.dial{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:14px 0}button{font:inherit;color:inherit;background:#1b2838;border:1px solid #3b4c60;border-radius:8px;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:#00e5ff;color:#081b19;border-color:#00e5ff;font-weight:700}button:focus-visible{outline:3px solid white;outline-offset:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stats strong{display:block;margin-top:5px;overflow-wrap:anywhere}.chart{width:100%;height:clamp(210px,36vw,350px);display:block}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px}.radio{display:flex;align-items:center;gap:14px}.radio-icon{font-size:25px;color:#00e5ff;border:1px solid #45665f;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;flex-shrink:0}.radio p{margin:4px 0}.status{font-size:12px;min-height:18px}.levels{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}footer{font-size:12px;color:#a0afbf;margin:16px 0}@media(max-width:600px){main{padding:10px}.dial{grid-template-columns:repeat(5,minmax(0,1fr))}.panel{padding:12px}.stats{font-size:12px}.price{font-size:22px}h1{font-size:20px}}
-.controls{margin-top:10px}.controls button{padding:0 12px}.speech{padding:8px 0;border-bottom:1px solid #293849;line-height:1.5}.speech strong{color:#00e5ff;font-size:12px;display:block}.discovery{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 12px;margin:5px 0;text-align:left}.stats{margin-top:8px}.chart{height:auto;aspect-ratio: 760 / 280}.panel{margin:10px 0}.diffbar{position:relative;width:45%;height:12px;background:linear-gradient(90deg,transparent 49%,#8997a8 49%,#8997a8 51%,transparent 51%)}.diffbar i{position:absolute;height:8px;top:2px;border-radius:2px}.discovery{min-height:44px}.speech.active{background:#233c43}details{margin:10px 0}summary{cursor:pointer;color:#00e5ff}#playing{color:#00e5ff;font-size:13px}#chart.focus-range{outline:2px solid #00e5ff}#radioDesk .controls button{min-width:75px}header{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,#9945ff,#14f195) 1;padding-bottom:12px}header h1{color:#00e5ff}button[aria-pressed=true]{background:linear-gradient(120deg,#9945ff,#14f195);color:#07111b;border-color:#14f195}#listen{background:#9945ff;color:white;border-color:#b88aff}#radioDesk{border-color:#6944a0;background:linear-gradient(145deg,#18182e,#151e2c)}.panel{border-color:#35405a}.eyebrow{color:#00e5ff}#playing{color:#14f195}progress{display:block;width:100%;height:8px;margin:12px 0 4px;accent-color:#00e5ff}.options{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}select{background:#1b2838;color:#eaf0f6;border:1px solid #526172;border-radius:6px;padding:8px;max-width:100%;font:inherit}#brief{font-size:12px;color:#a0afbf;margin:8px 0}#playing{min-height:20px}.range-focus .range-line{stroke-width:4;stroke-dasharray:none}.range-focus .candle-body{opacity:.5}.history-focus .candle-body{stroke:#d7d1ff;stroke-width:.7}.metric-focus{outline:2px solid #9945ff;outline-offset:4px;border-radius:4px}.stats{font-size:12px}.dial{margin:8px 0}.discovery{margin:3px 0}#radioDesk .controls{display:flex;gap:6px}#radioDesk .controls button{flex:1}#dock{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#101827;border-top:1px solid #9945ff;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:center}#dock button{padding:0 12px}#dockAsset{color:#00e5ff}main{padding-bottom:85px}.speech:nth-child(even) strong{color:#c6a0ff}.speech:nth-child(odd) strong{color:#00e5ff}.radarRow{display:block;width:100%;text-align:left;padding:10px;margin:5px 0}.radarRow small{display:block}#scan{padding:0 12px}.chart{aspect-ratio:auto;height:clamp(230px,45vw,350px)}@media(max-width:600px){.chart{height:auto;aspect-ratio:380/250}}.viewTabs{display:flex;gap:8px;margin:12px 0;position:sticky;top:0;z-index:9;background:#0b1019;padding:6px 0}.viewTabs button{flex:1;font-weight:700} [hidden]{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.topline button{padding:0 10px}.radarPanel p{margin:5px 0;font-size:12px}.radarRow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:5px 9px;font-size:13px;flex-wrap:wrap}.radarRow .radarDetail{display:none;width:100%;font-size:11px}.radarRow[aria-pressed=true] .radarDetail{display:block}.radarRow[aria-pressed=true]{background:#30234a;color:#fff;border-color:#9945ff}.radarRow .diffbar{width:42%}#radar{max-height:190px;overflow:auto}details{margin:7px 0}summary{font-size:13px}.selected{padding:10px 12px}.selected h2{font-size:24px}#recorded{font-size:11px;color:#c6a0ff;margin:4px 0}#playing{font-size:13px;margin:5px 0;min-height:0}#dock{flex-direction:column;gap:4px;padding:5px 10px calc(5px + env(safe-area-inset-bottom))}.dockButtons{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}.dockProgress{display:flex;align-items:center;gap:8px;width:min(100%,600px)}.dockProgress progress{flex:1;margin:0}.dockProgress small{white-space:nowrap}main{padding-bottom:100px}.chartPanel .chart{margin:4px 0}.panel{margin:7px 0}header{padding-bottom:7px}#radioDesk{padding:10px 12px}#chartTouch{position:relative;touch-action:none;user-select:none;cursor:crosshair}#joystick{position:absolute;width:96px;height:96px;transform:translate(-50%,-50%);border:1px solid #9945ff;border-radius:50%;background:#0b1019dd;pointer-events:none;color:#00e5ff}#joystick span{position:absolute;font-size:19px;line-height:1}#joystick span:nth-child(1){top:5px;left:40px}#joystick span:nth-child(2){left:5px;top:39px}#joystick span:nth-child(3){right:5px;top:39px}#joystick span:nth-child(4){bottom:5px;left:40px}#stick{position:absolute;left:50%;top:50%;width:32px;height:32px;border-radius:50%;background:#9945ff;border:1px solid #00e5ff}#chartHint{display:block;font-size:11px;margin-bottom:6px}#resetChart{font-size:12px}.quick{margin:8px 0}.quick select,.quick button{flex:1;min-width:0}.quick button{background:#9945ff;color:white}.selected{padding:4px 2px}.selected h2{font-size:20px}.selected #role{display:none}.selected #name{font-size:12px}.selected details{margin:4px 0}.chartPanel{padding:8px}.chartPanel .chart{margin:0}#radarDialog{background:#151e2c;color:#eaf0f6;border:1px solid #9945ff;border-radius:12px;width:min(94vw,550px);max-height:85dvh;overflow:auto;padding:12px}#radarDialog::backdrop{background:#000a}#radarDialog #radar{max-height:40dvh}#radioDesk{margin-top:6px}#playing{max-height:4.5em;overflow:auto}header h1{font-size:20px}@media(max-width:600px){main{padding:6px 8px 86px}header .eyebrow{font-size:9px}header h1{font-size:17px;margin:2px 0}.quick{margin:4px 0}.quick button,.quick select{min-height:38px}.selected{padding:0 2px}.selected #name{display:none}.selected details{margin:2px 0}.chartPanel{padding:4px 8px;margin:4px 0}.chartShell{padding:0 14px}.chartPanel .chart{height:clamp(125px,31dvh,245px);aspect-ratio:auto;width:100%}.chartPanel .topline button{min-height:32px}.chartPanel .levels{font-size:11px;gap:6px}.chartPanel details{margin:3px 0}#chartHint{font-size:10px;margin:2px 0}#radioDesk{padding:6px 9px;margin:4px 0}#radioDesk details{margin:3px 0}#dock button{min-height:38px}footer{margin:6px 0;font-size:10px}}.chartShell{padding-inline:14px}#chartTouch{touch-action:none}.chartShell{touch-action:pan-y}#dockPlay{background:#9945ff;color:white;border-color:#b88aff;font-weight:700}#openRadar{font-weight:700}#dockMute[aria-pressed=true]{background:#30234a;color:white}#dockStop[hidden]{display:none!important} .chartShell{position:relative}#startOverlay{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0b1019a8;border-radius:8px}#startScan{background:linear-gradient(120deg,#9945ff,#14f195);color:#07111b;border:1px solid #14f195;padding:16px 12px;width:min(90%,300px);box-shadow:0 4px 20px #0008}#startScan strong{display:block;font-size:24px}#startScan small{display:block;color:#07111b;font-size:11px;margin-top:5px}#radarDialog #radar{max-height:none;overflow:visible}.radarRow{min-height:64px;padding:10px;font-size:14px}.radarRow .radarDetail{display:block;width:100%;font-size:12px;color:#a0afbf}.radarRow .diffbar{width:35%}.snapshotResults{border-top:1px solid #35405a;padding-top:12px;margin-top:12px}#radarDialog{max-height:78dvh}#radarDialog>.topline{position:sticky;top:0;background:#151e2c;z-index:2;padding-bottom:6px}#radarDialog[open]{display:flex;flex-direction:column;overflow:hidden;max-height:78dvh;padding:12px}#radarDialog>.radarHeader{position:static;flex:none;background:#151e2c;padding:0 0 8px;border-bottom:1px solid #35405a;margin-bottom:6px}.radarScroll{overflow-y:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y}.radarHeader strong{font-size:15px}.radarHeader button{flex-shrink:0} .radarModes{display:flex;gap:6px;margin:8px 0}.radarModes button{flex:1;min-height:38px}.radarIntro{color:#a0afbf}.radarRow{display:grid;grid-template-columns:1fr;gap:4px}.radarRow strong{font-size:15px}.radarRow .assetRole,.radarRow .plainExplain{display:block;color:#a0afbf;font-size:12px}.plainReading{color:#00e5ff;font-weight:600}.radarRow .researchScore,.radarRow .radarDetail{display:none}.researchMode .radarRow .researchScore,.researchMode .radarRow .radarDetail{display:block}.researchScore{color:#c6a0ff;font-size:13px}.radarRow .diffbar{width:100%}.radarRow[aria-pressed=true] .radarDetail{display:none}.researchMode .radarRow[aria-pressed=true] .radarDetail{display:block}.radarRow .researchScore,.radarRow .radarDetail,.radarRow[aria-pressed=true] .radarDetail{display:block}.radarRow{gap:3px;padding:9px}.radarRow .plainExplain{font-size:12px}.radarRow .radarDetail{font-size:11px}.researchScore{font-size:13px}.compressionReading{font-size:12px;color:#c6a0ff;margin:4px 0}#compressionToggle{font-size:12px}#compressionResults .radarRow small{color:#a0afbf}.categoryTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 12px}.categoryTabs button{font-size:12px;padding:5px;min-height:44px}.radarRow .researchScore{font-weight:700;font-size:15px}#volChart{display:block;width:100%;height:48px;margin:0 0 2px}.historyNav{display:flex;align-items:center;gap:6px;margin:4px 0}.historyNav button{min-height:32px;font-size:11px;padding:0 8px}.historyNav input{flex:1;min-width:0;accent-color:#9945ff;touch-action:pan-y}.volGauge{display:block;position:relative;height:10px;margin:5px 3px;background:linear-gradient(90deg,#00e5ff 0 33.33%,#778394 33.33% 66.67%,#9945ff 66.67% 83.33%,#ff36c7 83.33%);border-radius:3px}.volGauge i{position:absolute;top:-3px;width:4px;height:16px;background:white;transform:translateX(-50%)} #progress{flex:1;min-width:0;width:100%;height:18px;accent-color:#9945ff;margin:0;touch-action:pan-y}#progress:disabled{opacity:.65}#snapshotTime{display:block;text-align:right;font-size:10px}#elapsed{white-space:nowrap;font-variant-numeric:tabular-nums}@media(max-width:600px){.chartPanel .chart{height:clamp(145px,35dvh,270px)}.chartShell{padding-inline:8px}} #radar{max-height:none;overflow:visible}#radar .radarRow{display:grid;grid-template-columns:minmax(80px,1fr) 65px minmax(65px,1fr);gap:8px;min-height:48px;border:0;border-bottom:1px solid #2d3c4e;background:#101c2c;margin:0;padding:8px;text-align:left}#radar .radarRow[aria-pressed=true]{background:#24304a}#radar .diffbar{width:100%;height:12px;position:relative;background:#26354a;border-radius:8px;overflow:hidden}#radar .diffbar:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#d0d9e6}#radar .diffbar i{position:absolute;height:100%;border-radius:6px}.radarToken{display:flex;align-items:center;gap:7px;min-width:0}.radarToken img{width:25px;height:25px;border-radius:50%;object-fit:contain}.radarToken small{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.radarScore{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}.radarAxis{display:grid;grid-template-columns:minmax(80px,1fr) 65px minmax(65px,1fr);gap:8px;padding:6px 8px;font-size:11px;color:#a0afbf}.radarAxis span:last-child{display:flex;justify-content:space-between}#radarPlot{width:100%;max-height:240px;display:block}#radarPlot[hidden]{display:none}#radarView button{flex:1}#radarView{display:flex;gap:6px;margin:8px 0}#discover .radarRow,#volatilityResults .radarRow{display:grid;grid-template-columns:minmax(75px,1fr) 65px minmax(65px,1fr);gap:8px;min-height:48px;border:0;border-bottom:1px solid #2d3c4e;background:#101c2c;margin:0;padding:8px;text-align:left;width:100%}#discover .diffbar,#volatilityResults .diffbar{width:100%;height:12px;position:relative;background:#26354a;border-radius:8px;overflow:hidden}#discover .diffbar:after,#volatilityResults .diffbar:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:#d0d9e6}#discover .diffbar i,#volatilityResults .diffbar i{position:absolute;height:100%;border-radius:6px}.categoryTabs button[aria-pressed=true]{background:linear-gradient(110deg,#00e5ff,#9945ff);color:#07101b}.radarHeader strong{color:#00e5ff;font-size:18px}#scan{background:#00e5ff;color:#07101b;font-weight:700}</style>
+<link rel="preload" as="style" href="/qa62-base-shell-509d212c40c3.css">
+<link rel="preload" as="style" href="/qa48-shell-418b947e78a0.css"><link rel="preload" as="style" href="/qa48-shell-47aee61e39ef.css"><link rel="preload" as="style" href="/qa48-shell-ad16c2bacd63.css"><link rel="preload" as="style" href="/qa79-shell-e5dc9de2d498.css"><link rel="preload" as="script" href="/qa89-radar-core.js" fetchpriority="high"><link rel="preload" as="style" href="/qa79-radar-style-3bfaf3d39f8c.css" fetchpriority="high"><link rel="preload" as="image" href="/assets/radar-plumes-68ca1cdd949f.webp" type="image/webp" fetchpriority="low"><link rel="preload" as="image" href="/assets/radar-fringe-5d6ae5773ecf.webp" type="image/webp" fetchpriority="low">
+
+<link rel="stylesheet" href="/qa48-shell-418b947e78a0.css">
 <style data-mf-panel-style="2"></style>
 <meta name="description" content="A Solana ecosystem radar you can see and hear: ten Solana tokens measured against SOL with live CoinGecko market and onchain data, an interactive chart with sound, and short radio briefings.">
 <meta name="theme-color" content="#050816">
@@ -84,212 +118,33 @@
 <meta name="twitter:title" content="Market Frequencies by SlushyMarkets">
 <meta name="twitter:description" content="A Solana ecosystem radar you can see and hear: ten Solana tokens measured against SOL with live CoinGecko market and onchain data, an interactive chart with sound, and short radio briefings.">
 <meta name="twitter:image" content="https://market-frequencies.vercel.app/assets/brand/og-image.png">
-<link rel="stylesheet" href="/qa43-shell-bfec8482f5de.css"><style data-mf-panel-style="7"></style><style data-mf-panel-style="8"></style><style data-mf-panel-style="9"></style><style data-mf-panel-style="10"></style><style data-mf-panel-style="11"></style><style>
-#radarInfoButton{display:none}
-#radarInfoDialog{color:#d6e6ff;background:#0b1019;border:1px solid #3a5f8f;border-radius:10px;width:min(95vw,520px);max-height:85dvh;padding:10px;overflow:auto}
-#radarInfoDialog::backdrop{background:#000a}
-.radarInfoTop{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#0b1019;z-index:1;padding:3px 0}
-@media (max-width:900px), (orientation:landscape) and (max-height:650px){
- body.prototype-ui main{max-width:none;width:100%;height:100dvh;padding:4px;gap:4px;overflow:hidden}
- body.prototype-ui main>header{display:none!important}
- body.prototype-ui main>.prototypeNav,body.prototype-ui[data-view="chartSection"] main>.prototypeNav{order:-1;flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;position:static;margin:0;z-index:12}
- body.prototype-ui main>.prototypeNav a{font-size:12px;min-height:40px;display:grid;place-items:center;padding:3px 4px;white-space:nowrap}
- body.prototype-ui main>.prototypeNav #openRadar{display:none!important}
- body.prototype-ui .selected{display:none!important}
- body.prototype-ui #radarInfoDialog .selected{display:block!important}
- body.prototype-ui main>footer{display:none}
- body.prototype-ui[data-view="radarCard"] #radarCard:not([hidden]){display:flex;flex-direction:column;gap:4px;flex:1 1 0;min-height:0;padding:5px;overflow:hidden;border-radius:9px}
- body.prototype-ui[data-view="radarCard"] #radarCard .radarHeader{flex:none;margin:0;gap:5px;min-height:34px}
- body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:17px;gap:4px}
- body.prototype-ui[data-view="radarCard"] #radarHeading svg{width:20px;height:20px}
- body.prototype-ui .radarHeaderActions{display:flex;align-items:center;gap:4px}
- body.prototype-ui #radarInfoButton,body.prototype-ui #radarCard #scan{display:block;font-size:11px;padding:4px 7px;min-height:32px}
- body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){flex:none;display:flex;flex-direction:row;align-items:center;gap:4px;margin:0;padding:4px;border-radius:6px}
- body.prototype-ui[data-view="radarCard"] #standoutText{font-size:10px;line-height:13px;max-height:26px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
- body.prototype-ui[data-view="radarCard"] #standoutPlay{font-size:10px;min-height:32px;padding:3px 6px;max-width:48%;white-space:normal}
- body.prototype-ui[data-view="radarCard"] #radarFrame{display:block;flex:1 1 0;min-height:0;width:100%;height:0!important;border:0;overflow:hidden}
- body.prototype-ui[data-view="radarCard"] #radarCard>#radarExtra{display:none}
- body.prototype-ui #radarInfoContents #radarExtra{display:block}
- body.prototype-ui[data-view="chartSection"].chart-immersive main>.prototypeNav{display:none!important}
-}
-@media (orientation:landscape) and (max-height:650px){
- body.prototype-ui main>.prototypeNav a{min-height:27px;font-size:10px}
- body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:14px}
- body.prototype-ui[data-view="radarCard"] #standoutText{max-height:13px;-webkit-line-clamp:1}
- body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:24px}
-}
-</style><style data-mf-panel-style="13"></style><style data-mf-panel-style="14"></style><style data-mf-panel-style="15"></style><style>
-#radarInfoStatus{font-size:11px;line-height:1.4;color:#a5bdce;margin:4px 0 7px}
-#radarInfoTitle{font-size:15px}
-#radarInfoMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#radarInfoMetrics .radarInfoTile{min-width:0;border:1px solid #234052;border-radius:7px;padding:7px;background:#09121d;overflow-wrap:anywhere}
-#radarInfoMetrics .radarInfoTile small{display:block;font-size:10px;line-height:1.3;color:#a5bdce}
-#radarInfoMetrics .radarInfoTile b{display:block;font-size:17px;line-height:1.25;margin:3px 0}
-#radarInfoMetrics .radarInfoTile b.cyan{color:#55efff}
-#radarInfoMetrics .radarInfoTile b.pink{color:#ff79c7}
-#radarInfoActions{display:flex;gap:5px;margin:8px 0}
-#radarInfoActions button{flex:1;min-height:34px;padding:5px;font-size:12px}
-#radarInfoContents .selected{margin:4px 0;padding:6px;border:1px solid #234052;border-radius:7px}
-#radarInfoContents .selected .tuned h2,#radarInfoContents .selected .price{font-size:20px}
-#radarInfoContents #radarExtra{font-size:12px}
-</style><style>
-/* Landscape radar: one shared header row instead of stacked briefing and title. */
-@media (orientation:landscape) and (max-height:650px){
- body.prototype-ui[data-view="radarCard"] #radarCard:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);align-items:center;gap:3px;padding:3px}
- body.prototype-ui[data-view="radarCard"] #radarCard .radarHeader{grid-column:1;grid-row:1;min-height:26px;gap:3px}
- body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:12px;white-space:nowrap}
- body.prototype-ui[data-view="radarCard"] #radarHeading svg{width:16px;height:16px}
- body.prototype-ui[data-view="radarCard"] #radarInfoButton,body.prototype-ui[data-view="radarCard"] #scan{min-height:26px;padding:2px 5px;font-size:10px}
- body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){grid-column:2;grid-row:1;min-width:0;gap:3px;padding:2px}
- body.prototype-ui[data-view="radarCard"] #standoutText{min-width:0;font-size:9px;line-height:11px;max-height:22px;-webkit-line-clamp:2}
- body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:24px;font-size:9px;padding:2px 4px}
- body.prototype-ui[data-view="radarCard"] #radarFrame{grid-column:1/-1;grid-row:2;align-self:stretch;height:100%!important;min-height:0;min-width:0}
-}
-</style><style>
-/* Desktop indicator overlay must use the workspace, not the legacy implicit third grid column. */
-@media (min-width:901px) and (min-height:651px){
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .prototypeNav{order:-1;display:flex;flex:0 0 auto;max-height:none}
- body.prototype-ui[data-view="chartSection"] .prototypeNav a,body.prototype-ui[data-view="chartSection"] .prototypeNav button{min-height:32px}
- body.prototype-ui[data-view="chartSection"] #chartToolsPanel .topline{display:flex;align-items:center;justify-content:space-between}
- body.prototype-ui[data-view="chartSection"] #chartToolsPanel .indicatorChoice{white-space:normal;overflow-wrap:normal;word-break:normal}
- body.prototype-ui[data-view="chartSection"] #chartToolsPanel[hidden]{display:none!important}
-}
-/* Market Frequencies logo mark next to the title. */
-header h1 .brandMark{display:inline-block;height:1.05em;width:auto;vertical-align:-0.2em;margin-right:.32em}
-/* Attribution under the radar info tiles (CoinGecko attribution guide). */
-#radarInfoDialog .radarInfoCredit{display:block;margin:6px 2px 2px;font-size:11px;line-height:1.35;color:#8fa3b8}
-#radarInfoDialog .radarInfoCredit a{color:#9fe8ff;text-decoration:underline;text-underline-offset:2px}
-/* Volume style and Aftershock smoothing under Indicators. */
-body.prototype-ui #chartToolsPanel .volumeStyleChoice{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:40px}
-body.prototype-ui #chartToolsPanel .volumeStyleChoice[hidden]{display:none!important}
-body.prototype-ui #chartToolsPanel #volumeStyle{min-width:0;max-width:100%;min-height:34px;color:#d3f9ff;background:#081621;border:1px solid #345362;border-radius:6px;padding:4px 6px;font-size:13px}
-body.prototype-ui #chartToolsPanel #volumeStyle:disabled{opacity:.55}
-body.prototype-ui #chartToolsPanel #aftershockSmoothing{flex:1 1 120px;min-width:100px;max-width:100%;min-height:28px;accent-color:#a1ff58}
-@media (min-width:1050px) and (min-height:651px){
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,23%,340px);grid-template-rows:minmax(0,1fr) auto;gap:8px;align-items:stretch}
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>.chartShell{grid-column:1;grid-row:1;min-width:0;min-height:0}
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) #sonarPanel:not([hidden]){grid-column:2;grid-row:1;align-self:center;width:100%;min-width:0;box-sizing:border-box;max-height:100%;overflow:auto;padding:10px}
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>#indicatorReading{grid-column:1/-1;grid-row:2}
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>#volChart:not([hidden]){grid-column:1;grid-row:2}
-}
-</style><style>
-/* Keep normal desktop radar navigation inside the screen; only explicit details scroll. */
-@media (min-width:901px) and (min-height:651px){
- body.prototype-ui[data-view="radarCard"] main{max-width:none;width:100%;height:100dvh;padding:5px 8px;gap:5px;overflow:hidden}
- body.prototype-ui[data-view="radarCard"] main>header{display:flex;align-items:center;min-height:0;margin:0;padding:0;gap:8px}
- body.prototype-ui[data-view="radarCard"] main>header>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px}
- body.prototype-ui[data-view="radarCard"] main>header h1{font-size:24px;line-height:1.2;margin:0}
- body.prototype-ui[data-view="radarCard"] main>header .eyebrow{margin:0}
- body.prototype-ui[data-view="radarCard"] main>.prototypeNav{flex:none;position:static;margin:0;padding:3px;gap:4px}
- body.prototype-ui[data-view="radarCard"] main>.prototypeNav a{min-height:34px;padding:5px}
- body.prototype-ui[data-view="radarCard"] #radarCard:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-template-rows:auto minmax(0,1fr);align-items:center;gap:5px;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;padding:7px;margin:0}
- body.prototype-ui[data-view="radarCard"] #radarCard .radarHeader{grid-column:1;grid-row:1;min-width:0;margin:0;gap:6px}
- body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:18px}
- body.prototype-ui[data-view="radarCard"] .radarHeaderActions{display:flex;align-items:center;gap:5px}
- body.prototype-ui[data-view="radarCard"] #radarInfoButton,body.prototype-ui[data-view="radarCard"] #scan{display:block;min-height:34px;padding:5px 9px;font-size:12px}
- body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){grid-column:2;grid-row:1;display:flex;min-width:0;gap:5px;margin:0;padding:5px}
- body.prototype-ui[data-view="radarCard"] #standoutText{font-size:11px;line-height:15px;min-width:0}
- body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:34px;padding:4px 7px;font-size:11px;white-space:normal}
- body.prototype-ui[data-view="radarCard"] #radarFrame{display:block;grid-column:1/-1;grid-row:2;align-self:stretch;width:100%;height:100%!important;min-height:0;min-width:0;border:0;overflow:hidden}
- body.prototype-ui[data-view="radarCard"] #radarCard>#radarExtra{display:none}
- body.prototype-ui[data-view="radarCard"] .dashboardGrid>.selected{display:none}
- body.prototype-ui[data-view="radarCard"] #radarInfoDialog .selected{display:block}
-}
-body.prototype-ui[data-view="chartSection"] #chartToolsPanel{grid-column:auto;grid-row:auto}
-@media (orientation:landscape) and (max-height:650px){
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace,body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace.indicators-open{grid-template-columns:52px minmax(0,1fr)}
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas{grid-column:2;grid-row:1}
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartToolbar{grid-column:1;grid-row:1}
- body.prototype-ui[data-view="chartSection"] #chartToolsPanel{left:58px;right:auto;top:0;bottom:auto;width:min(270px,calc(100% - 64px));max-height:100%;box-sizing:border-box}
-}
-@media (min-width:901px) and (min-height:651px){
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace,body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace.indicators-open{grid-template-columns:66px minmax(0,1fr)}
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas{grid-column:2;grid-row:1}
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartToolbar{grid-column:1;grid-row:1}
- body.prototype-ui[data-view="chartSection"] #chartToolsPanel{left:72px;right:auto;top:0;bottom:auto;width:min(290px,calc(100% - 78px));max-height:100%;box-sizing:border-box}
-}
-</style><style>
-/* Compact centered primary navigation on desktop; preserve mobile and immersive layout. */
-@media (min-width:901px) and (min-height:651px){
- body.prototype-ui:not(.chart-immersive) main>.prototypeNav,
- body.prototype-ui[data-view="radarCard"]:not(.chart-immersive) main>.prototypeNav,
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) main>.prototypeNav{
- display:flex;flex:0 0 auto;align-self:center;align-items:center;justify-content:center;width:min(100%,740px);max-width:100%;margin-inline:auto;gap:4px;padding:3px;
- }
- body.prototype-ui:not(.chart-immersive) main>.prototypeNav>a,
- body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) main>.prototypeNav>a{
- flex:1 1 0;min-width:0;min-height:32px;padding:4px 12px;text-align:center;white-space:nowrap;
- }
- body.prototype-ui:not(.chart-immersive) main>.prototypeNav>#openRadar{
- flex:0 0 auto;min-width:0;min-height:32px;padding:4px 10px;white-space:nowrap;
- }
-}
-</style><style data-mf-panel-style="21"></style><style data-mf-panel-style="22"></style><style data-mf-panel-style="23"></style><style>
-@media (max-width:900px) and (orientation:portrait){
-/* The briefing occupies exactly the same space before, during and after every scan. */
-body.prototype-ui[data-view="radarCard"] #standout{box-sizing:border-box;flex:0 0 42px;height:42px;min-height:42px;max-height:42px;margin:0;overflow:hidden}
-body.prototype-ui[data-view="radarCard"] #standout[hidden]{display:block!important;visibility:hidden;padding:0;border:0}
-body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){padding:4px}
-body.prototype-ui[data-view="radarCard"] #standoutPlay{max-height:32px;overflow:hidden}
+<link rel="stylesheet" href="/qa62-base-shell-509d212c40c3.css"><style data-mf-panel-style="7"></style><style data-mf-panel-style="8"></style><style data-mf-panel-style="9"></style><style data-mf-panel-style="10"></style><style data-mf-panel-style="11"></style><link rel="stylesheet" href="/qa48-shell-47aee61e39ef.css"><style data-mf-panel-style="13"></style><style data-mf-panel-style="14"></style><style data-mf-panel-style="15"></style><link rel="stylesheet" href="/qa48-shell-ad16c2bacd63.css"><style data-mf-panel-style="21"></style><style data-mf-panel-style="22"></style><style data-mf-panel-style="23"></style><link rel="stylesheet" id="qa26-electric-green-shared" href="/qa79-shell-e5dc9de2d498.css"><style>
+body.prototype-ui[data-view="chartSection"] #navPreferences>div{box-sizing:border-box;width:min(252px,calc(100vw - 24px));max-width:calc(100vw - 24px);background:#080d13;border-color:#446077}
+body.prototype-ui[data-view="chartSection"] #navPreferences label{min-width:0}
+body.prototype-ui[data-view="chartSection"] #navPreferences .qa67JoyPreference{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%}
+body.prototype-ui[data-view="chartSection"] #navPreferences select{box-sizing:border-box;max-width:100%;min-width:0;min-height:34px;padding:6px 24px 6px 8px;color-scheme:dark;background:linear-gradient(180deg,#142232,#05080f 42%,#000)!important;border-color:#42617a!important;box-shadow:inset 0 1px 1px #53e4ff30,0 1px 4px #6c53ac40!important;color:#dff8ff!important}
+body.prototype-ui[data-view="chartSection"] #navPreferences .qa67JoyPreference select{width:100%}
+body.prototype-ui[data-view="chartSection"] #navPreferences select option{background:#090e17;color:#dff8ff}
+html[data-mf-input="touch"] body.prototype-ui[data-view="chartSection"] #navPreferences select:focus{outline:none!important}
+html[data-mf-input="keyboard"] body.prototype-ui[data-view="chartSection"] #navPreferences select:focus-visible{outline:2px solid #49e9ff!important;outline-offset:2px}
+.qa67SrOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
-}
 </style><style>
-body.prototype-ui .prototypeNav,body.prototype-ui .prototypeNav a,body.prototype-ui button,body.prototype-ui button * {
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+@media (orientation:landscape) and (max-height:650px){
+body.prototype-ui[data-view="chartSection"] .chartToolbar{grid-template-rows:repeat(6,minmax(30px,1fr))!important;min-height:min(100%,194px)!important;overflow:auto}
 }
-body.prototype-ui .prototypeNav a{touch-action:manipulation}
-#radarFrame{background:#03060c;opacity:0}
-#radarFrame.qa13-frame-painted{opacity:1}
-</style><style id="qa26-electric-green-shared">
-/* Control palette. Chart Labs keeps its glossy electric green; Radar, Radio and the shared navigation use
-   SlushyMarkets cyan and violet, with a solid fill on the selected control so it stands out at a glance. */
-body.prototype-ui main>.prototypeNav {
-  background:linear-gradient(#101a2c,#060b16);border-color:#2a4a66;gap:5px;
-  box-shadow:inset 0 1px 1px #ffffff14,0 0 6px #49e9ff1a;
-}
-body.prototype-ui[data-view="chartSection"] main>.prototypeNav {
-  background:linear-gradient(#111a15,#030805);border-color:#315b19;
-  box-shadow:inset 0 1px 1px #ffffff19,0 0 6px #20ff0019;
-}
-body.prototype-ui main>.prototypeNav>a,body.prototype-ui main>.prototypeNav>button,
-body.prototype-ui[data-view="radarCard"] #radarCard :is(#radarInfoButton,#scan,#standoutPlay) {
-  color:#dff8ff!important;background:linear-gradient(180deg,#16243b,#0b1424 60%,#0e182b)!important;
-  border:1px solid #49e9ff61!important;box-shadow:inset 0 1px 1px #ffffff1c,0 0 5px #49e9ff26!important;
-  text-shadow:none!important;font-weight:550;
-}
-body.prototype-ui main>.prototypeNav>a[aria-current="location"],
-body.prototype-ui main>.prototypeNav>a.is-active,
-body.prototype-ui main>.prototypeNav>button[aria-pressed="true"] {
-  color:#06101c!important;background:linear-gradient(120deg,#49e9ff,#9a6bff)!important;
-  border-color:#b9f6ff!important;box-shadow:inset 0 1px 1px #ffffff66,0 0 12px #49e9ff55!important;font-weight:700;
-}
-body.prototype-ui[data-view="chartSection"] main>.prototypeNav>a,body.prototype-ui[data-view="chartSection"] main>.prototypeNav>button,
-body.prototype-ui[data-view="chartSection"] :is(.chartTool,.timeframePills button,.chartPanel button,.chartPanel select,#chartToolsPanel button,#volumeStyle) {
-  color:#20ff00!important;background:linear-gradient(180deg,#252c28,#101713 17%,#030805 58%,#111a15)!important;
-  border:1px solid #29b713!important;box-shadow:inset 0 1px 1px #ffffff28,0 0 5px #20ff0038!important;
-  text-shadow:none!important;font-weight:550;
-}
-body.prototype-ui[data-view="chartSection"] main>.prototypeNav>a[aria-current="location"],
-body.prototype-ui[data-view="chartSection"] main>.prototypeNav>a.is-active,
-body.prototype-ui[data-view="chartSection"] main>.prototypeNav>button[aria-pressed="true"],
-body.prototype-ui[data-view="chartSection"] :is(.chartTool,.timeframePills button,.chartPanel button,#chartToolsPanel button)[aria-pressed="true"],
-body.prototype-ui[data-view="chartSection"] :is(.chartTool,.chartPanel button,#chartToolsPanel button)[aria-expanded="true"] {
-  color:#20ff00!important;background:linear-gradient(180deg,#273221,#111a0d 20%,#020501 60%,#121c0a)!important;
-  border-color:#20ff00!important;box-shadow:inset 0 1px 2px #d7ffb844,inset 0 0 0 1px #20ff0044,0 0 3px #20ff00,0 0 8px #20ff0066!important;
-}
-body.prototype-ui main>.prototypeNav :is(a,button):focus-visible,
-body.prototype-ui[data-view="radarCard"] #radarCard :is(#radarInfoButton,#scan,#standoutPlay):focus-visible,
-body.prototype-ui[data-view="chartSection"] :is(.chartTool,.timeframePills button,.chartPanel button,.chartPanel select,#chartToolsPanel button,#volumeStyle):focus-visible {
-  outline:2px solid #f5ffed;outline-offset:1px;
-}
-body.prototype-ui[data-view="chartSection"] #chartToolsPanel :is(#toggleVolume,#aftershockSmoothing){accent-color:#20ff00}
-body.prototype-ui[data-view="chartSection"] #chartToolsPanel strong{color:#20ff00}
-@media (orientation:portrait) and (max-width:900px) {
- body.prototype-ui[data-view="radarCard"] main>.prototypeNav>a,
- body.prototype-ui[data-view="radarCard"] main>.prototypeNav>.navMute{min-height:44px;white-space:normal;line-height:1.1;font-size:11px}
- body.prototype-ui[data-view="radarCard"] #radarCard :is(#radarInfoButton,#scan){min-height:37px}
-}
-</style><script defer src="/mf-analytics.js"></script></head><body class="prototype-ui overview-disabled" data-view="radarCard"><main>
+body.prototype-ui[data-view="chartSection"] .chartTool#chartTilt svg{stroke-width:1.7}
+</style><style id="qa91ChartPalette">
+#floatingJoy{width:216px!important;height:216px!important;opacity:.92!important}
+body.prototype-ui[data-view="chartSection"] :is(#chartSection,.chartToolbar,.chartAssetPicker,#navPreferences>div,#navPreferences summary,#chartToolsPanel){border-color:#24566d!important}
+body.prototype-ui[data-view="chartSection"] #chart text[fill="#a0afbf"]{fill:#a3c9d8!important}
+body.prototype-ui[data-view="chartSection"] #chartTouch{box-shadow:inset 0 0 0 1px #24566d}
+body.prototype-ui[data-view="chartSection"] :is(#chartToolStatus,.chartToolInfo,.navPreferencesHead){color:#a3c9d8!important}
+body.prototype-ui[data-view="chartSection"] #chartSection .chartToolInfo:after{color:#a3c9d8}
+body.prototype-ui[data-view="chartSection"] #chartToolsPanel :is(#toggleVolume,#aftershockSmoothing){accent-color:#49e9ff}
+body.prototype-ui[data-view="chartSection"] #chartToolsPanel strong{color:#49e9ff}
+body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsPanel){background:#070f1a!important;color:#c2e7f6}
+</style></head><body class="prototype-ui overview-disabled" data-view="radarCard"><main>
 <header><div><div class="eyebrow brand">Slushy<span>Markets</span></div><h1><img class="brandMark" src="/assets/brand/mf-mark.svg" alt="" width="40" height="40">Market Frequencies</h1></div><small>B3.24</small></header>
 <nav class="prototypeNav" aria-label="Experiment sections"><a href="#radarCard" aria-current="location">Discovery Radar</a><a href="#chartSection">Chart Labs</a><a href="#dock">Radio</a><button id="openRadar">Scan markets</button><button type="button" class="navMute" aria-label="Mute radio" aria-pressed="false">Mute</button></nav>
 <div class="dashboardGrid">
@@ -300,10 +155,162 @@ body.prototype-ui[data-view="chartSection"] #chartToolsPanel strong{color:#20ff0
 <section id="radarCard" class="panel" aria-labelledby="radarHeading">
 <div class="topline radarHeader"><strong id="radarHeading"><svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="m14 2 12 6-12 6L2 8Zm-10 11 10 5 10-5 2 3-12 6L2 16Zm0 8 10 5 10-5 2 3-12 6L2 24Z"/></svg>Discovery Radar</strong><div class="radarHeaderActions"><button id="radarInfoButton" type="button" aria-label="Market and radar information">Info</button><button id="scan">Scan</button></div></div>
 <div id="standout" hidden><p id="standoutText" role="status"></p><button id="standoutPlay" type="button"></button></div>
-<iframe id="radarFrame" fetchpriority="high" src="discovery-radar.html" title="Discovery Radar: Orbit and Spectrum views of the Solana ecosystem against SOL"></iframe>
-<script>
-{window.mfStartup.mark("radar-frame-discovered");const f=document.getElementById("radarFrame");f.addEventListener("load",()=>{window.mfStartup.mark("radar-frame-load");setTimeout(()=>f.classList.add("qa13-frame-painted"),1500)},{once:true});}
-</script>
+<iframe id="radarFrame" fetchpriority="high" src="discovery-radar.html" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;meta charset=&quot;utf-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot; /&gt;
+  &lt;meta name=&quot;robots&quot; content=&quot;noindex&quot; /&gt;
+  &lt;title&gt;Discovery Radar&lt;/title&gt;
+  &lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/qa86-press.css&quot;&gt;&lt;script defer src=&quot;/qa86-press.js&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;html{background:#03060c;color-scheme:dark}html.qa75-input #radarControls,html.qa75-input #radarControls button{touch-action:pinch-zoom}&lt;/style&gt;
+  &lt;link rel=&quot;preload&quot; as=&quot;script&quot; fetchpriority=&quot;high&quot; href=&quot;/qa89-radar-core.js&quot;&gt;
+  &lt;link rel=&quot;preload&quot; as=&quot;image&quot; href=&quot;/assets/radar-plumes-68ca1cdd949f.webp&quot; type=&quot;image/webp&quot;&gt;
+  &lt;link rel=&quot;preload&quot; as=&quot;image&quot; href=&quot;/assets/radar-fringe-5d6ae5773ecf.webp&quot; type=&quot;image/webp&quot;&gt;
+  &lt;script&gt;if(window.parent!==window)document.documentElement.classList.add(&quot;embedded-radar&quot;,&quot;compact-radar&quot;);&lt;/script&gt;
+  &lt;script&gt;
+  window.mfTextureReady=Promise.all([&quot;/assets/radar-plumes-68ca1cdd949f.webp&quot;, &quot;/assets/radar-fringe-5d6ae5773ecf.webp&quot;].map(src=&gt;new Promise(resolve=&gt;{
+    const image=new Image();image.onload=()=&gt;{if(image.decode)image.decode().then(resolve,resolve);else resolve()};image.onerror=resolve;image.src=src;
+  })));
+  &lt;/script&gt;
+  &lt;!-- Discovery Radar V154 by Slushy (slushy-quant-lab, branch radar-v154). Design, styles and
+       script are kept as in V154; integration changes are marked &quot;Market Frequencies&quot;. --&gt;
+  &lt;link rel=&quot;stylesheet&quot; id=&quot;qa26-gloss-controls&quot; href=&quot;/qa79-radar-style-3bfaf3d39f8c.css&quot;&gt;&lt;main&gt;
+    &lt;div id=&quot;radarControls&quot;&gt;&lt;nav id=&quot;views&quot;&gt;&lt;/nav&gt;&lt;nav id=&quot;metrics&quot;&gt;&lt;/nav&gt;&lt;nav id=&quot;times&quot;&gt;&lt;/nav&gt;&lt;button type=&quot;button&quot; id=&quot;compactDetail&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;detail&quot;&gt;Details&lt;/button&gt;&lt;/div&gt;
+    &lt;p id=&quot;status&quot; role=&quot;status&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot;&gt;Loading market data…&lt;/p&gt;&lt;div id=&quot;landscapeRadarSummary&quot; aria-label=&quot;Selected market summary&quot; hidden&gt;&lt;/div&gt;
+    &lt;div class=&quot;stage&quot; id=&quot;stage&quot;&gt;&lt;/div&gt;
+    &lt;div id=&quot;radarMore&quot;&gt;&lt;div class=&quot;detail&quot; id=&quot;detail&quot;&gt;&lt;/div&gt;
+    &lt;nav&gt;
+      &lt;button id=&quot;motion&quot;&gt;Pause motion&lt;/button&gt;
+      &lt;button id=&quot;refresh&quot;&gt;Refresh data&lt;/button&gt;
+    &lt;/nav&gt;
+    &lt;small&gt;
+      Relative performance uses the asset/SOL price ratio. Volume activity is 24h volume divided by market cap, or the mean daily turnover over the selected 7D or 30D window.
+      Solana DEX figures are GeckoTerminal onchain data for each token&#x27;s top Solana pools, through the CoinGecko API.
+      Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by &lt;a href=&quot;https://www.coingecko.com/?utm_source=market-frequencies&amp;amp;utm_medium=referral&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CoinGecko&lt;/a&gt;.
+    &lt;/small&gt;&lt;/div&gt;
+  &lt;/main&gt;
+  &lt;script src=&quot;/qa89-radar-core.js&quot;&gt;&lt;/script&gt;
+
+  &lt;!-- Market Frequencies integration (not part of the V154 design): onchain details, token selection
+       shared with the page around it, and the frame height. Messages are same origin only. --&gt;
+  &lt;script&gt;
+    (() =&gt; {
+      const host = window.parent !== window ? window.parent : null;
+      const compactButton=$(&quot;compactDetail&quot;),stageNode=$(&quot;stage&quot;);
+      if(host)document.documentElement.classList.add(&quot;embedded-radar&quot;,&quot;compact-radar&quot;);
+      let fitPending=0;function scheduleFit(){if(!fitPending)fitPending=requestAnimationFrame(()=&gt;{fitPending=0;fitOrbit()})}
+      function fitOrbit(){const h=stageNode.clientHeight;if(h&gt;0){const breadth=stageNode.querySelector(&quot;.breadth&quot;);const cs=getComputedStyle(stageNode),bs=breadth?getComputedStyle(breadth):null;const portrait=matchMedia(&quot;(orientation:portrait) and (max-width:699px)&quot;).matches;const reserve=(portrait?28:(breadth?.offsetHeight||12)+(bs?parseFloat(bs.marginTop)+parseFloat(bs.marginBottom):0))+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+4;const next=Math.max(1,h-reserve)+&quot;px&quot;;if(stageNode.style.getPropertyValue(&quot;--orbit-fit&quot;)!==next){stageNode.style.setProperty(&quot;--orbit-fit&quot;,next);if(warmState===&quot;size-wait&quot;)retryWarmSize()}}}
+      function compactDetail(open){document.documentElement.classList.toggle(&quot;details-open&quot;,open);compactButton.setAttribute(&quot;aria-expanded&quot;,String(open));compactButton.textContent=open?&quot;Back to radar&quot;:&quot;Details&quot;;scheduleFit();if(open){showDetail();if(needsVolumeHistory())void loadVolumeHistory()}}
+      compactButton.onclick=()=&gt;compactDetail(!document.documentElement.classList.contains(&quot;details-open&quot;));
+      if(&quot;ResizeObserver&quot; in window)new ResizeObserver(scheduleFit).observe(stageNode);
+      new MutationObserver(()=&gt;scheduleFit()).observe(stageNode,{childList:true});
+      fitOrbit();
+      const volumeLayout=matchMedia(&quot;(orientation:landscape) and (max-height:650px), (min-width:700px) and (min-height:651px), (min-width:1000px) and (min-height:400px)&quot;);
+      volumeLayout.addEventListener?.(&quot;change&quot;,()=&gt;{if(visibleVolumeSummary())showDetail();if(needsVolumeHistory())void loadVolumeHistory()});
+      const post = (message) =&gt; host?.postMessage(message, window.origin);
+      const money = (v) =&gt; (Number.isFinite(v) ? new Intl.NumberFormat(&quot;en-US&quot;, { style: &quot;currency&quot;, currency: &quot;USD&quot;, notation: &quot;compact&quot;, maximumFractionDigits: 2 }).format(v) : &quot;—&quot;);
+      let onchain = {};
+      window.addEventListener(&quot;mf:user-selection&quot;,event=&gt;{if(!event.defaultPrevented&amp;&amp;data.some(a=&gt;a.n===event.detail))post({type:&quot;mf:select&quot;,symbol:event.detail})});
+
+      function tile(label, value, note, tone) {
+        const box = document.createElement(&quot;div&quot;);
+        box.className = &quot;tile&quot;;
+        const head = document.createElement(&quot;small&quot;);
+        head.textContent = label;
+        const body = document.createElement(&quot;b&quot;);
+        body.textContent = value;
+        if (tone) body.className = tone;
+        box.append(head, body);
+        if (note) {
+          const extra = document.createElement(&quot;small&quot;);
+          extra.textContent = note;
+          box.append(extra);
+        }
+        return box;
+      }
+
+      // Solana DEX activity for the selected token, from the radar scan (CoinGecko onchain data).
+      function postInfo(){const summary=$(&quot;landscapeRadarSummary&quot;),a=data.find(row=&gt;row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+&quot; · &quot;+period,&quot;&quot;],[summaryPerformanceLabel(a),fmt(summaryPerformance(a))],[&quot;Volume activity&quot;,fmtVolume(a.vol)],[&quot;Compression Sonar · daily&quot;,sonarState(selected)?.label||&quot;Unavailable&quot;],[&quot;DEX buy share · 24H&quot;,Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+&quot;%&quot;:&quot;—&quot;]]){const row=document.createElement(&quot;div&quot;),label=document.createElement(&quot;small&quot;);label.textContent=name;row.append(label);if(value){const v=document.createElement(&quot;b&quot;);v.textContent=value;row.append(v)}if(name.startsWith(&quot;Compression Sonar&quot;)||name.startsWith(&quot;DEX buy&quot;))row.className=&quot;desktop-extra&quot;;summary.append(row)}}const tiles=Array.from($(&quot;detail&quot;).querySelectorAll(&quot;.tile&quot;)).map(t=&gt;({label:t.querySelector(&quot;small&quot;)?.textContent||&quot;&quot;,value:t.querySelector(&quot;b&quot;)?.textContent||&quot;—&quot;,note:Array.from(t.querySelectorAll(&quot;small&quot;)).slice(1).map(x=&gt;x.textContent).join(&quot; · &quot;),tone:t.querySelector(&quot;b&quot;)?.classList.contains(&quot;pink&quot;)?&quot;pink&quot;:t.querySelector(&quot;b&quot;)?.classList.contains(&quot;cyan&quot;)?&quot;cyan&quot;:&quot;&quot;}));post({type:&quot;mf:info&quot;,symbol:selected,period,tiles,paused,status:$(&quot;status&quot;).textContent});}
+      const baseDetail = showDetail;
+      showDetail = function () {
+        baseDetail();
+        const symbol = (data.find((a) =&gt; a.n === selected) || data[0]).n;
+        const o = onchain[symbol];
+        const detail = $(&quot;detail&quot;);
+        const c=sonarState(symbol);detail.append(tile(&quot;Compression Sonar · daily&quot;,c?.label||&quot;Unavailable&quot;,c?((c.day||sonarAsOf||&quot;&quot;)+(Number.isFinite(c.compressedDays)?&quot; · &quot;+c.compressedDays+&quot; compressed days&quot;:Number.isFinite(c.daysSinceRelease)?&quot; · &quot;+c.daysSinceRelease+&quot; days since release&quot;:&quot;&quot;)):&quot;No daily state received&quot;));
+        if (!o) {
+          detail.append(tile(&quot;Solana DEX · 24h&quot;, &quot;—&quot;, &quot;Loads with the radar scan&quot;));
+        } else if (symbol === &quot;SOL&quot; || !Number.isFinite(o.buyShare24h)) {
+          detail.append(tile(&quot;Solana DEX volume · 24h&quot;, money(o.volume24hUsd), &quot;Top Solana pools&quot;));
+        } else {
+          const share = Math.round(o.buyShare24h * 100);
+          const trades = Number.isFinite(o.buys24h) &amp;&amp; Number.isFinite(o.sells24h)
+            ? o.buys24h.toLocaleString(&quot;en-US&quot;) + &quot; buys · &quot; + o.sells24h.toLocaleString(&quot;en-US&quot;) + &quot; sells&quot; : &quot;&quot;;
+          detail.append(
+            tile(&quot;Solana DEX trades · 24h&quot;, share + &quot;% buys&quot;, trades, share &gt;= 50 ? &quot;cyan&quot; : &quot;pink&quot;),
+            tile(&quot;Solana pool liquidity&quot;, money(o.liquidityUsd), o.pools &gt; 1 ? &quot;Top &quot; + o.pools + &quot; Solana pools&quot; : &quot;Top Solana pool&quot;),
+          );
+        }
+        // Attribution next to the onchain figures (CoinGecko attribution guide).
+        if (o) {
+          const credit = document.createElement(&quot;small&quot;);
+          credit.className = &quot;sourceCredit&quot;;
+          credit.innerHTML = &#x27;On-chain data provided by &lt;a href=&quot;https://www.geckoterminal.com/?utm_source=market-frequencies&amp;amp;utm_medium=referral&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;GeckoTerminal&lt;/a&gt; · Data provided by &lt;a href=&quot;https://www.coingecko.com/?utm_source=market-frequencies&amp;amp;utm_medium=referral&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CoinGecko&lt;/a&gt;&#x27;;
+          detail.append(credit);
+        }
+        postInfo();
+      };
+
+      window.addEventListener(&quot;message&quot;, (event) =&gt; {
+        if (event.origin !== window.origin || event.source !== host) return;
+        const m = event.data || {};
+        if(m.type===&quot;mf:visibility&quot;){document.documentElement.classList.toggle(&quot;mf-inactive&quot;,!m.visible);if(m.visible){scheduleFit();warmCoronas()}else stopWarm();if(qa37CanvasEnabled)qa37Sync();return}
+        if(m.type===&quot;mf:request-info&quot;){parentInfoOpen=true;showDetail();if(needsVolumeHistory())void loadVolumeHistory();return}
+        if(m.type===&quot;mf:close-info&quot;){parentInfoOpen=false;return}
+        if(m.type===&quot;mf:refresh-info&quot;){ $(&quot;refresh&quot;).click();showDetail();return }
+        if(m.type===&quot;mf:toggle-motion&quot;){ $(&quot;motion&quot;).click();postInfo();return }
+        if(m.type===&quot;mf:hello&quot;){post({type:&quot;mf:ready&quot;});requestAnimationFrame(()=&gt;requestAnimationFrame(()=&gt;post({type:&quot;mf:painted&quot;})));return}
+        if(m.type===&quot;mf:compact&quot;){document.documentElement.classList.toggle(&quot;compact-radar&quot;,!!host||!!m.enabled);scheduleFit();return}
+        if(m.type===&quot;mf:compression&quot;&amp;&amp;m.states&amp;&amp;typeof m.states===&quot;object&quot;){qa23SonarRevision++;sonarStates.clear();sonarAsOf=typeof m.asOfDay===&quot;string&quot;?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&amp;&amp;Number.isInteger(c.level)&amp;&amp;c.level&gt;=0&amp;&amp;c.level&lt;=4&amp;&amp;typeof c.label===&quot;string&quot;)sonarStates.set(symbol,c)}if(view===&quot;Orbit&quot;){for(const b of $(&quot;stage&quot;).querySelectorAll(&quot;.bubble&quot;)){const a=data.find(a=&gt;a.n===b.dataset.asset);if(a){applySonarVisual(b,a);if(symmetricStyle===&quot;tendrils&quot;)applyPerformanceCorona(b,a)}}}showDetail();return}
+        if (m.type === &quot;mf:onchain&quot; &amp;&amp; m.rows &amp;&amp; typeof m.rows === &quot;object&quot;) {
+          onchain = m.rows;
+          showDetail();
+        } else if (m.type === &quot;mf:selected&quot; &amp;&amp; data.some((a) =&gt; a.n === m.symbol)) {
+          if (selected === m.symbol) return;
+          selected = m.symbol;
+          syncSpectrumSelection();
+          for (const b of document.querySelectorAll(&quot;.bubble&quot;)) {
+            b.classList.toggle(&quot;selected&quot;, b.dataset.asset === selected);
+            b.setAttribute(&quot;aria-pressed&quot;, String(b.dataset.asset === selected));
+          }
+          showDetail();
+        }
+      });
+
+      if (host) {
+        // Measure the content, not the document: the document is at least as tall as the frame, so it never shrinks.
+        const main = document.querySelector(&quot;main&quot;);
+        new ResizeObserver(() =&gt; post({ type: &quot;mf:height&quot;, h: Math.ceil(main.getBoundingClientRect().bottom + window.scrollY) + 2 })).observe(main);
+        post({ type: &quot;mf:ready&quot; });
+        requestAnimationFrame(()=&gt;requestAnimationFrame(()=&gt;post({type:&quot;mf:painted&quot;})));
+      }
+    })();
+  &lt;/script&gt;
+&lt;script&gt;
+(function(){
+ let enabled=false;try{enabled=new URLSearchParams(window.location.search).get(&quot;fps&quot;)===&quot;1&quot;||(window.parent!==window&amp;&amp;new URLSearchParams(window.parent.location.search).get(&quot;fps&quot;)===&quot;1&quot;);}catch{}
+ if(!enabled)return;
+ const run=()=&gt;{
+  const el=document.createElement(&quot;div&quot;);el.setAttribute(&quot;role&quot;,&quot;status&quot;);el.style.cssText=&quot;position:fixed;right:6px;bottom:6px;z-index:9999;pointer-events:none;background:#08111e;color:#c4f9ff;border:1px solid #378ba0;border-radius:5px;font:11px system-ui;padding:5px 8px;max-width:90vw&quot;;
+  el.textContent=&quot;Frame pacing: sampling…&quot;;document.body.append(el);
+  const times=[];let start=null,last=null;
+  function tick(t){if(document.hidden){el.textContent=&quot;FPS test interrupted — reload with tab visible&quot;;return;}if(start===null)start=t;if(t-start&gt;1000&amp;&amp;last!==null)times.push(t-last);last=t;if(t-start&lt;8000){requestAnimationFrame(tick);return;}if(times.length&lt;2){el.textContent=&quot;Frame pacing unavailable&quot;;return;}const sorted=times.slice().sort((a,b)=&gt;a-b),mean=times.reduce((a,b)=&gt;a+b,0)/times.length,p95=sorted[Math.floor(.95*(sorted.length-1))],slow=times.filter(t=&gt;t&gt;33.4).length;el.textContent=&quot;rAF &quot;+(1000/mean).toFixed(0)+&quot; fps · p95 &quot;+p95.toFixed(1)+&quot; ms · &quot;+Math.round(slow/times.length*100)+&quot;% &gt;33ms&quot;;}
+  requestAnimationFrame(tick);
+ };if(document.readyState===&quot;complete&quot;)setTimeout(run,3500);else window.addEventListener(&quot;load&quot;,()=&gt;setTimeout(run,3500),{once:true});
+})();
+&lt;/script&gt;&lt;/html&gt;
+" title="Discovery Radar: Orbit and Spectrum views of the Solana ecosystem against SOL"></iframe>
+<!-- QA49: early observer handles frame discovery without a parser-blocking script. -->
 <div class="legacyLenses" hidden><div class="categoryTabs" role="group" aria-label="Radar category"><button data-category="relative" aria-pressed="true">Unusual<br>Behavior</button><button data-category="performance" aria-pressed="false">Performance<br>vs SOL</button><button data-category="volatility" aria-pressed="false">Volatility</button><button data-category="onchain" aria-pressed="false">Onchain<br>Activity</button></div>
 <div class="radarScroll">
 <section id="relativePanel"><div class="radarAxis"><span>Token</span><span>Score</span><span>Magnitude</span></div><div id="radar"><p class="radarEmpty">Scanning the Solana ecosystem…</p></div></section>
@@ -318,18 +325,21 @@ body.prototype-ui[data-view="chartSection"] #chartToolsPanel strong{color:#20ff0
 <section class="panel chartPanel" id="chartSection" aria-labelledby="chartSectionTitle" hidden>
 <div class="chartTopbar"><h2 class="chartTitle" id="chartSectionTitle"><svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><path d="M2 15h4v9H2Zm6-5h4v14H8Zm6-5h4v19h-4Zm6-4h4v23h-4Z"/></svg>Chart Labs</h2><div class="chartAssetPicker"><img id="chartAssetLogo" alt="" hidden><select id="assetSelect" aria-label="Select asset"></select></div>
 <div class="timeframePills" role="group" aria-label="Candle timeframe"><button data-timeframe="1d" aria-pressed="true">1D</button><button data-timeframe="4h" aria-pressed="false">4H</button><button data-timeframe="1h" aria-pressed="false">1H</button></div>
-<select id="timeframe" aria-label="Candle timeframe" hidden><option value="1d" selected>1 day</option><option value="4h">4 hours</option><option value="1h">1 hour</option></select><button id="chartAspectToggle" type="button" aria-label="Toggle 16:9 chart aspect ratio" aria-pressed="false" title="Toggle 16:9 chart">16:9</button><button id="immersiveChart" type="button" aria-label="Immersive chart" aria-pressed="false" title="Immersive chart"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="resetChart" aria-label="Reset chart view" title="Reset chart view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9a8 8 0 1 1 1 9M4 3v6h6"/></svg></button><details id="navPreferences"><summary aria-label="Navigation settings" title="Navigation settings">⚙</summary><div><div class="navPreferencesHead"><span>Navigation settings</span><button type="button" id="closeNavPreferences" aria-label="Close navigation settings" title="Close navigation settings">×</button></div><label>Navigation <select id="navigationMode" aria-label="Navigation mode" title="Navigation mode"><option value="touch">Touch</option><option value="joystick">Joystick</option><option value="desktop">Desktop</option></select></label><button type="button" id="turboNav" aria-pressed="true">⚡ Turbo</button><label><input id="invertPan" type="checkbox"> Reverse horizontal</label><label><input id="invertZoom" type="checkbox"> Reverse vertical</label></div></details></div>
+<select id="timeframe" aria-label="Candle timeframe" hidden><option value="1d" selected>1 day</option><option value="4h">4 hours</option><option value="1h">1 hour</option></select><button id="chartAspectToggle" type="button" aria-label="Toggle 16:9 chart aspect ratio" aria-pressed="false" title="Toggle 16:9 chart">16:9</button><button id="immersiveChart" type="button" aria-label="Immersive chart" aria-pressed="false" title="Immersive chart"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><button id="resetChart" aria-label="Reset chart view" title="Reset chart view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9a8 8 0 1 1 1 9M4 3v6h6"/></svg></button><details id="navPreferences"><summary aria-label="Navigation settings" title="Navigation settings">⚙</summary><div><div class="navPreferencesHead"><span>Navigation settings</span><button type="button" id="closeNavPreferences" aria-label="Close navigation settings" title="Close navigation settings">×</button></div><label>Navigation <select id="navigationMode" aria-label="Navigation mode" title="Navigation mode"><option value="touch">Touch</option><option value="joystick">Joystick</option><option value="tilt">Tilt</option><option value="desktop">Desktop</option></select></label><button type="button" id="turboNav" aria-pressed="true">⚡ Turbo</button><label><input id="invertPan" type="checkbox"> Reverse horizontal</label><label><input id="invertZoom" type="checkbox"> Reverse vertical</label><button type="button" id="qa89Recenter">Recenter tilt</button><label class="qa67JoyPreference">Joystick vibration <select id="joyHapticMode" aria-label="Joystick vibration"><option value="rumble">Progressive rumble</option><option value="training">Strong training</option><option value="light">Light training</option><option value="contact">Touch only</option><option value="off">Off</option></select></label></div></details></div>
 <button id="exitImmersive" type="button" hidden aria-label="Exit immersive chart">Exit ⛶</button><div class="chartWorkspace">
 <div class="chartToolbar" role="group" aria-label="Chart tools">
-<button id="chartCrosshair" class="chartTool" type="button" aria-label="Joystick" title="Invisible joystick navigation" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v7h4v-7" stroke="#b9dae8" stroke-width="1.6"/><path d="M4 17l3-3h10l3 3v5H4z" fill="#192c40" stroke="#709eb1"/><circle cx="12" cy="6" r="4.7" fill="#cf214e" stroke="#ff8aa4"/><circle cx="10.7" cy="4.8" r="1.3" fill="#ffd0d9" stroke="none"/></svg><span class="toolLabel">Joystick</span></button>
+<button id="chartCrosshair" class="chartTool" type="button" aria-label="Joystick" title="Invisible joystick navigation" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10v7h4v-7" stroke="#b9dae8" stroke-width="1.6"/><path d="M4 17l3-3h10l3 3v5H4z" fill="#192c40" stroke="#709eb1"/><circle cx="12" cy="6" r="4.7" fill="#9275ff" stroke="#55e6fa"/><circle cx="10.7" cy="4.8" r="1.3" fill="#e8fdff" stroke="none"/></svg><span class="toolLabel">Joystick</span></button>
+<button id="chartTilt" class="chartTool" type="button" aria-label="Tilt to navigate" title="Tilt to navigate" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(17 12 12)"><rect x="8" y="3" width="8" height="18" rx="1.7"/><path d="M11 5h2"/></g><path d="M3 13a9 9 0 0 1 3-7m-3 3 3-3 1 4M21 11a9 9 0 0 1-3 7m3-3-3 3-1-4"/></svg><span class="toolLabel">Tilt</span></button>
 <button id="chartPinch" class="chartTool" type="button" aria-label="Pinch to zoom" title="Pinch to zoom or use the mouse wheel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6m10 10-6-6M15 4h5v5M4 15v5h5M20 4l-6 6M4 20l6-6"/></svg><span class="toolLabel">Pinch</span></button><button id="chartIndicators" class="chartTool" type="button" aria-label="Indicators" title="Indicators" aria-expanded="false" aria-controls="chartToolsPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="#111c2d"/><circle cx="16" cy="12" r="2" fill="#111c2d"/><circle cx="10" cy="18" r="2" fill="#111c2d"/></svg><span class="toolLabel">Indicators</span></button>
 <button id="chartTrendline" class="chartTool" type="button" aria-label="Trend Line" title="Trend Line — select two points" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 18 14-12"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/></svg><span class="toolLabel">Trend Line</span></button>
 <button id="chartMeasure" class="chartTool" type="button" aria-label="Measure" title="Measure — price change and time between two points" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21Zm4-4 3 3m0-6 2 2m1-5 3 3"/></svg><span class="toolLabel">Measure</span></button>
+
 </div>
+
 <div id="chartToolsPanel" role="dialog" aria-modal="false" aria-labelledby="chartToolsHeading" hidden><div class="topline"><strong id="chartToolsHeading">Indicators</strong><button id="closeChartIndicators" type="button" aria-label="Close indicators">×</button></div><div class="indicatorControls">
 <label class="indicatorChoice"><input id="sonarToggle" type="checkbox" aria-pressed="false">SOL Compression Sonar</label>
 <label class="indicatorChoice"><input id="toggleVolume" type="checkbox" aria-controls="chartVolume">Volume</label>
-<label class="indicatorChoice"><input id="audioScrubToggle" type="checkbox">Audio scrubbing (experimental)</label><div class="indicatorChoice"><button id="scrubPrev" type="button">◀ Event</button> <button id="scrubNext" type="button">Event ▶</button><small id="scrubStatus" role="status">Compression, breakouts, volume shocks</small></div><label class="indicatorChoice"><input id="toggleOverview" type="checkbox" aria-controls="microHistory">Minimap / overview chart</label>
+<label class="indicatorChoice"><input id="audioScrubToggle" type="checkbox">Audio scrubbing (experimental)</label><div class="indicatorChoice"><button id="scrubPrev" type="button">‹ Event</button> <button id="scrubNext" type="button">Event ›︎</button><small id="scrubStatus" role="status">Compression, breakouts, volume shocks</small></div><label class="indicatorChoice"><input id="toggleOverview" type="checkbox" aria-controls="microHistory">Minimap / overview chart</label>
 </div><p>Turn on the SOL Compression Sonar to see it on the chart. The sonar panel under the chart plays its replay.</p></div>
 <div class="chartCanvas"><div class="chartShell"><div id="startOverlay" hidden><button id="startScan"><strong>Scan &amp; listen</strong><small>Discover markets · Listen to Slushy Radio</small></button></div><div id="chartMessage" role="status"><strong>Loading chart</strong><p>Getting candle history…</p></div><div id="chartRatioStage"><div id="chartFitGroup"><div id="chartTouch"><svg id="chart" class="chart" role="img" aria-label="Historical candlestick chart" viewBox="0 0 760 250" preserveAspectRatio="xMidYMid meet"></svg><div id="joystick" hidden aria-hidden="true"><span>↑</span><span>←</span><span>→</span><span>↓</span><i id="stick"></i></div></div><svg id="chartVolume" role="img" aria-label="Trading volume under the chart" hidden></svg><div id="microHistory" aria-label="Synchronized overview chart and joystick"><div id="microHistoryLabel" aria-live="off">Loading history…</div><svg id="microHistoryMap" role="slider" tabindex="0" aria-label="Full loaded candle history. Tap to jump, drag to pan, pinch to zoom the main chart." aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" viewBox="0 0 300 32"></svg></div></div></div></div><svg id="volChart" role="img" aria-label="Historical volatility histogram" hidden></svg><div id="volatilityReading" hidden></div><section id="sonarPanel" aria-labelledby="sonarHeading" hidden><div class="sonarTop"><strong id="sonarHeading">SOL Compression Sonar</strong><p id="sonarReading" role="status"></p></div><div class="sonarHead"><strong id="sonarTitle">Sonar</strong><div id="sonarTimings"></div></div><canvas id="sonarWave" role="img" aria-label="Sonar for this candle"></canvas><div class="sonarControls"><button id="sonarPlay" type="button" disabled>Listen replay</button><button id="sonarRestore" type="button" hidden>Restore sound</button><label><input id="sonarMute" type="checkbox"> Mute</label><label title="Builds faster after release and slows briefly when price crosses the tracking line"><input id="sonarPersistence" type="checkbox" checked> Persistence sound</label></div><details class="sonarAbout"><summary>About Sonar V14</summary><small>Sound design by Slushy: SOL Compression Sonar V14. The replay plays the last 60 candles, one every 0.52 seconds. Sound starts only when you press Listen replay.</small></details></section><div id="indicatorReading" role="status"></div></div>
 
@@ -343,7 +353,7 @@ body.prototype-ui[data-view="chartSection"] #chartToolsPanel strong{color:#20ff0
 <div class="radioTransport"><button id="dockPrev" aria-label="Previous briefing" title="Previous briefing"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h3v16H4Zm16 0L8 12l12 8Z"/></svg></button><button id="dockPlay" aria-label="Play Slushy Radio" title="Play Slushy Radio"><svg class="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 3 15 9-15 9Z"/></svg><svg class="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M5 3h5v18H5Zm9 0h5v18h-5Z"/></svg></button><button id="dockNext" aria-label="Next briefing" title="Next briefing"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 4h3v16h-3ZM4 4l12 8-12 8Z"/></svg></button><button id="dockMute" aria-label="Mute radio" title="Mute radio" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Zm13-1a7 7 0 0 1 0 8m3-12a12 12 0 0 1 0 16"/></svg></button></div>
 <div class="dockProgress"><input id="progress" type="range" min="0" max="1" step="0.001" value="0" disabled aria-label="Briefing playback position"><small id="elapsed">Ready</small></div><p id="playing" role="status">Ready</p><strong id="dockAsset" hidden>SOL</strong><button id="dockPause" hidden>Pause</button><button id="dockStop" hidden>Stop</button>
 </section>
-<section id="radioDesk" hidden><div id="hifi" hidden><h2>SLUSHY <span>RADIO</span></h2><div class="hifiMeters"><div class="hifiMeter"><svg id="hifiMeterA" viewBox="0 0 180 76" aria-hidden="true"></svg></div><div class="hifiMeter violet"><svg id="hifiMeterB" viewBox="0 0 180 76" aria-hidden="true"></svg></div></div><div class="hifiDisplay"><div class="hifiLogo"><img id="hifiLogo" alt="" hidden><span id="hifiFallback">SOL</span></div><div><div id="hifiName">Solana</div><svg id="hifiWave" viewBox="0 0 240 24" preserveAspectRatio="none" aria-hidden="true"><path id="hifiWavePath" stroke="currentColor" stroke-width="1.4" fill="none" d="M0 12H240"/></svg></div><span id="hifiSymbol">SOL</span></div><div class="hifiControls"><div class="hifiTransport"><input id="hifiSeek" type="range" min="0" max="1" step=".001" value="0" aria-label="Playback position" disabled><div id="hifiTime" role="status">Ready</div><div class="hifiKeys"><button id="hifiPrev" type="button" aria-label="Previous station">◀◀</button><button id="hifiPlay" type="button" aria-label="Play">▶</button><button id="hifiNext" type="button" aria-label="Next station">▶▶</button></div><div class="hifiVolumeRow"><button id="hifiMute" type="button" aria-label="Mute" aria-pressed="false">◖))</button><input id="hifiVolume" type="range" min="0" max="100" value="88" aria-label="Radio volume"></div></div><div class="hifiDialWrap"><button id="hifiDial" type="button" role="slider" aria-label="Radio volume dial" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88"><span id="hifiPointer"></span></button><small>VOLUME</small></div></div><div id="hifiStations" role="group" aria-label="Radio stations"></div></div><label class="radioStationPicker" for="radioAssetSelect"><span>Cryptocurrency</span><select id="radioAssetSelect" aria-label="Choose cryptocurrency to listen to"></select></label><div class="eyebrow" hidden>Slushy Radio</div><strong id="radioTitle" hidden>Market briefing</strong><div id="recorded" hidden></div><audio id="authentic" preload="none"></audio><details><summary>Transcript &amp; source details</summary><p id="brief"></p><div id="dialogue"></div></details><details><summary>Radio settings</summary><label>Audio source <select id="source"><option value="recorded">Recorded presenters</option><option value="device">Current snapshot · device voices</option></select></label><div class="options"><label><input type="checkbox" id="autoTune" checked> Play on asset change</label><label><input type="checkbox" id="continuous"> Continuous radio</label><select id="order" aria-label="Discovery order"><option value="sequence">Ecosystem order</option><option value="relative">Most unusual first</option></select><label><input type="checkbox" id="tones"> Tuning sound</label></div><small>Recorded briefings are dated snapshots.</small></details><div hidden><button id="listen">Listen</button><button id="pause">Pause</button><button id="stop">Stop</button></div></section>
+<section id="radioDesk" hidden><div id="hifi" hidden><h2>SLUSHY <span>RADIO</span></h2><div class="hifiMeters"><div class="hifiMeter"><svg id="hifiMeterA" viewBox="0 0 180 76" aria-hidden="true"></svg></div><div class="hifiMeter violet"><svg id="hifiMeterB" viewBox="0 0 180 76" aria-hidden="true"></svg></div></div><div class="hifiDisplay"><div class="hifiLogo"><img id="hifiLogo" alt="" hidden><span id="hifiFallback">SOL</span></div><div><div id="hifiName">Solana</div><svg id="hifiWave" viewBox="0 0 240 24" preserveAspectRatio="none" aria-hidden="true"><path id="hifiWavePath" stroke="currentColor" stroke-width="1.4" fill="none" d="M0 12H240"/></svg></div><span id="hifiSymbol">SOL</span></div><div class="hifiControls"><div class="hifiTransport"><input id="hifiSeek" type="range" min="0" max="1" step=".001" value="0" aria-label="Playback position" disabled><div id="hifiTime" role="status">Ready</div><div class="hifiKeys"><button id="hifiPrev" type="button" aria-label="Previous station"><svg class="mfTransportIcon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 5h2v14H5zm14 0L8 12l11 7z"/></svg></button><button id="hifiPlay" type="button" aria-label="Play"><svg class="mfTransportIcon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path class="mfPlayGlyph" d="M7 4l14 8-14 8z"/><path class="mfPauseGlyph" d="M6 4h5v16H6zm8 0h5v16h-5z"/></svg></button><button id="hifiNext" type="button" aria-label="Next station"><svg class="mfTransportIcon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17 5h2v14h-2zM5 5l11 7-11 7z"/></svg></button></div><div class="hifiVolumeRow"><button id="hifiMute" type="button" aria-label="Mute" aria-pressed="false">◖))</button><input id="hifiVolume" type="range" min="0" max="100" value="88" aria-label="Radio volume"></div></div><div class="hifiDialWrap"><button id="hifiDial" type="button" role="slider" aria-label="Radio volume dial" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88"><span id="hifiPointer"></span></button><small>VOLUME</small></div></div><div id="hifiStations" role="group" aria-label="Radio stations"></div></div><label class="radioStationPicker" for="radioAssetSelect"><span>Cryptocurrency</span><select id="radioAssetSelect" aria-label="Choose cryptocurrency to listen to"></select></label><div class="eyebrow" hidden>Slushy Radio</div><strong id="radioTitle" hidden>Market briefing</strong><div id="recorded" hidden></div><audio id="authentic" preload="none"></audio><details><summary>Transcript &amp; source details</summary><p id="brief"></p><div id="dialogue"></div></details><details><summary>Radio settings</summary><label>Audio source <select id="source"><option value="recorded">Recorded presenters</option><option value="device">Current snapshot · device voices</option></select></label><div class="options"><label><input type="checkbox" id="autoTune" checked> Play on asset change</label><label><input type="checkbox" id="continuous"> Continuous radio</label><select id="order" aria-label="Discovery order"><option value="sequence">Ecosystem order</option><option value="relative">Most unusual first</option></select><label><input type="checkbox" id="tones"> Tuning sound</label></div><small>Recorded briefings are dated snapshots.</small></details><div hidden><button id="listen">Listen</button><button id="pause">Pause</button><button id="stop">Stop</button></div></section>
 <footer>Market data provided by <a href="https://www.coingecko.com/?utm_source=market-frequencies&amp;utm_medium=referral">CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=market-frequencies&amp;utm_medium=referral">GeckoTerminal</a>. USD. Educational prototype. Market and chart snapshots may differ in time.</footer>
 </main>
 <button type="button" id="radioRetry" hidden></button>
@@ -353,13 +363,13 @@ body.prototype-ui[data-view="chartSection"] #chartToolsPanel strong{color:#20ff0
 body.prototype-ui #radioDesk .radioStationPicker{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px;color:#b9d9b8;font-size:13px;font-weight:600}
 body.prototype-ui #radioAssetSelect{flex:1 1 180px;min-width:0;width:100%;min-height:44px;max-width:100%;font-size:16px;color:#80ff00;background:#081109;border:1px solid #397628;touch-action:manipulation}
 </style>
-<script defer src="navigation-v25.js"></script>
-<script defer src="/radio-player.js"></script><script defer fetchpriority="low" src="/sonar-v14.js"></script><script defer src="/qa09-core.js"></script>
 
 
-<script defer fetchpriority="low" src="volume-aftershock.js"></script><script defer fetchpriority="low" src="chart-volume.js"></script>
-<script defer src="radar-frame.js"></script>
-<script defer src="prototype-ui.js"></script>
-<script defer fetchpriority="low" src="/qa09-controls.js"></script><div id="floatingJoy" hidden aria-hidden="true"><svg viewBox="-95 -95 190 190"><defs><radialGradient id="joyGlass"><stop stop-color="#dfb8ff" stop-opacity=".22"/><stop offset=".8" stop-color="#9945ff" stop-opacity=".10"/><stop offset="1" stop-color="#9945ff" stop-opacity=".02"/></radialGradient><radialGradient id="joyKnob" cx=".35" cy=".25"><stop stop-color="#ffb3cf"/><stop offset=".45" stop-color="#d84279"/><stop offset="1" stop-color="#762252"/></radialGradient></defs><ellipse rx="90" ry="75" fill="url(#joyGlass)" stroke="#b58be8" stroke-opacity=".35" stroke-width="1"/><ellipse rx="45" ry="37.5" fill="none" stroke="#c5a8fa" stroke-opacity=".22" stroke-dasharray="2 5"/><path d="M-90 0H90M0 -75V75" stroke="#d4b7ff" stroke-opacity=".18" stroke-dasharray="3 6"/><circle r="5" fill="none" stroke="#f5d6ff" stroke-opacity=".7"/><ellipse id="joyHalo" rx="90" ry="75" fill="none" stroke="#cf75ff" stroke-width="2" opacity=".1"/><line id="joyVector" x1="0" y1="0" x2="0" y2="0" stroke="#f29dcb" stroke-width="2" stroke-opacity=".65"/><g id="joyPuck"><circle r="13" fill="url(#joyKnob)" fill-opacity=".7" stroke="#ffc8e0" stroke-opacity=".8"/><circle r="7" fill="none" stroke="#ffe3ef" stroke-opacity=".45"/></g></svg></div><script defer src="chart-scrub.js"></script><script defer src="chart-scrub-ui.js"></script>
-<script defer src="/qa09-radio.js"></script>
-<style id="hifiV41" data-mf-panel-style="27"></style><style id="plasmaV42" data-mf-panel-style="28"></style><style id="brilliantPlasmaV43" data-mf-panel-style="29"></style></body></html>
+
+
+
+
+
+<div id="floatingJoy" hidden aria-hidden="true"><svg viewBox="-108 -108 216 216"><defs><radialGradient id="joyGlass"><stop stop-color="#102c40" stop-opacity=".78"/><stop offset=".72" stop-color="#3b1755" stop-opacity=".68"/><stop offset="1" stop-color="#100b20" stop-opacity=".78"/></radialGradient></defs><ellipse rx="90" ry="75" fill="url(#joyGlass)" stroke="#a77bff" stroke-width="1.6"/><g fill="none" stroke="#42dff4" stroke-width="1.1" stroke-opacity=".48"><ellipse rx="67.5" ry="56.25"/><ellipse rx="45" ry="37.5"/><ellipse rx="22.5" ry="18.75"/></g><ellipse id="joyHalo" rx="90" ry="75" fill="none" stroke="#c1a3ff" stroke-width="2" opacity=".1"/><line id="joyVector" x1="0" y1="0" x2="0" y2="0" stroke="#43e3f6" stroke-width="2.7" stroke-linecap="round"/><g id="joyPuck"><circle r="14" fill="#43e3f6"/><circle r="8.2" fill="#e8fdff"/></g></svg></div>
+
+<style id="hifiV41" data-mf-panel-style="27"></style><style id="plasmaV42" data-mf-panel-style="28"></style><style id="brilliantPlasmaV43" data-mf-panel-style="29"></style><script defer fetchpriority="low" src="/qa91-parent.js"></script></body></html>
