@@ -2754,7 +2754,8 @@ window.mfLaserEyeChart=Object.freeze({
     if(laserSteeredData!==current){endGesture();window.microHistory?.cancelNavigation?.();laserSteeredData=current}
     const n=current.candles.length,center=n-viewOffset-viewCount/2,count=clampNav(viewCount*Math.exp(-y*dt*1.0),Math.min(8,n),n);
     const nextCenter=center+x*dt*Math.max(4,count*.85);
-    const w=window.ChartNavigation.fluidWindow(n-nextCenter-count/2,count,n);
+    // AI gaze only: bound blank space to one quarter of the viewport.
+    const w=window.ChartNavigation.fluidWindow(Math.max(-count*.25,n-nextCenter-count/2),count,n);
     if(Math.abs(w.count-viewCount)<1e-6&&Math.abs(w.offset-viewOffset)<1e-6)return false;
     viewCount=w.count;viewOffset=w.offset;manualView=true;draw(current,true);return true;
   },

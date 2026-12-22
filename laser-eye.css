@@ -47,3 +47,16 @@ html body.prototype-ui[data-view] #chartSection #leHud button[data-zone=left]{le
 html body.prototype-ui[data-view] #chartSection #leHud button[data-zone=right]{right:4px!important;left:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
 html body.prototype-ui[data-view] #chartSection #leHud button[data-zone=in]{top:4px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
 html body.prototype-ui[data-view] #chartSection #leHud button[data-zone=out]{bottom:4px!important;top:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+#zeClose{min-width:44px}
+#zeVideo{display:block;width:94px;height:72px;object-fit:cover;transform:scaleX(-1);border-radius:10px;background:#000}
+#zeStatus{color:#67e6e7;font-weight:700;font-size:14px}
+#zeMetrics{font:12px/1.4 system-ui;color:#b7dcdf;white-space:pre-line}
+#leDialog .zeMode{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid #295d69;border-radius:10px;background:#0a1a24}
+#leDialog .zeMode strong{color:#9cfff2;font-size:14px}
+#leDialog .zeMode small{color:#b7d3dd;font-size:11px}
+#leDialog input[type=checkbox]{width:22px;height:22px}
+#leDialog .zeAdvanced{border-top:1px solid #31525b;border-bottom:1px solid #31525b;padding:10px 0;color:#b7d3dd}
+#leDialog .zeAdvanced summary{cursor:pointer;font-weight:600;color:#acf7ee}
+html body.prototype-ui[data-view] #chartSection #leHud:not(.leSystem) button.leZone{width:clamp(35px,12%,54px)!important;height:28px!important;font-size:18px;opacity:.65}
+html body.prototype-ui[data-view] #chartSection #leHud:not(.leSystem) button.leZone small{display:none}
+html body.prototype-ui[data-view] #chartSection #leHud:not(.leSystem) button.leZone.active{opacity:1}
