@@ -3,7 +3,7 @@
  * x positions, so it follows pan, zoom, joystick and timeframe changes.
  *
  * Data: /api/candles `volumes` (CoinGecko market_chart total_volumes, USD, see lib/volume.mjs).
- * - 1D: volume of each UTC day, drawn as bars (cyan up day, magenta down day), or, if chosen under
+ * - 1D: volume of each UTC day, drawn as bars (cyan to violet by visible volume, brighter caps on up days), or, if chosen under
  *   Indicators, as Slushy's Volume Aftershock (Neon Plasma Towers, see volume-aftershock.js).
  * - 4H and 1H: CoinGecko has no volume per candle, so the pane shows the rolling 24 hour volume at
  *   each candle close as a line, and its label says so. Volume Aftershock is daily only.
@@ -96,8 +96,8 @@
     colors.forEach(([offset, color]) => add('stop', { offset, 'stop-color': color }, undefined, grad));
   }
 
-  // Neon Plasma Towers: raw towers on their own scale, a dashed guide at 0.5, bright green above it
-  // and muted green at or below it, and the pale green intensity curve on a separate 0 to 1 scale.
+  // Solana plasma towers: raw towers on their own scale, a dashed guide at 0.5, bright violet above it
+  // and muted cyan at or below it, with an icy intensity curve on a separate 0 to 1 scale.
   function drawAftershock(list, g, W, H, sx, right, step) {
     const { raw, smooth, level } = aftershockFor(list);
     const towers = raw.slice(g.start, g.end), curve = smooth.slice(g.start, g.end), levels = level.slice(g.start, g.end);
@@ -107,15 +107,15 @@
     const x = i => (g.left??8) * sx + step * (i + 0.5);
     const y = (v, scale) => base - h * Math.min(1, v / scale);
     const defs = add('defs', {});
-    gradient(defs, 'plasmaActive', [['0%', '#073807'], ['65%', '#20e600'], ['100%', '#20ff00']]);
-    gradient(defs, 'plasmaQuiet', [['0%', '#061506'], ['65%', '#16471a'], ['100%', '#318a23']]);
+    gradient(defs, 'plasmaActive', [['0%', '#201444'], ['65%', '#8064f2'], ['100%', '#a68aff']]);
+    gradient(defs, 'plasmaQuiet', [['0%', '#081d2b'], ['65%', '#21607b'], ['100%', '#52bdd8']]);
     add('line', { x1: 8 * sx, x2: right, y1: y(A.THRESHOLD, max), y2: y(A.THRESHOLD, max), stroke: '#536474', 'stroke-dasharray': '3 3' });
     towers.forEach((v, i) => {
       if (v === null) return;
       const yy = y(v, max), hh = Math.max(0, base - yy), w = Math.max(0.5, step * 0.52), cx = x(i), active = v > A.THRESHOLD;
-      if (active && hh > 0) add('rect', { x: cx - w * 0.8, y: yy, width: w * 1.6, height: hh, rx: Math.min(3, w * 0.8), fill: '#20ff00', opacity: 0.16 });
+      if (active && hh > 0) add('rect', { x: cx - w * 0.8, y: yy, width: w * 1.6, height: hh, rx: Math.min(3, w * 0.8), fill: '#a68aff', opacity: 0.16 });
       add('rect', { x: cx - w / 2, y: yy, width: w, height: hh, rx: Math.min(3, w / 2, hh / 2), fill: active ? 'url(#plasmaActive)' : 'url(#plasmaQuiet)', 'data-aftershock-raw': v.toFixed(6) });
-      if (hh > 1) add('ellipse', { cx, cy: yy + Math.min(1, hh / 2), rx: w / 2, ry: Math.min(1.6, hh / 2), fill: active ? '#caffb7' : '#318a23', opacity: active ? 1 : 0.65 });
+      if (hh > 1) add('ellipse', { cx, cy: yy + Math.min(1, hh / 2), rx: w / 2, ry: Math.min(1.6, hh / 2), fill: active ? '#d9f5ff' : '#52bdd8', opacity: active ? 1 : 0.65 });
     });
     let path = '', prev = false;
     curve.forEach((v, i) => {
@@ -123,23 +123,23 @@
       path += (prev ? ' L' : ' M') + x(i) + ' ' + y(v, 1);
       prev = true;
     });
-    if (path) add('path', { d: path.trim(), fill: 'none', stroke: '#caffb7', 'stroke-width': 1.5 });
-    if (!compactPane) add('text', { x: right + 4, y: top + 2, fill: '#b7df98', 'font-size': 10 }, max.toFixed(1));
+    if (path) add('path', { d: path.trim(), fill: 'none', stroke: '#d9f5ff', 'stroke-width': 1.5 });
+    if (!compactPane) add('text', { x: right + 4, y: top + 2, fill: '#c2e7f6', 'font-size': 10 }, max.toFixed(1));
     const label = 'Volume Aftershock · daily · CoinGecko';
-    const heading = add('text', { x: 8 * sx, y: 12, fill: '#b7df98', 'font-size': 11 }, compactPane ? 'Volume Aftershock' : label);
+    const heading = add('text', { x: 8 * sx, y: 12, fill: '#c2e7f6', 'font-size': 11 }, compactPane ? 'Volume Aftershock' : label);
     const last = towers.length ? towers[towers.length - 1] : null, lastLevel = levels.length ? levels[levels.length - 1] : null;
     let reading = 'Warming up or unavailable';
     if (last !== null) {
       reading = last.toFixed(2) + ' · ' + (last > A.THRESHOLD ? 'Active' : 'Quiet') + ' · intensity ' + lastLevel + '/15';
       const edge = compactPane ? W - 4 : right;
-      const value = add('text', { x: edge, y: 12, fill: '#caffb7', 'font-size': 11, 'text-anchor': 'end' }, last.toFixed(2) + ' · ' + lastLevel + '/15');
+      const value = add('text', { x: edge, y: 12, fill: '#d9f5ff', 'font-size': 11, 'text-anchor': 'end' }, last.toFixed(2) + ' · ' + lastLevel + '/15');
       if (compactPane && heading.getComputedTextLength() + value.getComputedTextLength() + 20 > W) {
         heading.textContent = 'Aftershock';
         if (heading.getComputedTextLength() + value.getComputedTextLength() + 20 > W) value.textContent = lastLevel + '/15';
       }
     }
     if (compactPane && W < 120) heading.textContent = 'VA';
-    add('title', {}, 'Volume Aftershock: each tower is how far daily volume rose above its 30 day average, fading over the next 12 days. Bright green towers are above the dashed 0.5 line. The pale green line is the smoothed intensity, from 1 to 15. Data by CoinGecko.');
+    add('title', {}, 'Volume Aftershock: each tower is how far daily volume rose above its 30 day average, fading over the next 12 days. Bright violet towers are above the dashed 0.5 line; cyan towers are quiet. The icy cyan line is the smoothed intensity, from 1 to 15. Data by CoinGecko.');
     root.setAttribute('aria-label', label + ', latest ' + reading);
   }
 
@@ -159,7 +159,7 @@
     const list = Array.isArray(d.volumes) && d.volumes.length === d.candles.length ? d.volumes : null;
     add('line', { x1: 8 * sx, x2: right, y1: H - 0.5, y2: H - 0.5, stroke: '#344252' });
     if (!list) {
-      add('text', { x: 8 * sx, y: 12, fill: '#b7df98', 'font-size': 10 }, 'Volume unavailable for this chart');
+      add('text', { x: 8 * sx, y: 12, fill: '#c2e7f6', 'font-size': 10 }, 'Volume unavailable for this chart');
       root.setAttribute('aria-label', 'Trading volume unavailable');
       return;
     }
@@ -170,18 +170,25 @@
     if (max > 0) {
       if (daily) {
         const defs=add('defs',{});
-        for(const [id,colors] of [['liquidUp',['#082707','#20ff00']],['liquidDown',['#041404','#258a1b']]]){
-          const grad=document.createElementNS(NS,'linearGradient');grad.id=id;grad.setAttribute('x1','0%');grad.setAttribute('x2','0%');grad.setAttribute('y1','100%');grad.setAttribute('y2','0%');
-          colors.forEach((c,i)=>{const stop=document.createElementNS(NS,'stop');stop.setAttribute('offset',i?'100%':'0%');stop.setAttribute('stop-color',c);grad.append(stop)});defs.append(grad);
+        // Three reusable paints: no per-bar gradients or extra SVG nodes.
+        const paints = [
+          ['liquidLow', '#092535', '#49badb', '#8ee4f4'],
+          ['liquidMid', '#172747', '#7296ee', '#b6ceff'],
+          ['liquidHigh', '#261547', '#a28aff', '#dfceff']
+        ];
+        for (const [id, baseColor, tipColor] of paints) {
+          gradient(defs, id, [['0%', baseColor], ['100%', tipColor]]);
         }
         seen.forEach((v, i) => {
           if (!Number.isFinite(v)) return;
           const c = d.candles[g.start + i];
           const up = c[4] >= c[1];
+          const ratio = v / max;
+          const paint = paints[ratio > 2/3 ? 2 : ratio > 1/3 ? 1 : 0];
           const bar = Math.max(1, h * v / max);
           const x=(g.left??8)*sx+step*(i+.18),w=Math.max(.6,step*.64),y=base-bar;
-          add('rect',{x,y,width:w,height:bar,rx:Math.min(3,w/2,bar/2),fill:up?'url(#liquidUp)':'url(#liquidDown)','data-liquid-volume':v,'data-direction':up?'up':'down'});
-          if(bar>1)add('ellipse',{cx:x+w/2,cy:y+Math.min(1,bar/2),rx:w*.45,ry:Math.min(1.7,bar/2),fill:up?'#20ff00':'#369d28'});
+          add('rect',{x,y,width:w,height:bar,rx:Math.min(3,w/2,bar/2),fill:'url(#'+paint[0]+')','data-liquid-volume':v,'data-direction':up?'up':'down'});
+          if(bar>1)add('ellipse',{cx:x+w/2,cy:y+Math.min(1,bar/2),rx:w*.45,ry:Math.min(1.7,bar/2),fill:paint[3],opacity:up?1:0.6});
         });
       } else {
         let path = '', area = '', prev = false, first = null, last = null;
@@ -194,13 +201,14 @@
           last = x;
           prev = true;
         });
-        if (area) add('path', { d: area + ` L${last} ${base} L${first} ${base} Z`, fill: '#20ff00', 'fill-opacity': 0.12 });
-        add('path', { d: path.trim(), fill: 'none', stroke: '#20ff00', 'stroke-width': 1.4 });
+        if (area) add('path', { d: area + ` L${last} ${base} L${first} ${base} Z`, fill: '#a68aff', 'fill-opacity': 0.12 });
+        add('path', { d: path.trim(), fill: 'none', stroke: '#76d7f4', 'stroke-width': 1.4 });
       }
-      add('text', { x: W - 3, 'text-anchor': 'end', y: top + 9, fill: '#b7df98', 'font-size': 10 }, compact(max));
+      add('text', { x: W - 3, 'text-anchor': 'end', y: top + 9, fill: '#c2e7f6', 'font-size': 10 }, compact(max));
     }
-    add('text', { x: 8 * sx, y: 10, fill: '#b7df98', 'font-size': 10 }, W < 210 ? (daily ? 'Volume · daily' : 'Volume · rolling 24h') : label);
+    add('text', { x: 8 * sx, y: 10, fill: '#c2e7f6', 'font-size': 10 }, W < 210 ? (daily ? 'Volume · daily' : 'Volume · rolling 24h') : label);
     const latest = [...seen].reverse().find(Number.isFinite);
+    if (daily) add('title', {}, 'Volume: cyan is low, blue is medium, and violet is high relative to the visible maximum. Brighter caps indicate up days. Data by CoinGecko.');
     root.setAttribute('aria-label', label + (Number.isFinite(latest) ? ', latest ' + compact(latest) : ''));
   }
 

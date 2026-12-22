@@ -14,16 +14,18 @@ function createBriefingCache({fetcher=fetch,urls=URL,limit=3*1024*1024,onChange=
     const controller=new AbortController();job={controller,path};
     drop(path);reap();
     const timeout=setTimeout(()=>controller.abort(),8000);
+    let retryable=false;
     try{
       const r=await fetcher(path+'?v='+encodeURIComponent(revision),{signal:controller.signal,credentials:'same-origin',cache:'default',priority:'low'});
-      if(!r.ok||controller.signal.aborted||!/^audio\/(mpeg|mp3|x-mpeg)(?:;|$)/i.test(r.headers.get('content-type')||''))return false;
+      if(!r.ok){retryable=r.status>=500&&r.status<=599;return false;}
+      if(controller.signal.aborted||!/^audio\/(mpeg|mp3|x-mpeg)(?:;|$)/i.test(r.headers.get('content-type')||''))return false;
       const declared=Number(r.headers.get('content-length'));
       if(declared>512*1024||bytes+declared>limit)return false;
       const blob=await r.blob();
       if(controller.signal.aborted||!blob.size||blob.size>512*1024||bytes+blob.size>limit)return false;
       const url=urls.createObjectURL(blob);entries.set(path,{url,revision,size:blob.size});bytes+=blob.size;
       return true;
-    }catch{return false}finally{clearTimeout(timeout);job=null;onChange({path,revision,canceled:controller.signal.aborted})}
+    }catch{retryable=true;return false}finally{clearTimeout(timeout);job=null;onChange({path,revision,canceled:controller.signal.aborted,retryable:retryable||controller.signal.aborted})}
   }
   function invalidate(path,revision){if(job?.path===path)cancel();if(entries.get(path)?.revision!==revision)drop(path)}
   return {get,warm,cancel,invalidate,reap,stats:()=>({count:entries.size,bytes,busy:!!job})};

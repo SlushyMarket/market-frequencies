@@ -1,0 +1,34 @@
+
+#radarInfoButton{display:none}
+#radarInfoDialog{color:#d6e6ff;background:#0b1019;border:1px solid #3a5f8f;border-radius:10px;width:min(95vw,520px);max-height:85dvh;padding:10px;overflow:auto}
+#radarInfoDialog::backdrop{background:#000a}
+.radarInfoTop{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#0b1019;z-index:1;padding:3px 0}
+@media (max-width:900px), (orientation:landscape) and (max-height:650px){
+ body.prototype-ui main{max-width:none;width:100%;height:100dvh;padding:4px;gap:4px;overflow:hidden}
+ body.prototype-ui main>header{display:none!important}
+ body.prototype-ui main>.prototypeNav,body.prototype-ui[data-view="chartSection"] main>.prototypeNav{order:-1;flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;position:static;margin:0;z-index:12}
+ body.prototype-ui main>.prototypeNav a{font-size:12px;min-height:40px;display:grid;place-items:center;padding:3px 4px;white-space:nowrap}
+ body.prototype-ui main>.prototypeNav #openRadar{display:none!important}
+ body.prototype-ui .selected{display:none!important}
+ body.prototype-ui #radarInfoDialog .selected{display:block!important}
+ body.prototype-ui main>footer{display:none}
+ body.prototype-ui[data-view="radarCard"] #radarCard:not([hidden]){display:flex;flex-direction:column;gap:4px;flex:1 1 0;min-height:0;padding:5px;overflow:hidden;border-radius:9px}
+ body.prototype-ui[data-view="radarCard"] #radarCard .radarHeader{flex:none;margin:0;gap:5px;min-height:34px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:17px;gap:4px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading svg{width:20px;height:20px}
+ body.prototype-ui .radarHeaderActions{display:flex;align-items:center;gap:4px}
+ body.prototype-ui #radarInfoButton,body.prototype-ui #radarCard #scan{display:block;font-size:11px;padding:4px 7px;min-height:32px}
+ body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){flex:none;display:flex;flex-direction:row;align-items:center;gap:4px;margin:0;padding:4px;border-radius:6px}
+ body.prototype-ui[data-view="radarCard"] #standoutText{font-size:10px;line-height:13px;max-height:26px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ body.prototype-ui[data-view="radarCard"] #standoutPlay{font-size:10px;min-height:32px;padding:3px 6px;max-width:48%;white-space:normal}
+ body.prototype-ui[data-view="radarCard"] #radarFrame{display:block;flex:1 1 0;min-height:0;width:100%;height:0!important;border:0;overflow:hidden}
+ body.prototype-ui[data-view="radarCard"] #radarCard>#radarExtra{display:none}
+ body.prototype-ui #radarInfoContents #radarExtra{display:block}
+ body.prototype-ui[data-view="chartSection"].chart-immersive main>.prototypeNav{display:none!important}
+}
+@media (orientation:landscape) and (max-height:650px){
+ body.prototype-ui main>.prototypeNav a{min-height:27px;font-size:10px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:14px}
+ body.prototype-ui[data-view="radarCard"] #standoutText{max-height:13px;-webkit-line-clamp:1}
+ body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:24px}
+}

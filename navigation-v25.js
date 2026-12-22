@@ -1,11 +1,58 @@
 /* Pure joystick response curve, shared by rendering and navigation. */
 (function(root){
   'use strict';
-  function rate(displacement, axis, turbo){
+  const JOY_SPEED_CAP=1;
+  function joystickRadius(axis,turbo){return 6+(turbo?(axis==='x'?90:75):105);}
+  function joystickTravel(displacement,axis,turbo){
     if(!Number.isFinite(displacement))return 0;
-    const reach=turbo?(axis==='x'?90:75):105;
-    const t=Math.max(0,Math.min(1,(Math.abs(displacement)-6)/reach));
-    return Math.sign(displacement)*t*t*t;
+    return Math.max(0,Math.min(1,(Math.abs(displacement)-6)/(joystickRadius(axis,turbo)-6)));
+  }
+  function rate(displacement,axis,turbo){
+    if(!Number.isFinite(displacement))return 0;
+    const t=joystickTravel(displacement,axis,turbo);
+    return Math.sign(displacement)*t*t*t*JOY_SPEED_CAP;
+  }
+  // Device orientation projected into screen coordinates, independent of compass heading.
+  function tiltAngles(beta,gamma,screenAngle=0){
+    if(![beta,gamma,screenAngle].every(Number.isFinite))return null;
+    const r=Math.PI/180,b=beta*r,g=gamma*r,a=screenAngle*r;
+    const x=-Math.cos(b)*Math.sin(g),y=Math.sin(b),z=Math.cos(b)*Math.cos(g);
+    // ScreenOrientation.angle rotates the screen axes relative to the device.
+    // At 90 degrees, screen right is -device Y and screen up is +device X.
+    const sx=x*Math.cos(a)-y*Math.sin(a),sy=x*Math.sin(a)+y*Math.cos(a);
+    if(Math.hypot(sy,z)<.18)return null; // nearly edge-on: pitch is ambiguous
+    return {roll:Math.atan2(-sx,Math.hypot(sy,z))/r,pitch:Math.atan2(sy,z)/r};
+  }
+  function tiltDelta(a,b){return ((a-b+540)%360)-180;}
+  const TILT_DEADZONE=2,TILT_FULL=17,TILT_CAP=.38,TILT_ATTACK=.04,TILT_RELEASE=.115,TILT_CUTOFF=.004;
+  function tiltRate(degrees){
+    if(!Number.isFinite(degrees))return 0;
+    const t=Math.max(0,Math.min(1,(Math.abs(degrees)-TILT_DEADZONE)/(TILT_FULL-TILT_DEADZONE)));
+    return Math.sign(degrees)*TILT_CAP*Math.pow(t,1.7);
+  }
+  // Analytic damped velocity, integrated across each frame. Reversal cancels
+  // old momentum immediately; reduced motion bypasses the glide.
+  function tiltMotion(previous,target,dt,reduced=false){
+    if(![previous,target,dt].every(Number.isFinite)||dt<=0)return {velocity:0,rate:0};
+    dt=Math.min(dt,.05);
+    previous=Math.max(-TILT_CAP,Math.min(TILT_CAP,previous));
+    target=Math.max(-TILT_CAP,Math.min(TILT_CAP,target));
+    if(reduced)return {velocity:target,rate:target};
+    if(previous*target<0)previous=0;
+    if(target===0&&Math.abs(previous)<TILT_CUTOFF)return {velocity:0,rate:0};
+    const tau=Math.abs(target)<Math.abs(previous)?TILT_RELEASE:TILT_ATTACK;
+    const k=-Math.expm1(-dt/tau);
+    let velocity=previous+(target-previous)*k;
+    const rate=target+(previous-target)*k*tau/dt;
+    if(target===0&&Math.abs(velocity)<TILT_CUTOFF)velocity=0;
+    return {velocity,rate};
+  }
+  function tiltWindow(offset,count,total,vx,vy,dt,turbo){
+    if(![offset,count,total,vx,vy,dt].every(Number.isFinite)||total<1||dt<=0)return null;
+    dt=Math.min(dt,.05);
+    const center=total-offset-count/2,c=Math.max(Math.min(8,total),Math.min(total,count*Math.exp(-vy*dt*(turbo?9:2.5))));
+    const next=Math.max(c/2,Math.min(total+c/2-1,center+vx*dt*(turbo?Math.max(c*8,total*2.5):c*1.8)));
+    return fluidWindow(total-next-c/2,c,total);
   }
   // Signed offset: negative values reserve empty slots beyond the latest candle.
   function offsetFor(offset,count,total){return Math.max(1-count,Math.min(total-count,Math.round(offset)));}
@@ -72,7 +119,7 @@
   function elasticReturn(x,t){return x*Math.pow(1-Math.max(0,Math.min(1,t/260)),3);}
   // Tolerate skipped frames, but avoid a large jump after a suspension.
   function glideFrameTiming(delta){if(!Number.isFinite(delta)||delta>250)return {stop:true,dt:0};return {stop:false,dt:Math.max(0,Math.min(48,delta))};}
-  const api={glideFrameTiming,elasticPixels,edgePull,elasticReturn,rate,offsetFor,windowFor,dragOffset,focusAt,keyWindow,replayWindow,fluidWindow,momentum,glideDistance,sampleVelocity,releaseVelocity,joystickRelease,GLIDE_MAX_MS,JOY_MAX_MS};
+  const api={glideFrameTiming,elasticPixels,edgePull,elasticReturn,rate,joystickRadius,joystickTravel,JOY_SPEED_CAP,tiltAngles,tiltDelta,tiltRate,tiltMotion,TILT_DEADZONE,TILT_FULL,TILT_CAP,TILT_ATTACK,TILT_RELEASE,TILT_CUTOFF,tiltWindow,offsetFor,windowFor,dragOffset,focusAt,keyWindow,replayWindow,fluidWindow,momentum,glideDistance,sampleVelocity,releaseVelocity,joystickRelease,GLIDE_MAX_MS,JOY_MAX_MS};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.ChartNavigation=api;
 })(typeof window==='undefined'?globalThis:window);

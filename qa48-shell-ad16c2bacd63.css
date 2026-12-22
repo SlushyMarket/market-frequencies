@@ -1,0 +1,110 @@
+
+#radarInfoStatus{font-size:11px;line-height:1.4;color:#a5bdce;margin:4px 0 7px}
+#radarInfoTitle{font-size:15px}
+#radarInfoMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#radarInfoMetrics .radarInfoTile{min-width:0;border:1px solid #234052;border-radius:7px;padding:7px;background:#09121d;overflow-wrap:anywhere}
+#radarInfoMetrics .radarInfoTile small{display:block;font-size:10px;line-height:1.3;color:#a5bdce}
+#radarInfoMetrics .radarInfoTile b{display:block;font-size:17px;line-height:1.25;margin:3px 0}
+#radarInfoMetrics .radarInfoTile b.cyan{color:#55efff}
+#radarInfoMetrics .radarInfoTile b.pink{color:#ff79c7}
+#radarInfoActions{display:flex;gap:5px;margin:8px 0}
+#radarInfoActions button{flex:1;min-height:34px;padding:5px;font-size:12px}
+#radarInfoContents .selected{margin:4px 0;padding:6px;border:1px solid #234052;border-radius:7px}
+#radarInfoContents .selected .tuned h2,#radarInfoContents .selected .price{font-size:20px}
+#radarInfoContents #radarExtra{font-size:12px}
+
+
+/* Landscape radar: one shared header row instead of stacked briefing and title. */
+@media (orientation:landscape) and (max-height:650px){
+ body.prototype-ui[data-view="radarCard"] #radarCard:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);align-items:center;gap:3px;padding:3px}
+ body.prototype-ui[data-view="radarCard"] #radarCard .radarHeader{grid-column:1;grid-row:1;min-height:26px;gap:3px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:12px;white-space:nowrap}
+ body.prototype-ui[data-view="radarCard"] #radarHeading svg{width:16px;height:16px}
+ body.prototype-ui[data-view="radarCard"] #radarInfoButton,body.prototype-ui[data-view="radarCard"] #scan{min-height:26px;padding:2px 5px;font-size:10px}
+ body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){grid-column:2;grid-row:1;min-width:0;gap:3px;padding:2px}
+ body.prototype-ui[data-view="radarCard"] #standoutText{min-width:0;font-size:9px;line-height:11px;max-height:22px;-webkit-line-clamp:2}
+ body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:24px;font-size:9px;padding:2px 4px}
+ body.prototype-ui[data-view="radarCard"] #radarFrame{grid-column:1/-1;grid-row:2;align-self:stretch;height:100%!important;min-height:0;min-width:0}
+}
+
+
+/* Desktop indicator overlay must use the workspace, not the legacy implicit third grid column. */
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .prototypeNav{order:-1;display:flex;flex:0 0 auto;max-height:none}
+ body.prototype-ui[data-view="chartSection"] .prototypeNav a,body.prototype-ui[data-view="chartSection"] .prototypeNav button{min-height:32px}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel .topline{display:flex;align-items:center;justify-content:space-between}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel .indicatorChoice{white-space:normal;overflow-wrap:normal;word-break:normal}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel[hidden]{display:none!important}
+}
+/* Market Frequencies logo mark next to the title. */
+header h1 .brandMark{display:inline-block;height:1.05em;width:auto;vertical-align:-0.2em;margin-right:.32em}
+/* Attribution under the radar info tiles (CoinGecko attribution guide). */
+#radarInfoDialog .radarInfoCredit{display:block;margin:6px 2px 2px;font-size:11px;line-height:1.35;color:#8fa3b8}
+#radarInfoDialog .radarInfoCredit a{color:#9fe8ff;text-decoration:underline;text-underline-offset:2px}
+/* Volume style and Aftershock smoothing under Indicators. */
+body.prototype-ui #chartToolsPanel .volumeStyleChoice{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:40px}
+body.prototype-ui #chartToolsPanel .volumeStyleChoice[hidden]{display:none!important}
+body.prototype-ui #chartToolsPanel #volumeStyle{min-width:0;max-width:100%;min-height:34px;color:#d3f9ff;background:#081621;border:1px solid #345362;border-radius:6px;padding:4px 6px;font-size:13px}
+body.prototype-ui #chartToolsPanel #volumeStyle:disabled{opacity:.55}
+body.prototype-ui #chartToolsPanel #aftershockSmoothing{flex:1 1 120px;min-width:100px;max-width:100%;min-height:28px;accent-color:#a1ff58}
+@media (min-width:1050px) and (min-height:651px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,23%,340px);grid-template-rows:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>.chartShell{grid-column:1;grid-row:1;min-width:0;min-height:0}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) #sonarPanel:not([hidden]){grid-column:2;grid-row:1;align-self:center;width:100%;min-width:0;box-sizing:border-box;max-height:100%;overflow:auto;padding:10px}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>#indicatorReading{grid-column:1/-1;grid-row:2}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas:has(>#sonarPanel:not([hidden]))>#volChart:not([hidden]){grid-column:1;grid-row:2}
+}
+
+
+/* Keep normal desktop radar navigation inside the screen; only explicit details scroll. */
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui[data-view="radarCard"] main{max-width:none;width:100%;height:100dvh;padding:5px 8px;gap:5px;overflow:hidden}
+ body.prototype-ui[data-view="radarCard"] main>header{display:flex;align-items:center;min-height:0;margin:0;padding:0;gap:8px}
+ body.prototype-ui[data-view="radarCard"] main>header>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px}
+ body.prototype-ui[data-view="radarCard"] main>header h1{font-size:24px;line-height:1.2;margin:0}
+ body.prototype-ui[data-view="radarCard"] main>header .eyebrow{margin:0}
+ body.prototype-ui[data-view="radarCard"] main>.prototypeNav{flex:none;position:static;margin:0;padding:3px;gap:4px}
+ body.prototype-ui[data-view="radarCard"] main>.prototypeNav a{min-height:34px;padding:5px}
+ body.prototype-ui[data-view="radarCard"] #radarCard:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-template-rows:auto minmax(0,1fr);align-items:center;gap:5px;flex:1 1 0;min-height:0;min-width:0;overflow:hidden;padding:7px;margin:0}
+ body.prototype-ui[data-view="radarCard"] #radarCard .radarHeader{grid-column:1;grid-row:1;min-width:0;margin:0;gap:6px}
+ body.prototype-ui[data-view="radarCard"] #radarHeading{font-size:18px}
+ body.prototype-ui[data-view="radarCard"] .radarHeaderActions{display:flex;align-items:center;gap:5px}
+ body.prototype-ui[data-view="radarCard"] #radarInfoButton,body.prototype-ui[data-view="radarCard"] #scan{display:block;min-height:34px;padding:5px 9px;font-size:12px}
+ body.prototype-ui[data-view="radarCard"] #standout:not([hidden]){grid-column:2;grid-row:1;display:flex;min-width:0;gap:5px;margin:0;padding:5px}
+ body.prototype-ui[data-view="radarCard"] #standoutText{font-size:11px;line-height:15px;min-width:0}
+ body.prototype-ui[data-view="radarCard"] #standoutPlay{min-height:34px;padding:4px 7px;font-size:11px;white-space:normal}
+ body.prototype-ui[data-view="radarCard"] #radarFrame{display:block;grid-column:1/-1;grid-row:2;align-self:stretch;width:100%;height:100%!important;min-height:0;min-width:0;border:0;overflow:hidden}
+ body.prototype-ui[data-view="radarCard"] #radarCard>#radarExtra{display:none}
+ body.prototype-ui[data-view="radarCard"] .dashboardGrid>.selected{display:none}
+ body.prototype-ui[data-view="radarCard"] #radarInfoDialog .selected{display:block}
+}
+body.prototype-ui[data-view="chartSection"] #chartToolsPanel{grid-column:auto;grid-row:auto}
+@media (orientation:landscape) and (max-height:650px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace,body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace.indicators-open{grid-template-columns:52px minmax(0,1fr)}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas{grid-column:2;grid-row:1}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartToolbar{grid-column:1;grid-row:1}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel{left:58px;right:auto;top:0;bottom:auto;width:min(270px,calc(100% - 64px));max-height:100%;box-sizing:border-box}
+}
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace,body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartWorkspace.indicators-open{grid-template-columns:66px minmax(0,1fr)}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartCanvas{grid-column:2;grid-row:1}
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) .chartToolbar{grid-column:1;grid-row:1}
+ body.prototype-ui[data-view="chartSection"] #chartToolsPanel{left:72px;right:auto;top:0;bottom:auto;width:min(290px,calc(100% - 78px));max-height:100%;box-sizing:border-box}
+}
+
+
+/* Compact centered primary navigation on desktop; preserve mobile and immersive layout. */
+@media (min-width:901px) and (min-height:651px){
+ body.prototype-ui:not(.chart-immersive) main>.prototypeNav,
+ body.prototype-ui[data-view="radarCard"]:not(.chart-immersive) main>.prototypeNav,
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) main>.prototypeNav{
+ display:flex;flex:0 0 auto;align-self:center;align-items:center;justify-content:center;width:min(100%,740px);max-width:100%;margin-inline:auto;gap:4px;padding:3px;
+ }
+ body.prototype-ui:not(.chart-immersive) main>.prototypeNav>a,
+ body.prototype-ui[data-view="chartSection"]:not(.chart-immersive) main>.prototypeNav>a{
+ flex:1 1 0;min-width:0;min-height:32px;padding:4px 12px;text-align:center;white-space:nowrap;
+ }
+ body.prototype-ui:not(.chart-immersive) main>.prototypeNav>#openRadar{
+ flex:0 0 auto;min-width:0;min-height:32px;padding:4px 10px;white-space:nowrap;
+ }
+}

@@ -1,0 +1,8 @@
+/* Contact-only acknowledgement, not selection; no layout, blur, shadow or gradient churn.
+   Opacity leaves all other elements and original idle/selected skins unchanged. */
+:is(button,summary,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.prototypeNav a)[data-qa86-press]{
+  opacity:.74!important;transition:none!important;
+}
+@media (forced-colors:active){
+ :is(button,summary,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.prototypeNav a)[data-qa86-press]{opacity:1!important;outline:2px solid Highlight!important;outline-offset:-2px}
+}

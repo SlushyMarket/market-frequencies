@@ -54,7 +54,71 @@ window.addEventListener('blur',()=>{mapPointers.clear();mapPinch=null;drag=null}
 map.addEventListener('keydown',e=>{if(!current||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();const n=current.candles.length;if(e.key==='ArrowUp'||e.key==='ArrowDown'){const center=n-viewOffset-viewCount/2,count=clampNav(Math.round(viewCount*(e.key==='ArrowUp'?.8:1.25)),Math.min(8,n),n),start=clampNav(center-count/2,0,n-count);apply(start,start+count)}else jumpHistory(e.key==='Home'?n-viewCount:e.key==='End'?0:viewOffset+(e.key==='ArrowLeft'?1:-1)*Math.max(1,Math.round(viewCount*.15)))});
 window.microHistory={render,renderDrawings,cancelNavigation(){drag=null;mapPinch=null;mapPointers.clear()}};if('ResizeObserver' in window)new ResizeObserver(render).observe(map);render()})();
 ;
-(()=>{const select=el('navigationMode'),joy=el('chartCrosshair'),pinchTool=el('chartPinch'),status=el('chartToolStatus'),originalJoy=joy.onclick;function sync(){document.body.dataset.navigation=navigationMode;select.value=navigationMode;const pan=window.chartTools?.mode()==='pan';joy.setAttribute('aria-pressed',String(pan&&navigationMode==='joystick'));pinchTool.setAttribute('aria-pressed',String(pan&&navigationMode!=='joystick'));el('chartHint').textContent=navigationHint();if(pan)status.textContent=navigationHint()}function choose(mode){endGesture();navigationMode=mode;saveChartPref('navigationMode',mode);originalJoy();sync()}joy.onclick=()=>choose('joystick');pinchTool.onclick=()=>choose(window.matchMedia('(pointer:coarse)').matches?'touch':'desktop');select.onchange=()=>choose(select.value);sync()})();
+(()=>{const select=el('navigationMode'),joy=el('chartCrosshair'),pinchTool=el('chartPinch'),tilt=el('chartTilt'),status=el('chartToolStatus'),originalJoy=joy.onclick;
+const N=window.ChartNavigation,defaultMode=()=>window.matchMedia('(pointer:coarse)').matches?'touch':'desktop';
+let activeTilt=false,pending=false,token=0,raf=0,timeout=0,base=null,raw=null,velocity=null,lastSensor=0,lastFrame=0,screenAngle=0,rotationUntil=0,previousMode=defaultMode();
+const stats={version:'QA79',permission:'not-requested',state:'off',samples:0,frames:0,calibrations:0,staleStops:0,deadzoneDeg:N.TILT_DEADZONE,fullTiltDeg:N.TILT_FULL,speedCap:N.TILT_CAP,attackMs:N.TILT_ATTACK*1000,glideDecayMs:N.TILT_RELEASE*1000,glideFrames:0};
+window.mfTiltReport=()=>({...stats,active:activeTilt,mode:navigationMode,screenAngle,velocityX:velocity?.x??0,velocityY:velocity?.y??0});
+const angle=()=>((screen.orientation?.angle??window.orientation??0)+360)%360;
+const inChart=()=>document.body.dataset.view==='chartSection'&&!document.hidden;
+function sync(){document.body.dataset.navigation=navigationMode;select.value=navigationMode;const pan=window.chartTools?.mode()==='pan';joy.setAttribute('aria-pressed',String(pan&&navigationMode==='joystick'));tilt.setAttribute('aria-pressed',String(pan&&navigationMode==='tilt'));pinchTool.setAttribute('aria-pressed',String(pan&&['touch','desktop'].includes(navigationMode)));el('chartHint').textContent=navigationHint();if(pan)status.textContent=navigationHint()}
+function say(msg){status.textContent=msg;el('chartHint').textContent=msg}
+function resetSample(){base=raw=velocity=null;lastFrame=lastSensor=0;cancelAnimationFrame(raf);raf=0}
+function rotationChanged(){
+ if(!activeTilt)return;
+ const a=angle();if(a===screenAngle)return;
+ screenAngle=a;resetSample();rotationUntil=performance.now()+250;stats.state='rotating';say('Hold your phone comfortably to recalibrate…');
+}
+screen.orientation?.addEventListener?.('change',rotationChanged);
+window.addEventListener('orientationchange',rotationChanged);
+window.addEventListener('resize',rotationChanged);
+function detach(){++token;activeTilt=pending=false;clearTimeout(timeout);window.removeEventListener('deviceorientation',sample);resetSample()}
+function stop(message){if(!activeTilt&&!pending&&navigationMode!=='tilt')return;detach();stats.state='off';navigationMode=previousMode;endGesture();sync();if(message)say(message)}
+function choose(mode){if(mode==='tilt'){start();return}detach();stats.state='off';endGesture();navigationMode=mode;saveChartPref('navigationMode',mode);originalJoy();sync()}
+function eligible(){return activeTilt&&inChart()&&navigationMode==='tilt'&&!!current?.candles?.length&&window.chartTools?.mode()==='pan'&&!window.sonarChart?.playing&&!gesture&&!pinch&&!fingers.size&&!document.querySelector('dialog[open],#navPreferences[open],#chartToolsPanel:not([hidden])')}
+function sample(e){
+ if(!activeTilt)return;
+ if(!eligible()){resetSample();return}
+ const a=angle();if(a!==screenAngle)rotationChanged();
+ if(performance.now()<rotationUntil)return;
+ const v=N.tiltAngles(e.beta,e.gamma,a);
+ if(!v){resetSample();return}
+ const now=performance.now();stats.samples++;
+ if(!base||a!==screenAngle||now-lastSensor>400){base=v;screenAngle=a;velocity={x:0,y:0};stats.calibrations++;stats.state='calibrated';clearTimeout(timeout);say(navigationHint());}
+ lastSensor=now;raw={x:N.tiltDelta(v.roll,base.roll),y:N.tiltDelta(base.pitch,v.pitch)};
+ // Avoid a jump if the device is turned over or orientation becomes ambiguous.
+ if(Math.abs(raw.x)>80||Math.abs(raw.y)>80){resetSample();return}
+ if(!raf&&(N.tiltRate(raw.x)||N.tiltRate(raw.y)||velocity?.x||velocity?.y)){lastFrame=now;raf=requestAnimationFrame(step)}
+}
+function step(t){raf=0;if(angle()!==screenAngle){rotationChanged();return}if(!eligible()||!raw||!base){resetSample();return}
+ if(t-lastSensor>400){stats.staleStops++;resetSample();stats.state='waiting';return}
+ const dt=Math.max(0,Math.min(.05,(t-lastFrame)/1000));lastFrame=t;
+ const tx=N.tiltRate(raw.x)*(reversePan?-1:1),ty=N.tiltRate(raw.y)*(reverseZoom?-1:1);
+ if(!dt){if(tx||ty||velocity?.x||velocity?.y)raf=requestAnimationFrame(step);return}
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const mx=N.tiltMotion(velocity.x,tx,dt,reduced),my=N.tiltMotion(velocity.y,ty,dt,reduced);
+ velocity={x:mx.velocity,y:my.velocity};
+ const vx=mx.rate,vy=my.rate;
+ if(!tx&&!ty&&(vx||vy))stats.glideFrames++;
+ if(vx||vy){stopGlide();const w=N.tiltWindow(viewOffset,viewCount,current.candles.length,vx,vy,dt,navTurbo);if(w&&(w.count!==viewCount||w.offset!==viewOffset)){manualView=true;viewCount=w.count;viewOffset=w.offset;draw(current,true);stats.frames++}}
+ if(tx||ty||velocity.x||velocity.y)raf=requestAnimationFrame(step);
+}
+async function start(){
+ if(activeTilt||pending){stop('Tilt stopped.');return}
+ if(!inChart())return;
+ const E=window.DeviceOrientationEvent;if(!E){stats.permission='unsupported';say('Tilt unavailable on this device. Use Joystick or Pinch.');select.value=navigationMode;return}
+ previousMode=navigationMode;pending=true;const own=++token;stats.state='requesting';
+ try{if(typeof E.requestPermission==='function'){const p=await E.requestPermission();if(own!==token)return;stats.permission=p;if(p!=='granted'){stop('Motion permission denied. Use Joystick or Pinch.');return}}else stats.permission='not-required'}catch{if(own===token){stats.permission='error';stop('Motion permission unavailable. Use Joystick or Pinch.')}return}
+ if(own!==token||!inChart()){detach();return}
+ pending=false;endGesture();navigationMode='tilt';originalJoy();activeTilt=true;screenAngle=angle();rotationUntil=0;stats.state='waiting';sync();say('Hold your phone comfortably to calibrate…');
+ window.addEventListener('deviceorientation',sample,{passive:true});
+ timeout=setTimeout(()=>{if(activeTilt&&!base){stats.permission='no-samples';stop('No motion data received. Check browser motion permission or use Joystick.')}},2500);
+}
+joy.onclick=()=>choose('joystick');pinchTool.onclick=()=>choose(defaultMode());tilt.onclick=()=>start();select.onchange=()=>choose(select.value);
+window.addEventListener('pagehide',()=>stop());window.addEventListener('blur',()=>stop());document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+new MutationObserver(()=>{if(!inChart())stop()}).observe(document.body,{attributes:true,attributeFilter:['data-view']});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeTilt&&window.chartTools?.mode()==='pan')stop('Tilt stopped.')});
+sync()})();
 ;
 (()=>{const stage=el('chartSection'),main=el('chartTouch'),overview=el('microHistoryMap'),points=new Map();
 let cross=null,ending=false;

@@ -19,7 +19,7 @@
       ]
     },
     {
-      "source": "/qa43-shell-bfec8482f5de.css",
+      "source": "/qa62-base-shell-509d212c40c3.css",
       "headers": [
         {
           "key": "Cache-Control",
@@ -28,7 +28,141 @@
       ]
     },
     {
-      "source": "/qa43-radar-core-a342bc0369bc.js",
+      "source": "/qa79-radar-style-3bfaf3d39f8c.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/qa89-radar-core.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/qa48-shell-418b947e78a0.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/qa48-shell-47aee61e39ef.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/qa48-shell-ad16c2bacd63.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/qa79-shell-e5dc9de2d498.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/volume-mask/cloud-512.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/assets/volume-mask/cloud-768.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/assets/volume-mask/cloud-1024.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/assets/volume-mask/cloud-1536.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/qa75-direct-gl-50fd60107713.mjs",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/qa91-parent.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=300, must-revalidate"
+        },
+        {
+          "key": "Link",
+          "value": "</qa89-radar-core.js>; rel=preload; as=script; fetchpriority=high, </qa79-radar-style-3bfaf3d39f8c.css>; rel=preload; as=style"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, max-age=300, must-revalidate"
+        },
+        {
+          "key": "Link",
+          "value": "</qa89-radar-core.js>; rel=preload; as=script; fetchpriority=high, </qa79-radar-style-3bfaf3d39f8c.css>; rel=preload; as=style"
+        }
+      ]
+    },
+    {
+      "source": "/vendor/pixi-8.24.0.min.mjs",
       "headers": [
         {
           "key": "Cache-Control",
