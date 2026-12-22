@@ -3,7 +3,9 @@ from zoneinfo import ZoneInfo
 from market_intelligence import collect, IDS
 from onchain import collect_onchain, dollars
 from validate import TOKENS, validate
-from pronunciation import spoken_text
+from pronunciation import dialogue_batch
+from adaptive import reserve_paid_attempt, MAX_CHARS, MAX_CREDITS
+from adaptive_v2 import choose_v2
 
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "daily-output"
@@ -90,6 +92,21 @@ for k,m in markets.items():
         turns.append({"speaker":"Slushy","text":endings[k]})
     scripts[k]={"dialogue":turns}
 
+# Choose a signed, date-bound editorial policy. Missing/invalid input uses deployed wording.
+scripts, provenance = choose_v2(scripts, snapshot, dt.datetime.now(dt.timezone.utc),
+    enabled=os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true",
+    candidate_path=os.getenv("SLUSHY_EDITORIAL_V2_CANDIDATE_PATH"),
+    review_path=os.getenv("SLUSHY_EDITORIAL_V2_REVIEW_PATH"),
+    review_key=os.getenv("SLUSHY_EDITORIAL_REVIEW_HMAC_KEY"),
+    previous_manifest_path=root/"briefings"/"manifest.json",
+    path=os.getenv("SLUSHY_EDITORIAL_POLICY_PATH"), writer_key=os.getenv("SLUSHY_EDITORIAL_HMAC_KEY"),
+    minimum=os.getenv("SLUSHY_EDITORIAL_MIN_VERSION", "1"),
+    approved_path=os.getenv("SLUSHY_EDITORIAL_APPROVED_PATH"),
+    approved_key=os.getenv("SLUSHY_EDITORIAL_APPROVED_HMAC_KEY"),
+    kill=os.getenv("SLUSHY_EDITORIAL_ENABLED") != "true")
+(out/"adaptive-provenance.json").write_text(json.dumps(provenance,indent=2))
+print("Editorial mode:",provenance["mode"])
+
 # Reject known editorial regressions before any synthesis request.
 import re
 for token, script in scripts.items():
@@ -103,31 +120,37 @@ assert set(scripts)==TOKENS
 (out/"scripts.json").write_text(json.dumps(scripts,indent=2))
 voices={"Slushy":"lgLugeUVLjaikI8T0ukn","Dusty":"w0wrCFJVxWAQEgNWVMsD"}
 transcript_batch={k:[{"voice_id":voices[t["speaker"]],"text":t["text"]} for t in v["dialogue"]] for k,v in scripts.items()}
-# Apply pronunciation aliases only at the synthesis boundary.
-batch={k:[{**t,"text":spoken_text(t["text"])} for t in lines] for k,lines in transcript_batch.items()}
-# Input characters sent for synthesis. Reported credits stay capped at 3000 by the publish step.
-budget=3800
+# Voice-only transformation after the exact reviewed scripts have been validated.
+# Neither scripts, their signed hashes, nor displayed transcripts contain delivery tags.
+# Keep the original body-character ceiling; allow only the measured fixed tag overhead.
+batch, spoken_chars, tag_chars = dialogue_batch(transcript_batch, voices["Slushy"])
+if spoken_chars>MAX_CHARS: raise SystemExit("Input budget exceeded")
+budget=MAX_CHARS+tag_chars
 lengths={k:sum(len(t["text"]) for t in v) for k,v in batch.items()}
-if sum(lengths.values())>budget: raise SystemExit("Input budget exceeded")
+if sum(lengths.values())>budget: raise SystemExit("Tagged input budget exceeded")
 if os.getenv("GENERATE_AUDIO") != "true":
-    print("Data and scripts validated; input characters:",sum(lengths.values()))
+    print("Data and scripts validated; input characters:",sum(lengths.values()), "body:",spoken_chars,"delivery tags:",tag_chars)
     raise SystemExit(0)
 if not shutil.which("ffmpeg"): raise SystemExit("Audio decoder missing")
 if not os.getenv("ELEVENLABS_API_KEY"): raise SystemExit("Audio credentials missing")
+# No paid call until every station is validated and the date has an atomic reservation.
+if os.getenv("SLUSHY_RADIO_RESERVE_PAID_ATTEMPT") == "true" or os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true":
+    reserve_paid_attempt(root, dt.datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat(),
+                         os.getenv("GITHUB_RUN_ID","manual"))
 manifest={}
 cost=0
 for k,lines in batch.items():
-    if cost+lengths[k]>budget: raise SystemExit("Remaining budget exceeded")
+    if cost+lengths[k]>MAX_CREDITS: raise SystemExit("Remaining budget exceeded")
     req=urllib.request.Request("https://api.elevenlabs.io/v1/text-to-dialogue?output_format=mp3_44100_128",data=json.dumps({"model_id":"eleven_v4","inputs":lines}).encode(),headers={"xi-api-key":os.environ["ELEVENLABS_API_KEY"],"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=90) as r:
         audio=r.read(); reported=r.headers.get("character-cost",""); typ=r.headers.get("Content-Type","")
     if len(audio)<1000 or "audio" not in typ or not reported.isdigit(): raise SystemExit("Invalid audio or missing cost")
     cost+=int(reported)
-    if cost>3000: raise SystemExit("Reported budget exceeded")
+    if cost>MAX_CREDITS: raise SystemExit("Reported budget exceeded")
     file=k.lower()+".mp3"
     (out/file).write_bytes(audio)
     subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(out/file),"-f","null","-"],check=True)
-    manifest[k]={"file":file,"timestamp":markets[k]["updated_at"],"dialogue":transcript_batch[k],"reported_cost":reported,"review_only":False}
+    manifest[k]={"file":file,"timestamp":markets[k]["updated_at"],"dialogue":transcript_batch[k],"reported_cost":reported,"review_only":False,"editorial":provenance}
 assert set(manifest)==TOKENS
 (out/"manifest.json").write_text(json.dumps(manifest,indent=2))
 print("Complete audio test batch; reported credits:",cost)
