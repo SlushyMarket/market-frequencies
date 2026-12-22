@@ -37,7 +37,7 @@
       ]
     },
     {
-      "source": "/qa89-radar-core.js",
+      "source": "/radar-divergence-preview-v1.js",
       "headers": [
         {
           "key": "Cache-Control",
@@ -144,7 +144,7 @@
         },
         {
           "key": "Link",
-          "value": "</qa89-radar-core.js>; rel=preload; as=script; fetchpriority=high, </qa79-radar-style-3bfaf3d39f8c.css>; rel=preload; as=style"
+          "value": "</radar-divergence-preview-v1.js>; rel=preload; as=script; fetchpriority=high, </qa79-radar-style-3bfaf3d39f8c.css>; rel=preload; as=style"
         }
       ]
     },
@@ -157,7 +157,7 @@
         },
         {
           "key": "Link",
-          "value": "</qa89-radar-core.js>; rel=preload; as=script; fetchpriority=high, </qa79-radar-style-3bfaf3d39f8c.css>; rel=preload; as=style"
+          "value": "</radar-divergence-preview-v1.js>; rel=preload; as=script; fetchpriority=high, </qa79-radar-style-3bfaf3d39f8c.css>; rel=preload; as=style"
         }
       ]
     },

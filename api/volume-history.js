@@ -1,4 +1,5 @@
 // Historical daily turnover, from complete same-time UTC samples only.
+const Aftershock=require('../volume-aftershock.js');
 const ids=['solana','jupiter-exchange-solana','bonk','raydium','pyth-network','pudgy-penguins','jito-governance-token','orca','helium','drift-protocol'];
 const DAY=86400000,TTL=3600000,MAX_AGE=DAY,FAIL_COOLDOWN=30000;
 let cache=null,inflight=null,lastFailure=null;
@@ -12,6 +13,14 @@ function daily(body,now){
  }
  return days;
 }
+function dailyAftershock(body,through){
+ const volumes=new Map();
+ for(const p of Array.isArray(body?.total_volumes)?body.total_volumes:[]){
+  if(Array.isArray(p)&&Number.isFinite(p[0])&&p[0]%DAY===0&&p[0]<=through&&Number.isFinite(p[1])&&p[1]>=0)volumes.set(p[0],p[1]);
+ }
+ const list=Array.from({length:Aftershock.WINDOW+Aftershock.TERMS},(_,i)=>volumes.get(through-(Aftershock.WINDOW+Aftershock.TERMS-1-i)*DAY)??null);
+ return Aftershock.rawSeries(list).at(-1)??null;
+}
 function means(days,through){
  function mean(n){const v=Array.from({length:n},(_,i)=>days.get(through-i*DAY));return v.every(Number.isFinite)?v.reduce((a,b)=>a+b,0)/n:null}
  return {'7D':mean(7),'30D':mean(30)};
@@ -22,7 +31,7 @@ function chooseAligned(results,now){
  const midnight=Math.floor(now/DAY)*DAY;
  // Today may not yet be published. Compare today and yesterday globally; do not mix end dates or invent days.
  const candidates=[midnight,midnight-DAY].map(through=>{
-  const rows=ids.map((id,i)=>({id,...means(results[i]?.days||new Map(),through)}));
+  const rows=ids.map((id,i)=>({id,...means(results[i]?.days||new Map(),through),aftershock:dailyAftershock(results[i]?.body,through)}));
   const counts=coverage(rows);return {through,rows,counts,score:counts['7D']+counts['30D']};
  });
  return candidates.reduce((a,b)=>b.score>a.score?b:a);
@@ -37,11 +46,11 @@ async function load(key,now){
    if(remaining<=0){results[index]={code:'timeout'};continue}
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),Math.min(3900,remaining));
    try{
-    const url=new URL('https://pro-api.coingecko.com/api/v3/coins/'+id+'/market_chart');url.search=new URLSearchParams({vs_currency:'usd',days:'32',interval:'daily'});
+    const url=new URL('https://pro-api.coingecko.com/api/v3/coins/'+id+'/market_chart');url.search=new URLSearchParams({vs_currency:'usd',days:'45',interval:'daily'});
     const r=await fetch(url,{headers:{'x-cg-pro-api-key':key},signal:controller.signal});
     if(!r.ok){results[index]={code:safeError(r.status)};continue}
-    const days=daily(await r.json(),now);
-    results[index]={days,code:days.size?'ok':'no-aligned-days'};
+    const body=await r.json(),days=daily(body,now);
+    results[index]={body,days,code:days.size?'ok':'no-aligned-days'};
    }catch(e){results[index]={code:controller.signal.aborted?'timeout':e instanceof SyntaxError?'invalid-json':'network'}}
    finally{clearTimeout(timer)}
   }
@@ -80,3 +89,5 @@ module.exports=async function(req,res){
 module.exports.turnover=turnover;
 module.exports.daily=daily;
 module.exports.chooseAligned=chooseAligned;
+
+module.exports.dailyAftershock=dailyAftershock;
