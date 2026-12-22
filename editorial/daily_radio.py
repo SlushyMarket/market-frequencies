@@ -18,6 +18,8 @@ v2_reviewer_key=os.getenv("SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY") or os.geten
 if os.getenv("SLUSHY_EDITORIAL_V2_REQUIRE_PUBLIC_KEYS") == "true":
     v2_writer_key=os.getenv("SLUSHY_EDITORIAL_V2_WRITER_PUBLIC_KEY") or "ed25519:missing"
     v2_reviewer_key=os.getenv("SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY") or "ed25519:missing"
+    if not v2_writer_key.startswith("ed25519:"):v2_writer_key="ed25519:invalid"
+    if not v2_reviewer_key.startswith("ed25519:"):v2_reviewer_key="ed25519:invalid"
 preselected = None
 reviewed_snapshot = None
 if os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true" and os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true":
