@@ -2532,7 +2532,7 @@ prev.onclick=()=>jump(-1);next.onclick=()=>jump(1);window.chartScrubUI={draw,sto
 // QA79: one shared button feedback engine. No initialization until a user action.
 (()=>{const params=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search);
 const opt=k=>params.get(k)??query.get(k);
-const click=opt("click")??"crisp",sound=click==="soft"||click==="mechanical"||click==="steel"||click==="crisp",requestedHaptics=opt("haptic"),haptic=requestedHaptics==="off"?"rumble":requestedHaptics??"rumble",pulse=haptic==="rumble"?360:haptic==="steady"?260:haptic==="snap"?105:haptic==="strong"?100:haptic==="1"?16:0;
+const click=opt("click")??"crisp",sound=click==="soft"||click==="mechanical"||click==="steel"||click==="crisp",requestedHaptics=opt("haptic"),haptic=requestedHaptics==="off"?"tap":requestedHaptics??"tap",pulse=haptic==="tap"?15:haptic==="rumble"?360:haptic==="steady"?260:haptic==="snap"?105:haptic==="strong"?100:haptic==="1"?16:0;
 const pattern=haptic==="snap"?[40,24,65]:pulse;
 let hapticsEnabled=requestedHaptics!=="off";try{if(localStorage.getItem("slushy.haptics.enabled")==="0")hapticsEnabled=false}catch{}
 const stats={version:"QA89",hapticsEnabled,hapticMode:haptic,pattern,hardwareAmplitude:false,click:sound?click:"off",pulseMs:pulse,activations:0,soundsStarted:0,soundsSuppressed:0,radioSuppressed:0,vibrationRequests:0,vibrationAccepted:0,bySection:{radar:0,chart:0,radio:0,nav:0,other:0}};
@@ -2591,8 +2591,11 @@ function feedback(touch,section="other",radioStart=false){
 }
 window.mfButtonFeedback=feedback;
 // QA89: chart-surface contact is silent. Button feedback and joystick vibration remain unchanged.
-// One master browser vibration toggle; defaults to maximum continuous button pulse.
+// One master browser vibration toggle (on by default, so the joystick and Steer haptics are noticed).
+// Web button taps use a very short 15 ms pulse; ?haptic=rumble etc. still selects the older profiles.
 window.mfHapticsEnabled=()=>hapticsEnabled;
+window.mfSetHapticsEnabled=on=>{hapticsEnabled=!!on;stats.hapticsEnabled=hapticsEnabled;try{localStorage.setItem("slushy.haptics.enabled",hapticsEnabled?"1":"0")}catch{}if(!hapticsEnabled){try{navigator.vibrate?.(0)}catch{}}};
+{const toggle=document.getElementById("hapticsToggle");if(toggle){if(typeof navigator.vibrate!=="function")toggle.closest("label").hidden=true;toggle.checked=hapticsEnabled;toggle.addEventListener("change",()=>window.mfSetHapticsEnabled(toggle.checked))}}
 window.mfSilenceButtonClick=silenceClick;
 window.mfButtonFeedbackReport=()=>({...stats,bySection:{...stats.bySection},audioContextState:ctx?.state??"not-created"});
 // Match Radar timeframe controls: suppress callouts/selection/drag, never intercept activation.
