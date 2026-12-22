@@ -60,3 +60,11 @@ html body.prototype-ui[data-view] #chartSection #leHud button[data-zone=out]{bot
 html body.prototype-ui[data-view] #chartSection #leHud:not(.leSystem) button.leZone{width:clamp(35px,12%,54px)!important;height:28px!important;font-size:18px;opacity:.65}
 html body.prototype-ui[data-view] #chartSection #leHud:not(.leSystem) button.leZone small{display:none}
 html body.prototype-ui[data-view] #chartSection #leHud:not(.leSystem) button.leZone.active{opacity:1}
+#fjVideo{display:block;width:94px;height:70px;background:#000;border-radius:9px;object-fit:cover;transform:scaleX(-1)}
+#fjActiveVideo{position:absolute;right:5px;top:5px;z-index:1}
+#fjActiveVideo #fjVideo{width:48px;height:36px;opacity:.8;border:1px solid #36777c}
+#fjStatus{color:#8dfcf4;font-weight:700}
+#fjClose{min-width:44px}
+#fjMessage{position:absolute;top:5px;left:5px;max-width:60%;font:600 11px system-ui;color:#9effff;background:#081623d8;padding:4px 6px;border-radius:5px}
+#fjVector{position:absolute;bottom:5px;right:5px;width:34px;height:34px;border-radius:50%;border:1px solid #5de0e5;background:#0b202ba0;display:grid;place-items:center}
+#fjPuck{display:block;width:8px;height:8px;border-radius:50%;background:#8dfff4;box-shadow:0 0 6px #93f9ff}
