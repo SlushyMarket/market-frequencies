@@ -1,0 +1,43 @@
+name: Radio V2.3 public-key qualification (no synthesis)
+on:
+  push:
+    branches: [radio-v23-unattended-qualification]
+    paths: ['.github/workflows/radio-v23-public-signature-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b857509b9bc57b0479970178d0f40835336437c5
+          persist-credentials: false
+      - name: Run exact publisher and signature regression with no audio or reservation
+        run: |
+          openssl version
+          python -m unittest discover -s editorial -p 'test_*.py'
+      - name: Read real writer-signed pending data with production read-only credential
+        uses: actions/checkout@v4
+        with:
+          repository: slushymarkets/slushy-radio-editorial-data
+          ref: ff0efa6f5c2e0b140554836538a84271dc3020b8
+          token: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
+          path: .qualification-data
+          persist-credentials: false
+      - name: Cryptographically verify real writer seal, never publish pending data
+        env:
+          WRITER_PUBLIC_KEY: 'ed25519:MCowBQYDK2VwAyEAcyHVzVBikBTdTVHgKjOlWW94DnR7QGntYg5tStDa86w='
+        run: |
+          PYTHONPATH=editorial python - <<'PY'
+          import json,os,pathlib
+          from adaptive import digest
+          from adaptive_v2 import verify_envelope
+          record=json.loads(pathlib.Path('.qualification-data/pending-v2/writer-r401-231ab497e1dc0bd3a724e1fa1175b43a.json').read_text())
+          payload=verify_envelope(record['envelope'],os.environ['WRITER_PUBLIC_KEY'])
+          assert digest(payload)==record['hashes']['candidate_sha256']
+          assert len(payload['stations'])==10
+          print('Real writer Ed25519 signature and ten-station binding verified. Historical engineering control, not a current approval.')
+          PY
+          test ! -d daily-output || test -z "$(find daily-output -name '*.mp3' -print -quit)"
