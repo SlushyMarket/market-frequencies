@@ -92,6 +92,7 @@ jobs:
           SLUSHY_EDITORIAL_V2_ENABLED: ${{ vars.SLUSHY_EDITORIAL_V2_ENABLED }}
           SLUSHY_EDITORIAL_V2_CANDIDATE_PATH: .slushy-editorial-input/candidate-v2.json
           SLUSHY_EDITORIAL_V2_REVIEW_PATH: .slushy-editorial-input/review-v2.json
+          SLUSHY_EDITORIAL_V2_SNAPSHOT_PATH: .slushy-editorial-input/snapshot-v2.json
           SLUSHY_EDITORIAL_REVIEW_HMAC_KEY: ${{ secrets.SLUSHY_EDITORIAL_REVIEW_HMAC_KEY }}
           SLUSHY_EDITORIAL_ENABLED: ${{ vars.SLUSHY_EDITORIAL_ENABLED }}
           SLUSHY_EDITORIAL_POLICY_PATH: .slushy-editorial-input/policy.json
