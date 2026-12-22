@@ -61,12 +61,35 @@ jobs:
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           ffmpeg -version
+      # Private, data-only repository. Never execute files from this checkout.
+      # If absent or unreadable, the publisher keeps its deployed editorial logic.
+      - name: Read Mission Control editorial handoff
+        if: steps.gate.outputs.proceed == 'true' && vars.SLUSHY_EDITORIAL_ENABLED == 'true' && vars.SLUSHY_EDITORIAL_REPOSITORY != ''
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.SLUSHY_EDITORIAL_REPOSITORY }}
+          ref: main
+          token: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
+          path: .slushy-editorial-input
+          persist-credentials: false
       - name: Generate and validate batch
         if: steps.gate.outputs.proceed == 'true'
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           GENERATE_AUDIO: ${{ steps.gate.outputs.publish }}
+          SLUSHY_EDITORIAL_V2_ENABLED: ${{ vars.SLUSHY_EDITORIAL_V2_ENABLED }}
+          SLUSHY_EDITORIAL_V2_CANDIDATE_PATH: .slushy-editorial-input/candidate-v2.json
+          SLUSHY_EDITORIAL_V2_REVIEW_PATH: .slushy-editorial-input/review-v2.json
+          SLUSHY_EDITORIAL_REVIEW_HMAC_KEY: ${{ secrets.SLUSHY_EDITORIAL_REVIEW_HMAC_KEY }}
+          SLUSHY_EDITORIAL_ENABLED: ${{ vars.SLUSHY_EDITORIAL_ENABLED }}
+          SLUSHY_EDITORIAL_POLICY_PATH: .slushy-editorial-input/policy.json
+          SLUSHY_EDITORIAL_APPROVED_PATH: .slushy-editorial-input/last-approved.json
+          SLUSHY_EDITORIAL_HMAC_KEY: ${{ secrets.SLUSHY_EDITORIAL_HMAC_KEY }}
+          SLUSHY_EDITORIAL_APPROVED_HMAC_KEY: ${{ secrets.SLUSHY_EDITORIAL_APPROVED_HMAC_KEY }}
+          SLUSHY_EDITORIAL_MIN_VERSION: ${{ vars.SLUSHY_EDITORIAL_MIN_VERSION || '1' }}
+          SLUSHY_RADIO_RESERVE_PAID_ATTEMPT: ${{ vars.SLUSHY_RADIO_RESERVE_PAID_ATTEMPT }}
         run: python editorial/daily_radio.py
       - name: Publish complete batch in one commit
         if: steps.gate.outputs.publish == 'true'
