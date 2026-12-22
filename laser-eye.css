@@ -68,3 +68,8 @@ html body.prototype-ui[data-view] #chartSection #leHud:not(.leSystem) button.leZ
 #fjMessage{position:absolute;top:5px;left:5px;max-width:60%;font:600 11px system-ui;color:#9effff;background:#081623d8;padding:4px 6px;border-radius:5px}
 #fjVector{position:absolute;bottom:5px;right:5px;width:34px;height:34px;border-radius:50%;border:1px solid #5de0e5;background:#0b202ba0;display:grid;place-items:center}
 #fjPuck{display:block;width:8px;height:8px;border-radius:50%;background:#8dfff4;box-shadow:0 0 6px #93f9ff}
+#leDialog .enPanel{border:1px solid #3b8f91;background:#09202a;border-radius:12px;padding:12px;margin:12px 0}
+#leDialog .enPanel strong{font-size:16px;color:#a0fff6}
+#leDialog #enStart{width:100%}
+#leHud #enCenter{position:absolute;bottom:5px;left:5px;min-height:32px;font-size:10px;z-index:3;pointer-events:auto;padding:4px 7px;background:#122834;color:#aefefa}
+#leHud #enCenter[hidden]{display:none!important}
