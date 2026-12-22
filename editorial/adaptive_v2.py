@@ -272,6 +272,7 @@ def select_v2(env,review,writer_key,review_key,snapshot,now,minimum,prior_news=(
     p=validate_candidate(verify_envelope(env,writer_key),now,minimum)
     r=verify_review(review,review_key,p,now,writer_key)
     require_fresh_facts(p,snapshot,now)
+    if digest(snapshot)!=r["snapshot_sha256"]:raise Reject("snapshot differs from exact independent review")
     scripts=render_v2(p,snapshot,prior_news)
     if digest(scripts)!=r["scripts_sha256"]:raise Reject("fresh rendering differs from exact independent review")
     sources={k:{"fingerprint":news_fingerprint(v),"token":v["token"],"claim_sha256":digest(v["sentence"]),
@@ -289,7 +290,7 @@ def previous_news(manifest):
         for k,v in n.items():recent.add(k);recent.add(v["fingerprint"])
     return recent
 
-def choose_v2(base,snapshot,now,*,candidate_path=None,review_path=None,writer_key=None,review_key=None,minimum=1,previous_manifest_path=None,enabled=False,**v1):
+def choose_v2(base,snapshot,now,*,candidate_path=None,review_path=None,writer_key=None,review_key=None,minimum=1,previous_manifest_path=None,enabled=False,reviewed_snapshot=None,require_reviewed_snapshot=False,**v1):
     from adaptive import choose
     if enabled and not v1.get("kill"):
         try:
@@ -298,7 +299,9 @@ def choose_v2(base,snapshot,now,*,candidate_path=None,review_path=None,writer_ke
             prior=()
             if p["news"]:
                 prior=previous_news(read_json(previous_manifest_path,1024*1024))
-            return select_v2(candidate,review,writer_key,review_key,snapshot,now,int(minimum),prior)
+            if require_reviewed_snapshot and reviewed_snapshot is None:raise Reject("reviewed snapshot unavailable")
+            exact_snapshot=reviewed_snapshot if reviewed_snapshot is not None else snapshot
+            return select_v2(candidate,review,writer_key,review_key,exact_snapshot,now,int(minimum),prior)
         except (OSError,ValueError,KeyError,TypeError,OverflowError,AttributeError):
             pass
     scripts,provenance=choose(base,snapshot,now,key=writer_key,minimum=minimum,**v1)
