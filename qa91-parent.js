@@ -1242,6 +1242,7 @@ const assets=[['SOL','solana','Solana','Ecosystem benchmark'],['JUP','jupiter-ex
 // All shipped recordings work even if the optional transcript request is slow or offline.
 const recordings=Object.fromEntries(assets.map(([symbol])=>[symbol,{file:'briefings/'+symbol.toLowerCase()+'.mp3'}]));
 let playingEditorial=null;
+const radioEditorialDiagnostics=typeof location!=="undefined"&&new URLSearchParams(location.search).get("utm_source")==="mission_control";
 function radioEditorialLabel(value){
   switch(value){
     case 'adaptive-v2': return 'Adaptive V2.3';
@@ -1256,9 +1257,14 @@ function syncRadioEditorial(){
   const rec=playingEditorial?.symbol===active[0]?playingEditorial.recording:recordings[active[0]];
   const label=device?'Device voices':radioEditorialLabel(rec?.editorialMode);
   const subtitle=el('radioSubtitle'),hifi=el('hifiEditorialMode');
+  if(!radioEditorialDiagnostics){
+    if(subtitle){const text=active[0]+' Market Briefing · '+(device?'Snapshot':'Recorded');if(subtitle.textContent!==text)subtitle.textContent=text;subtitle.title='';}
+    if(hifi){hifi.hidden=true;hifi.textContent='';hifi.title='';hifi.dataset.edition='other';}
+    return;
+  }
   const detail=device?'Live snapshot using device voices':(rec?.timestamp?'Recorded market snapshot '+new Date(rec.timestamp).toLocaleString():'Recorded editorial metadata unavailable');
   if(subtitle){const text=active[0]+' · '+label;if(subtitle.textContent!==text)subtitle.textContent=text;subtitle.title=detail;}
-  if(hifi){if(hifi.textContent!==label)hifi.textContent=label;hifi.title=detail;hifi.dataset.edition=device?'device':rec?.editorialMode==='adaptive-v2'?'v2':rec?.editorialMode==='legacy-fallback'?'fallback':'other';}
+  if(hifi){hifi.hidden=false;if(hifi.textContent!==label)hifi.textContent=label;hifi.title=detail;hifi.dataset.edition=device?'device':rec?.editorialMode==='adaptive-v2'?'v2':rec?.editorialMode==='legacy-fallback'?'fallback':'other';}
 }
 
 const el=id=>document.getElementById(id),usd=v=>Number.isFinite(v)?v.toLocaleString('en-US',{style:'currency',currency:'USD',maximumSignificantDigits:7}):'—',compact=v=>Number.isFinite(v)?'$'+Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
