@@ -1,0 +1,47 @@
+name: V2.3 unattended text qualification (zero synthesis)
+on:
+  push:
+    branches: [radio-v23-unattended-qualification]
+    paths: ['.github/workflows/radio-v23-unattended-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  no-tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Regression tests and December 22 historical replay
+        run: python -m unittest discover -s editorial -p 'test_*.py'
+      - name: Verify publisher access to existing role receipts
+        uses: actions/checkout@v4
+        with:
+          repository: slushymarkets/slushy-radio-editorial-data
+          token: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
+          path: .private-role-receipts
+          persist-credentials: false
+      - name: Confirm distinct nonpublishable role receipt types
+        run: |
+          python - <<'PY'
+          import pathlib, json
+          root=pathlib.Path('.private-role-receipts/rehearsals/prodqual-workers')
+          for role in ('writer','reviewer'):
+              files=list(root.glob(role+'-r391-*.json'))
+              assert files
+              for f in files:
+                  x=json.loads(f.read_text())
+                  assert x['role']==role and x['publishable'] is False and x['release_authorized'] is False and x['paid_synthesis'] is False
+          print('Both distinct credential qualification receipts read successfully.')
+          PY
+      - name: Live data writer and actual publisher dry run (test signatures only)
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          GENERATE_AUDIO: 'false'
+        run: python editorial/rehearse_daily_editorial.py
+      - name: Ensure no audio output or reservations
+        run: |
+          test ! -f daily-output/manifest.json
+          test -z "$(find daily-output -name '*.mp3' -print -quit)"
+          git diff --exit-code
