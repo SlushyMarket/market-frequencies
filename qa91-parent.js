@@ -2759,6 +2759,20 @@ window.mfLaserEyeChart=Object.freeze({
     if(Math.abs(w.count-viewCount)<1e-6&&Math.abs(w.offset-viewOffset)<1e-6)return false;
     viewCount=w.count;viewOffset=w.offset;manualView=true;draw(current,true);return true;
   },
+  // Face joystick uses the same continuous center/zoom geometry as the touch
+  // joystick; profiles limit maximum speed independently of touch preferences.
+  faceSteer(x,y,dt,profile='sensitive'){
+    if(!this.ready()||![x,y,dt].every(Number.isFinite)||dt<=0||dt>.05||Math.abs(x)>1||Math.abs(y)>1)return false;
+    if(!x&&!y){this.finish();return false}
+    if(laserSteeredData!==current){endGesture();window.microHistory?.cancelNavigation?.();laserSteeredData=current}
+    const rates={gentle:[1.5,.25,1.8],normal:[2.7,.55,2.9],sensitive:[4.8,1,4.8],turbo:[8,2.5,9]};
+    const [pan,history,zoom]=rates[profile]||rates.sensitive;
+    const n=current.candles.length,center=n-viewOffset-viewCount/2,count=clampNav(viewCount*Math.exp(-y*dt*zoom),Math.min(8,n),n);
+    const nextCenter=center+x*dt*Math.max(count*pan,n*history);
+    const w=window.ChartNavigation.fluidWindow(Math.max(-count*.25,n-nextCenter-count/2),count,n);
+    if(Math.abs(w.count-viewCount)<1e-6&&Math.abs(w.offset-viewOffset)<1e-6)return false;
+    viewCount=w.count;viewOffset=w.offset;manualView=true;draw(current,true);return true;
+  },
   finish(){const d=laserSteeredData;laserSteeredData=null;if(d&&d===current&&document.body.dataset.view==='chartSection'&&!document.hidden)draw(d)},
   command(direction){
     if(!this.ready())return false;
