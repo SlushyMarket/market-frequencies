@@ -4,7 +4,7 @@ from market_intelligence import collect, IDS
 from onchain import collect_onchain, dollars
 from validate import TOKENS, validate
 from pronunciation import dialogue_batch
-from adaptive import reserve_paid_attempt, MAX_CHARS, MAX_CREDITS
+from adaptive import reserve_paid_attempt, MAX_CHARS, MAX_CREDITS, read_json
 from adaptive_v2 import choose_v2
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -92,9 +92,18 @@ for k,m in markets.items():
         turns.append({"speaker":"Slushy","text":endings[k]})
     scripts[k]={"dialogue":turns}
 
+# V2 receives the exact independently reviewed snapshot; it never substitutes
+# newly fetched facts for that snapshot. The live collection above remains the fallback.
+reviewed_snapshot = None
+if os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true" and os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true":
+    try:
+        reviewed_snapshot = read_json(os.getenv("SLUSHY_EDITORIAL_V2_SNAPSHOT_PATH"), 1024*1024)
+    except (OSError, ValueError, TypeError):
+        pass
 # Choose a signed, date-bound editorial policy. Missing/invalid input uses deployed wording.
 scripts, provenance = choose_v2(scripts, snapshot, dt.datetime.now(dt.timezone.utc),
     enabled=os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true",
+    reviewed_snapshot=reviewed_snapshot,require_reviewed_snapshot=True,
     candidate_path=os.getenv("SLUSHY_EDITORIAL_V2_CANDIDATE_PATH"),
     review_path=os.getenv("SLUSHY_EDITORIAL_V2_REVIEW_PATH"),
     review_key=os.getenv("SLUSHY_EDITORIAL_REVIEW_HMAC_KEY"),
@@ -104,6 +113,9 @@ scripts, provenance = choose_v2(scripts, snapshot, dt.datetime.now(dt.timezone.u
     approved_path=os.getenv("SLUSHY_EDITORIAL_APPROVED_PATH"),
     approved_key=os.getenv("SLUSHY_EDITORIAL_APPROVED_HMAC_KEY"),
     kill=os.getenv("SLUSHY_EDITORIAL_ENABLED") != "true")
+if provenance["mode"]=="adaptive-v2":
+    snapshot=reviewed_snapshot
+    markets=snapshot["markets"]
 (out/"adaptive-provenance.json").write_text(json.dumps(provenance,indent=2))
 print("Editorial mode:",provenance["mode"])
 
