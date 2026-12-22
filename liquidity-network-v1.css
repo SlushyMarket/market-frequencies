@@ -1,0 +1,10 @@
+/* Liquidity network: fixed 24h turnover palette, independent signed reserve corona. */
+#stage.orbit-view .bubble.liquidity-network{--liq-hue:245;--rim:147 123 255;--numeric:#f5f5ff;--base:#03060c;--tint:hsl(var(--liq-hue) 66% 12%);--arc:conic-gradient(from -60deg,hsl(var(--liq-hue) 85% 46%),#e8f8ff 7%,hsl(var(--liq-hue) 96% 53%) 13%,hsl(var(--liq-hue) 76% 25%) 28%,hsl(var(--liq-hue) 95% 64%) 38%,hsl(var(--liq-hue) 78% 20%) 48%,hsl(var(--liq-hue) 98% 60%) 60%,#eafaff 67%,hsl(var(--liq-hue) 82% 25%) 83%,hsl(var(--liq-hue) 95% 50%) 96%);--edge:hsl(var(--liq-hue) 96% 64%);--glint:hsl(var(--liq-hue) 90% 80%)}
+#stage.orbit-view .bubble.liquidity-network .orb{background:radial-gradient(ellipse 24% 17% at 21% 12%,#fffa,transparent 67%),radial-gradient(ellipse 26% 26% at 79% 85%,hsl(var(--liq-hue) 95% 62%/.25),transparent 75%),radial-gradient(circle closest-side,var(--base) 47%,var(--tint) 74%,transparent 98%),var(--arc);box-shadow:0 0 .4em hsl(var(--liq-hue) 90% 60%/.64),0 0 1.3em hsl(var(--liq-hue) 90% 60%/.27)}
+#stage.orbit-view .bubble.liq-volume-missing{--liq-hue:220!important;--tint:#141820!important;--arc:linear-gradient(135deg,#778098,#22252e 38%,#7a8190 70%,#3a3e47)!important}
+#stage.orbit-view .bubble.liquidity-network .symmetric-corona,#stage.orbit-view .bubble.liquidity-network .performance-tongues{display:none!important}
+#stage.orbit-view .bubble.liquidity-network .corona{opacity:0!important;display:block!important}
+#stage.orbit-view .bubble.liquidity-network.liq-change-known .corona{opacity:calc(.32 + .68 * var(--liq-strength))!important;scale:calc(.88 + .24 * var(--liq-strength));--hot:#d6ffff;--gas:#00edff;--cool:#1266ff;--tip:#7854ff}
+#stage.orbit-view .bubble.liquidity-network.liq-change-down .corona{--hot:#ffd8f4;--gas:#ff22b2;--cool:#e7196e;--tip:#9d23fe}
+#stage.orbit-view .bubble.liquidity-network .corona>i::before{background:var(--plasma)!important}
+#stage.orbit-view .liquidity-current,#stage.orbit-view .liquidity-sparks{pointer-events:none!important}

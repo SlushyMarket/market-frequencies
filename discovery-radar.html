@@ -28,12 +28,12 @@
     </nav>
     <small>
       Relative performance uses the asset/SOL price ratio. Volume activity is 24h volume divided by market cap, or the mean daily turnover over the selected 7D or 30D window.
-      Solana DEX figures are GeckoTerminal onchain data for each token's top Solana pools, through the CoinGecko API.
+      Solana DEX reserve is the provider token-level USD total across pools; directional trade counts use top pools. Reserve change includes price effects, not necessarily deposits or withdrawals. Currents indicate reserve / market cap, not SOL transfers.
       Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by <a href="https://www.coingecko.com/?utm_source=market-frequencies&amp;utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a>.
     </small></div>
   </main>
   <script src="/radar-dual-plasma-preview-v1.js"></script>
-  <script src="/dual-plasma-flow-v1.js"></script>
+  <link rel="stylesheet" href="/liquidity-network-v1.css"><script src="/liquidity-network-v1.js"></script>
 
   <!-- Market Frequencies integration (not part of the V154 design): onchain details, token selection
        shared with the page around it, and the frame height. Messages are same origin only. -->
@@ -92,14 +92,15 @@
             ? o.buys24h.toLocaleString("en-US") + " buys · " + o.sells24h.toLocaleString("en-US") + " sells" : "";
           detail.append(
             tile("Solana DEX trades · 24h", share + "% buys", trades, share >= 50 ? "cyan" : "pink"),
-            tile("Solana pool liquidity", money(o.liquidityUsd), o.pools > 1 ? "Top " + o.pools + " Solana pools" : "Top Solana pool"),
+            tile("Solana pool liquidity", money(o.liquidityUsd), "Provider token-level aggregate reserve"),
           );
         }
         if(symbol!=="SOL"){
-          const flow=window.DualPlasmaFlow?.pair(o);
-          const coverage=(o?.flowPools??0)+"/"+(o?.flowEligiblePools??0)+" tracked pools";
-          const note=flow?coverage+" · 24h as of "+new Date(flow.at).toLocaleString():coverage+" · incomplete or stale data; currents hidden";
-          detail.append(tile("DEX buy volume · 24h",flow?money(flow.buy):"Unavailable",note,"cyan"),tile("DEX sell volume · 24h",flow?money(flow.sell):"Unavailable",note,"pink"));
+          const x=window.LiquidityNetwork?.get(symbol);
+          const fmtPct=n=>Number.isFinite(n)?n.toFixed(2)+"%":"Unavailable";
+          const change=x?.change;
+          detail.append(tile("24h volume / market cap",fmtPct(x?.volume),"Global trading turnover · bubble color"),tile("Solana DEX reserve / market cap",fmtPct(x?.liquidity),"Current aggregate USD reserve · violet current"),tile(period+" reserve change",change?(change.pct>0?"+":"")+fmtPct(change.pct):"Unavailable",change?"Matched observations · "+new Date(change.from).toLocaleString():"Collecting matched snapshots on this browser",change?.pct<0?"pink":"cyan"));
+
         }
         // Attribution next to the onchain figures (CoinGecko attribution guide).
         if (o) {
@@ -114,7 +115,7 @@
       window.addEventListener("message", (event) => {
         if (event.origin !== window.origin || event.source !== host) return;
         const m = event.data || {};
-        if(m.type==="mf:visibility"){document.documentElement.classList.toggle("mf-inactive",!m.visible);if(m.visible){scheduleFit();warmCoronas()}else stopWarm();if(qa37CanvasEnabled)qa37Sync();window.DualPlasmaFlow?.sync();return}
+        if(m.type==="mf:visibility"){document.documentElement.classList.toggle("mf-inactive",!m.visible);if(m.visible){scheduleFit();warmCoronas()}else stopWarm();if(qa37CanvasEnabled)qa37Sync();window.LiquidityNetwork?.sync(market,period,!snapshot&&view==="Orbit");return}
         if(m.type==="mf:request-info"){parentInfoOpen=true;showDetail();if(needsVolumeHistory())void loadVolumeHistory();return}
         if(m.type==="mf:close-info"){parentInfoOpen=false;return}
         if(m.type==="mf:refresh-info"){ $("refresh").click();showDetail();return }
@@ -124,7 +125,7 @@
         if(m.type==="mf:compression"&&m.states&&typeof m.states==="object"){qa23SonarRevision++;sonarStates.clear();sonarAsOf=typeof m.asOfDay==="string"?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&&Number.isInteger(c.level)&&c.level>=0&&c.level<=4&&typeof c.label==="string")sonarStates.set(symbol,c)}if(view==="Orbit"){for(const b of $("stage").querySelectorAll(".bubble")){const a=data.find(a=>a.n===b.dataset.asset);if(a){applySonarVisual(b,a);applyPerformanceCorona(b,a)}}}showDetail();return}
         if (m.type === "mf:onchain" && m.rows && typeof m.rows === "object") {
           onchain = m.rows;
-          window.DualPlasmaFlow?.setRows(onchain);
+          window.LiquidityNetwork?.setRows(onchain);
           showDetail();
         } else if (m.type === "mf:selected" && data.some((a) => a.n === m.symbol)) {
           if (selected === m.symbol) return;

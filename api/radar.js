@@ -75,6 +75,8 @@ function slim(t, isBaseline = false, compression = null, flowAsOf = null) {
       flowPools: isBaseline ? 0 : o.flowPools,
       flowEligiblePools: isBaseline ? 0 : o.flowEligiblePools,
       flowAsOf,
+      liquidityAsOf: flowAsOf,
+      liquidityScope: 'solana-token-total-reserve-v1',
     },
     compression,
     errors: t.errors,

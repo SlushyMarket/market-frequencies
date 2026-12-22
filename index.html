@@ -194,12 +194,12 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
     &lt;/nav&gt;
     &lt;small&gt;
       Relative performance uses the asset/SOL price ratio. Volume activity is 24h volume divided by market cap, or the mean daily turnover over the selected 7D or 30D window.
-      Solana DEX figures are GeckoTerminal onchain data for each token&#x27;s top Solana pools, through the CoinGecko API.
+      Solana DEX reserve is the provider token-level USD total across pools; directional trade counts use top pools. Reserve change includes price effects, not necessarily deposits or withdrawals. Currents indicate reserve / market cap, not SOL transfers.
       Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by &lt;a href=&quot;https://www.coingecko.com/?utm_source=market-frequencies&amp;amp;utm_medium=referral&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CoinGecko&lt;/a&gt;.
     &lt;/small&gt;&lt;/div&gt;
   &lt;/main&gt;
   &lt;script src=&quot;/radar-dual-plasma-preview-v1.js&quot;&gt;&lt;/script&gt;
-  &lt;script src=&quot;/dual-plasma-flow-v1.js&quot;&gt;&lt;/script&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/liquidity-network-v1.css&quot;&gt;&lt;script src=&quot;/liquidity-network-v1.js&quot;&gt;&lt;/script&gt;
 
   &lt;!-- Market Frequencies integration (not part of the V154 design): onchain details, token selection
        shared with the page around it, and the frame height. Messages are same origin only. --&gt;
@@ -258,20 +258,21 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
             ? o.buys24h.toLocaleString(&quot;en-US&quot;) + &quot; buys · &quot; + o.sells24h.toLocaleString(&quot;en-US&quot;) + &quot; sells&quot; : &quot;&quot;;
           detail.append(
             tile(&quot;Solana DEX trades · 24h&quot;, share + &quot;% buys&quot;, trades, share &gt;= 50 ? &quot;cyan&quot; : &quot;pink&quot;),
-            tile(&quot;Solana pool liquidity&quot;, money(o.liquidityUsd), o.pools &gt; 1 ? &quot;Top &quot; + o.pools + &quot; Solana pools&quot; : &quot;Top Solana pool&quot;),
+            tile(&quot;Solana pool liquidity&quot;, money(o.liquidityUsd), &quot;Provider token-level aggregate reserve&quot;),
           );
         }
         if(symbol!==&quot;SOL&quot;){
-          const flow=window.DualPlasmaFlow?.pair(o);
-          const coverage=(o?.flowPools??0)+&quot;/&quot;+(o?.flowEligiblePools??0)+&quot; tracked pools&quot;;
-          const note=flow?coverage+&quot; · 24h as of &quot;+new Date(flow.at).toLocaleString():coverage+&quot; · incomplete or stale data; currents hidden&quot;;
-          detail.append(tile(&quot;DEX buy volume · 24h&quot;,flow?money(flow.buy):&quot;Unavailable&quot;,note,&quot;cyan&quot;),tile(&quot;DEX sell volume · 24h&quot;,flow?money(flow.sell):&quot;Unavailable&quot;,note,&quot;pink&quot;));
+          const x=window.LiquidityNetwork?.get(symbol);
+          const fmtPct=n=&gt;Number.isFinite(n)?n.toFixed(2)+&quot;%&quot;:&quot;Unavailable&quot;;
+          const change=x?.change;
+          detail.append(tile(&quot;24h volume / market cap&quot;,fmtPct(x?.volume),&quot;Global trading turnover · bubble color&quot;),tile(&quot;Solana DEX reserve / market cap&quot;,fmtPct(x?.liquidity),&quot;Current aggregate USD reserve · violet current&quot;),tile(period+&quot; reserve change&quot;,change?(change.pct&gt;0?&quot;+&quot;:&quot;&quot;)+fmtPct(change.pct):&quot;Unavailable&quot;,change?&quot;Matched observations · &quot;+new Date(change.from).toLocaleString():&quot;Collecting matched snapshots on this browser&quot;,change?.pct&lt;0?&quot;pink&quot;:&quot;cyan&quot;));
+
         }
         // Attribution next to the onchain figures (CoinGecko attribution guide).
         if (o) {
           const credit = document.createElement(&quot;small&quot;);
           credit.className = &quot;sourceCredit&quot;;
-          credit.innerHTML = &#x27;On-chain data provided by &lt;a href=&quot;https://www.geckoterminal.com/?utm_source=market-frequencies&amp;amp;utm_medium=referral&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;GeckoTerminal&lt;/a&gt; · Data provided by &lt;a href=&quot;https://www.coingecko.com/?utm_source=market-frequencies&amp;amp;utm_medium=referral&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CoinGecko&lt;/a&gt;&#x27;;
+          credit.innerHTML = 'On-chain data provided by &lt;a href=&quot;https://www.geckoterminal.com/?utm_source=market-frequencies&amp;amp;utm_medium=referral&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;GeckoTerminal&lt;/a&gt; · Data provided by &lt;a href=&quot;https://www.coingecko.com/?utm_source=market-frequencies&amp;amp;utm_medium=referral&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CoinGecko&lt;/a&gt;';
           detail.append(credit);
         }
         postInfo();
@@ -280,7 +281,7 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
       window.addEventListener(&quot;message&quot;, (event) =&gt; {
         if (event.origin !== window.origin || event.source !== host) return;
         const m = event.data || {};
-        if(m.type===&quot;mf:visibility&quot;){document.documentElement.classList.toggle(&quot;mf-inactive&quot;,!m.visible);if(m.visible){scheduleFit();warmCoronas()}else stopWarm();if(qa37CanvasEnabled)qa37Sync();window.DualPlasmaFlow?.sync();return}
+        if(m.type===&quot;mf:visibility&quot;){document.documentElement.classList.toggle(&quot;mf-inactive&quot;,!m.visible);if(m.visible){scheduleFit();warmCoronas()}else stopWarm();if(qa37CanvasEnabled)qa37Sync();window.LiquidityNetwork?.sync(market,period,!snapshot&amp;&amp;view===&quot;Orbit&quot;);return}
         if(m.type===&quot;mf:request-info&quot;){parentInfoOpen=true;showDetail();if(needsVolumeHistory())void loadVolumeHistory();return}
         if(m.type===&quot;mf:close-info&quot;){parentInfoOpen=false;return}
         if(m.type===&quot;mf:refresh-info&quot;){ $(&quot;refresh&quot;).click();showDetail();return }
@@ -290,7 +291,7 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
         if(m.type===&quot;mf:compression&quot;&amp;&amp;m.states&amp;&amp;typeof m.states===&quot;object&quot;){qa23SonarRevision++;sonarStates.clear();sonarAsOf=typeof m.asOfDay===&quot;string&quot;?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&amp;&amp;Number.isInteger(c.level)&amp;&amp;c.level&gt;=0&amp;&amp;c.level&lt;=4&amp;&amp;typeof c.label===&quot;string&quot;)sonarStates.set(symbol,c)}if(view===&quot;Orbit&quot;){for(const b of $(&quot;stage&quot;).querySelectorAll(&quot;.bubble&quot;)){const a=data.find(a=&gt;a.n===b.dataset.asset);if(a){applySonarVisual(b,a);applyPerformanceCorona(b,a)}}}showDetail();return}
         if (m.type === &quot;mf:onchain&quot; &amp;&amp; m.rows &amp;&amp; typeof m.rows === &quot;object&quot;) {
           onchain = m.rows;
-          window.DualPlasmaFlow?.setRows(onchain);
+          window.LiquidityNetwork?.setRows(onchain);
           showDetail();
         } else if (m.type === &quot;mf:selected&quot; &amp;&amp; data.some((a) =&gt; a.n === m.symbol)) {
           if (selected === m.symbol) return;

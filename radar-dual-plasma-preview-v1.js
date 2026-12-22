@@ -1605,55 +1605,8 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
     function aftershockVisualReturn(symbol){const raw=aftershockRaw(symbol);return Number.isFinite(raw)&&raw>=0?Math.min(50,raw*5):0;}
     function aftershockLabel(symbol){const raw=aftershockRaw(symbol);return Number.isFinite(raw)?raw.toFixed(2)+(volumeIsSaved()?" (saved)":"")+" · "+(volumeHistory?.sampleThrough?.slice(0,10)||"date unavailable")+" UTC":"unavailable";}
     function applyPerformanceCorona(b,a){
-      const enabled=view==="Orbit"&&!snapshot&&a.n!=="SOL"&&Number.isFinite(a.v)&&aftershockVisualReturn(a.n)>0;
-      b.classList.toggle("performance-corona",enabled);
-      // Same amplified magnitude for both signs, with original style-specific geometry caps.
-      const visualReturn=enabled?aftershockVisualReturn(a.n):0;
-      const headroom=flareHeadroom(visualReturn,10);
-      const strength=Math.min(1,visualReturn/10);
-      // Daily moves use the amplified value; weekly and monthly preserve the approved raw bands.
-      const band=tendrilBand(visualReturn),isTendrils=symmetricStyle==="tendrils";
-      const energy=isTendrils?(enabled&&visualReturn>0?band.energy:0):Math.sqrt(strength);
-      const flareKey=energy+":"+headroom;
-      if(b.dataset.flareKey!==flareKey){
-        b.dataset.flareKey=flareKey;
-        b.style.setProperty("--flare-primary",String(.55+.45*energy));
-        b.style.setProperty("--flare-secondary",String(.12+.88*energy));
-        b.style.setProperty("--flare-reach",String(1+.12*energy+.06*headroom));
-        b.style.setProperty("--flare-light",String(1+.6*energy+.45*headroom));
-      }
-      if(b.dataset.coronaStyle!==symmetricStyle)b.dataset.coronaStyle=symmetricStyle;
-      if(a.n!=="SOL"&&!snapshot){const info=(b.getAttribute("aria-label")||a.n)+" · Daily Volume Aftershock: "+aftershockLabel(a.n);setAttrIfChanged(b,"aria-label",info);b.title=info;}
-      if(symmetricStyle!=="tendrils"){applySymmetricCorona(b,a,enabled,strength,energy,visualReturn);return;}
-      const alternate=b.querySelector(".symmetric-corona");if(alternate){cancelCoronaSwap(alternate);if(!alternate.hidden)alternate.hidden=true;}
-      const original=b.querySelector(".performance-tongues");if(original&&original.hidden)original.hidden=false;
-      // Distinct, rim-anchored plasma tongues. Deterministic geometry, not random price motion.
-      const layer=b.querySelector(".performance-tongues");
-      if(layer){
-        const key=enabled&&visualReturn>0?band.label+":"+(a.v<0?"neg":"pos"):"off";
-        if(layer.dataset.key!==key){
-          layer.dataset.key=key;
-          if(!enabled||strength===0){layer.replaceChildren();}
-          else{
-            const n=band.count, seed=Object.keys(ids).indexOf(a.n)*.71;
-            const polar=(r,angle)=>[50+r*Math.cos(angle),50+r*Math.sin(angle)].map(x=>x.toFixed(2)).join(" ");
-            const paths=[];
-            for(let k=0;k<n;k++){
-              const angle=2*Math.PI*k/n+seed+.16*Math.sin(k*2.7+seed);
-              const reach=band.reach*(.65+.35*Math.abs(Math.sin(k*1.91+seed)));
-              const bend=.10*Math.sin(k*2.31+seed);
-              const d="M "+polar(47,angle)+" C "+polar(54+reach*.12,angle+bend)+" "+polar(49+reach*.68,angle-bend*.55)+" "+polar(50+reach,angle+bend*.35);
-              paths.push('<path class="flare-soft" d="'+d+'"/><path class="flare-hot" d="'+d+'"/>');
-              if(Math.floor((k+1)*band.forks/n)>Math.floor(k*band.forks/n)){const fork="M "+polar(49+reach*.36,angle+bend*.2)+" Q "+polar(50+reach*.65,angle+.12)+" "+polar(50+reach*.82,angle+.23);paths.push('<path class="flare-fork" d="'+fork+'"/>');}
-            }
-            layer.innerHTML=paths.join("");
-          }
-        }
-        setStyleIfChanged(layer,"--tongue-opacity",String(enabled&&visualReturn>0?band.opacity:0));
-        setStyleIfChanged(layer,"--tongue-width",String(band.width));
-        if(layer.style.scale!=="1")layer.style.scale="1";
-      }
-      
+      b.classList.remove("performance-corona");
+      window.LiquidityNetwork?.applyBubble(b,a,market,period,!snapshot&&view==="Orbit");
     }
     function applySonarVisual(b,a){
       const state=sonarState(a.n),on=view==="Orbit"&&!snapshot;
@@ -1953,7 +1906,7 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
           const dimension=diameter.toFixed(2)+"%";if(b.style.width!==dimension)b.style.width=b.style.height=dimension;
           b.classList.toggle("divergence-preview",!snapshot);
           b.classList.add("bubble");
-          b.classList.toggle("unknown",unknown);b.classList.toggle("neg",!unknown&&tint<0);
+          b.classList.toggle("unknown",unknown);b.classList.toggle("neg",snapshot&&!unknown&&tint<0);
           b.classList.toggle("anchor",a.n==="SOL");b.classList.toggle("selected",a.n===selected);
           b.classList.toggle("standout",snapshot&&a.n==="DRIFT");
           if (b.classList.contains("neg")) {
@@ -1966,7 +1919,7 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
             img?.remove();
             if (a.logo) b.querySelector("b").insertAdjacentHTML("beforebegin", logo(a));
           }
-          applySonarVisual(b,a);applyVolumePlasma(b,a);applyPerformanceCorona(b,a);
+          applySonarVisual(b,a);b.classList.remove("turnover-plasma");applyPerformanceCorona(b,a);
           setAttrIfChanged(b,"aria-pressed",String(selected===a.n));
     }
     let timeframeRequest=null,timeframeCommitImages=null,qa20NativeImages=0,qa20VectorSwaps=0,qa20Cancelled=0,qa20DecodeFallbacks=0;
@@ -2289,16 +2242,15 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
         let breadth = stage.querySelector(".breadth");
         if(!breadth){breadth=document.createElement("div");breadth.className="breadth";stage.append(breadth)}
         const readingSummary = !list.length ? emptyMetricMessage() : metric==="Volume activity"&&!snapshot ? "Gas shade = turnover · 0–50%+ · color family = vs SOL" : list.filter(a=>val(a)<0).length+" of "+list.length+(snapshot?" below usual-behavior baseline":" underperforming SOL");
-        const aftershockCoverage=data.filter(a=>a.n!=="SOL"&&Number.isFinite(aftershockRaw(a.n))).length;
-        const nextBreadth = !snapshot && list.length ? (metric==="Volume activity"?"Gas = turnover · ":"")+"Size/color = vs SOL · Flares = daily Aftershock · Breath = Sonar"+(aftershockCoverage<9?" · Aftershock "+aftershockCoverage+"/9":volumeIsSaved()?" · saved":"") : readingSummary;
+        const nextBreadth = !snapshot && list.length ? "Size = vs SOL · Color = 24h volume/cap · Breath = Sonar" : readingSummary;
         breadth.dataset.baseLegend=nextBreadth;
-        const legend=window.DualPlasmaFlow?.legend();
+        const legend=window.LiquidityNetwork?.legend();
         const text=nextBreadth+(legend?"\n"+legend:"");if(breadth.textContent!==text)breadth.textContent=text;
       }
       if(parentInfoOpen||visibleVolumeSummary())showDetail();
       if(qa37CanvasEnabled)qa37Sync();if(qa78Pixi)qa78Sync();
       if((qa77Resident||qa74DirectGL||qa73GPU)&&view==="Orbit"&&market&&!snapshot&&(!qa40InitialPrepPending||metric==="Volume activity"))qa29ScheduleMask();
-      window.DualPlasmaFlow?.sync();
+      window.LiquidityNetwork?.sync(market,period,!snapshot&&view==="Orbit");
       // QA27: hidden details are rebuilt on demand, not on the Orbit paint frame.
     }
     function showDetail() {
@@ -2343,6 +2295,7 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
         }
         out.own = own;
         const cap = row?.market_cap, volume = row?.total_volume;
+        out.cap=known(cap)&&cap>0?cap:null;
         const ratio = known(cap) && cap > 0 && known(volume) && volume >= 0 ? 100 * volume / cap : null;
         out.vol = known(ratio) ? ratio : null;
         return out;
