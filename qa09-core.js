@@ -2,6 +2,26 @@
 const assets=[['SOL','solana','Solana','Ecosystem benchmark'],['JUP','jupiter-exchange-solana','Jupiter','Trading aggregation'],['BONK','bonk','Bonk','Community token'],['RAY','raydium','Raydium','Decentralized exchange'],['PYTH','pyth-network','Pyth Network','Market data oracles'],['PENGU','pudgy-penguins','Pudgy Penguins','Consumer ecosystem'],['JTO','jito-governance-token','Jito','Staking infrastructure'],['ORCA','orca','Orca','Decentralized exchange'],['HNT','helium','Helium','Wireless infrastructure'],['DRIFT','drift-protocol','Drift','Derivatives infrastructure']];
 // All shipped recordings work even if the optional transcript request is slow or offline.
 const recordings=Object.fromEntries(assets.map(([symbol])=>[symbol,{file:'briefings/'+symbol.toLowerCase()+'.mp3'}]));
+let playingEditorial=null;
+function radioEditorialLabel(value){
+  switch(value){
+    case 'adaptive-v2': return 'Adaptive V2.3';
+    case 'adaptive': return 'Adaptive V1';
+    case 'approved-fallback': return 'Adaptive V1 fallback';
+    case 'legacy-fallback': return 'Standard fallback';
+    default: return 'Mode unrecorded';
+  }
+}
+function syncRadioEditorial(){
+  const device=el('source').value==='device';
+  const rec=playingEditorial?.symbol===active[0]?playingEditorial.recording:recordings[active[0]];
+  const label=device?'Device voices':radioEditorialLabel(rec?.editorialMode);
+  const subtitle=el('radioSubtitle'),hifi=el('hifiEditorialMode');
+  const detail=device?'Live snapshot using device voices':(rec?.timestamp?'Recorded market snapshot '+new Date(rec.timestamp).toLocaleString():'Recorded editorial metadata unavailable');
+  if(subtitle){const text=active[0]+' · '+label;if(subtitle.textContent!==text)subtitle.textContent=text;subtitle.title=detail;}
+  if(hifi){if(hifi.textContent!==label)hifi.textContent=label;hifi.title=detail;hifi.dataset.edition=device?'device':rec?.editorialMode==='adaptive-v2'?'v2':rec?.editorialMode==='legacy-fallback'?'fallback':'other';}
+}
+
 const el=id=>document.getElementById(id),usd=v=>Number.isFinite(v)?v.toLocaleString('en-US',{style:'currency',currency:'USD',maximumSignificantDigits:7}):'—',compact=v=>Number.isFinite(v)?'$'+Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v):'—';
 let active=assets[0],markets=new Map(),cache=new Map(),controller,seq=0,current=null,windowDays=10;
 let chartGeometry=null,standoutSelectionRevision=0;
@@ -33,6 +53,7 @@ for(const a of assets){const b=document.createElement('button');b.textContent=a[
 const signed=v=>(v>0?'+':'')+v.toFixed(2);
 function metrics(){const c=current?.candles;if(!c||c.length<2)return {};const last=c[c.length-1],first=c[0],target=last[0]-7*86400000;const old=c.filter(x=>x[0]<=target).pop();const prior=c.slice(-21,-1),lo=Math.min(...prior.map(x=>x[3])),hi=Math.max(...prior.map(x=>x[2]));const returns=c.slice(1).map((x,i)=>Math.log(x[4]/c[i][4]));const mean=returns.reduce((a,b)=>a+b,0)/returns.length;return {week:old?100*(last[4]/old[4]-1):null,span:100*(last[4]/first[4]-1),lo,hi,vol:100*Math.sqrt(returns.reduce((a,b)=>a+(b-mean)**2,0)/returns.length),position:hi>lo?100*(last[4]-lo)/(hi-lo):null};}
 function renderRadio(){
+syncRadioEditorial();
 const rec=recordings[active[0]];
 if(el('source').value==='recorded'&&!rec?.lines){
   el('radioTitle').textContent='Recorded '+active[0]+' briefing';
@@ -256,7 +277,7 @@ function clearFocus(){el('chart').classList.remove('range-focus','history-focus'
 function stopRadio(immediate=false){
   speechRun++;
   const voice=mode==='device';
-  mode='';paused=false;
+  mode='';paused=false;playingEditorial=null;syncRadioEditorial();
   radio.stop(!immediate);
   if(tuningOscillator){try{tuningOscillator.stop()}catch{}tuningOscillator=null}
   if(voice&&'speechSynthesis' in window){window.speechSynthesis.cancel();window.speechSynthesis.resume()}
@@ -270,7 +291,7 @@ function stopRadio(immediate=false){
 }
 function tone(){if(muted||!el('tones').checked)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;context=context||new C();context.resume().catch(()=>{});const o=context.createOscillator(),g=context.createGain();o.frequency.value=440+assets.indexOf(active)*35;g.gain.setValueAtTime(.035,context.currentTime);g.gain.exponentialRampToValueAtTime(.001,context.currentTime+.18);o.connect(g);g.connect(context.destination);tuningOscillator=o;o.onended=()=>{if(tuningOscillator===o)tuningOscillator=null;try{o.disconnect();g.disconnect()}catch{}};o.start();o.stop(context.currentTime+.2)}catch{}}
 function queue(){if(el('order').value==='sequence')return assets;if(discoveryRows.length){const ranked=discoveryRows.map(r=>r.a);return [...ranked,...assets.filter(a=>!ranked.includes(a))]}const sol=markets.get('solana')?.change;if(!Number.isFinite(sol))return assets;return [...assets].sort((a,b)=>(Number.isFinite(markets.get(b[1])?.change)?Math.abs(markets.get(b[1]).change-sol):-1)-(Number.isFinite(markets.get(a[1])?.change)?Math.abs(markets.get(a[1]).change-sol):-1))}
-function finish(run){if(run!==speechRun)return;mode='';window.prototypeUI?.syncRadio();clearFocus();el('progress').disabled=true;el('progress').value=1;el('playing').textContent='Briefing complete';if(el('continuous').checked){const q=queue(),a=q[(q.indexOf(active)+1)%q.length];tune(a,true)}}
+function finish(run){if(run!==speechRun)return;mode='';playingEditorial=null;syncRadioEditorial();window.prototypeUI?.syncRadio();clearFocus();el('progress').disabled=true;el('progress').value=1;el('playing').textContent='Briefing complete';if(el('continuous').checked){const q=queue(),a=q[(q.indexOf(active)+1)%q.length];tune(a,true)}}
 function focusLine(line,i){if(!manualView&&/30-day|historical dataset/i.test(line)&&windowDays!==30)setWindow(30);else if(!manualView&&/recent range|prior range|seven-day/i.test(line)&&windowDays!==10)setWindow(10);clearFocus();const p=el('dialogue').children[i];if(p)p.classList.add('active');if(/range|price extremes|liquidity walls/i.test(line))el('chart').classList.add('range-focus');else if(/candle|close-to-close|historical|seven-day/i.test(line))el('chart').classList.add('history-focus');if(/market capitalization|market cap/i.test(line))el('cap').classList.add('metric-focus');if(/volume|turnover/i.test(line))el('volume').classList.add('metric-focus');if(/24-hour|percentage points/i.test(line))el('change').classList.add('metric-focus')}
 function listenRadio(prepared=false){
   window.mfSilenceButtonClick?.();
@@ -284,6 +305,7 @@ function listenRadio(prepared=false){
   if(el('source').value==='recorded'){
     mode='recorded';
     const rec=recordings[active[0]],path='/'+rec.file,cached=audioCache.get(path,rec.timestamp);
+    playingEditorial={symbol:active[0],recording:rec};syncRadioEditorial();
     lastWarmTap=Date.now();
     if(!cached)audioCache.cancel();
     radio.start(path,cached);
@@ -377,6 +399,7 @@ let manifestTask,manifestChecked=0;function loadManifest(){if(manifestTask)retur
          !x.dialogue.every(d=>typeof d?.text==='string')||!Number.isFinite(Date.parse(x.timestamp)))continue;
       if(recordings[symbol].timestamp!==x.timestamp){audioCache.invalidate('/briefings/'+x.file,x.timestamp);warmTried.delete('/briefings/'+x.file);warmAttempts.delete('/briefings/'+x.file);warmRetryAt.delete('/briefings/'+x.file);}
       recordings[symbol]={file:'briefings/'+x.file,timestamp:x.timestamp,
+        editorialMode:typeof x.editorial?.mode==='string'?x.editorial.mode:null,
         speakers:x.dialogue.map(d=>d.voice_id==='w0wrCFJVxWAQEgNWVMsD'?'Dusty':'Slushy'),
         lines:x.dialogue.map(d=>d.text.replace(/^\[.*?\]\s*/,''))};
     }
