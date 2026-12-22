@@ -1,0 +1,215 @@
+{
+  "source": "CoinGecko",
+  "retrieved_at": "2026-12-22T00:52:03.424499+00:00",
+  "rank_universe_size": 10,
+  "markets": {
+    "SOL": {
+      "name": "Solana",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 57.92,
+      "market_cap_usd": 34515012432,
+      "volume_24h_usd": 1834578438,
+      "return_24h_percent": -1.67601,
+      "volume_to_cap_percent": 5.315305743013734,
+      "snapshot_return_difference_vs_sol_pp": 0.0,
+      "return_rank_among_available_tokens": 3
+    },
+    "JUP": {
+      "name": "Jupiter",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 0.186692,
+      "market_cap_usd": 635335094,
+      "volume_24h_usd": 27873675,
+      "return_24h_percent": -3.39482,
+      "volume_to_cap_percent": 4.387239940502956,
+      "snapshot_return_difference_vs_sol_pp": -1.7188100000000002,
+      "return_rank_among_available_tokens": 5
+    },
+    "BONK": {
+      "name": "Bonk",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 1.9e-06,
+      "market_cap_usd": 167124547,
+      "volume_24h_usd": 13380071,
+      "return_24h_percent": -4.12441,
+      "volume_to_cap_percent": 8.006047729182477,
+      "snapshot_return_difference_vs_sol_pp": -2.4484000000000004,
+      "return_rank_among_available_tokens": 6
+    },
+    "RAY": {
+      "name": "Raydium",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 1.2,
+      "market_cap_usd": 324794692,
+      "volume_24h_usd": 9526361,
+      "return_24h_percent": -3.24355,
+      "volume_to_cap_percent": 2.9330408515419952,
+      "snapshot_return_difference_vs_sol_pp": -1.56754,
+      "return_rank_among_available_tokens": 4
+    },
+    "PYTH": {
+      "name": "Pyth Network",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 0.04042519,
+      "market_cap_usd": 318296155,
+      "volume_24h_usd": 8036465,
+      "return_24h_percent": -4.33757,
+      "volume_to_cap_percent": 2.5248388564417312,
+      "snapshot_return_difference_vs_sol_pp": -2.6615600000000006,
+      "return_rank_among_available_tokens": 7
+    },
+    "PENGU": {
+      "name": "Pudgy Penguins",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 0.00312873,
+      "market_cap_usd": 196674195,
+      "volume_24h_usd": 14697448,
+      "return_24h_percent": -4.55544,
+      "volume_to_cap_percent": 7.472992580445035,
+      "snapshot_return_difference_vs_sol_pp": -2.87943,
+      "return_rank_among_available_tokens": 9
+    },
+    "JTO": {
+      "name": "Jito",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 0.136881,
+      "market_cap_usd": 75580006,
+      "volume_24h_usd": 9729945,
+      "return_24h_percent": -7.11506,
+      "volume_to_cap_percent": 12.873702338684652,
+      "snapshot_return_difference_vs_sol_pp": -5.43905,
+      "return_rank_among_available_tokens": 10
+    },
+    "ORCA": {
+      "name": "Orca",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 0.945839,
+      "market_cap_usd": 57501047,
+      "volume_24h_usd": 5932894,
+      "return_24h_percent": -4.35841,
+      "volume_to_cap_percent": 10.317888646444993,
+      "snapshot_return_difference_vs_sol_pp": -2.6824000000000003,
+      "return_rank_among_available_tokens": 8
+    },
+    "HNT": {
+      "name": "Helium",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 0.174613,
+      "market_cap_usd": 36529822,
+      "volume_24h_usd": 1374466,
+      "return_24h_percent": -1.64449,
+      "volume_to_cap_percent": 3.762586086513096,
+      "snapshot_return_difference_vs_sol_pp": 0.03151999999999999,
+      "return_rank_among_available_tokens": 2
+    },
+    "DRIFT": {
+      "name": "Drift Protocol",
+      "updated_at": "2026-12-22T00:51:55+00:00",
+      "price_usd": 0.00594784,
+      "market_cap_usd": 4364313,
+      "volume_24h_usd": 3997134,
+      "return_24h_percent": 1.00359,
+      "volume_to_cap_percent": 91.58678582402317,
+      "snapshot_return_difference_vs_sol_pp": 2.6795999999999998,
+      "return_rank_among_available_tokens": 1
+    }
+  },
+  "notes": "Rolling provider snapshots, not matched candle returns. Volume-to-cap is turnover proxy, not liquidity or historical volume anomaly. No causal inference.",
+  "onchain": {
+    "source": "CoinGecko onchain (GeckoTerminal)",
+    "tokens": {
+      "SOL": {
+        "mint": "So11111111111111111111111111111111111111112",
+        "liquidity_usd": 4153712641.4981813,
+        "dex_volume_24h_usd": 1979483647.69581,
+        "top_pool_buys_24h": null,
+        "top_pool_sells_24h": null,
+        "top_pool_buy_share_percent": null,
+        "retrieved_at": "2026-12-22T00:52:03.676115+00:00"
+      },
+      "JUP": {
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "liquidity_usd": 3179189.2760424716,
+        "dex_volume_24h_usd": 1540722.69694523,
+        "top_pool_buys_24h": 5649,
+        "top_pool_sells_24h": 5998,
+        "top_pool_buy_share_percent": 48.50176010989954,
+        "retrieved_at": "2026-12-22T00:52:04.042910+00:00"
+      },
+      "BONK": {
+        "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "liquidity_usd": 1270855.371921361,
+        "dex_volume_24h_usd": 395264.050206958,
+        "top_pool_buys_24h": 6653,
+        "top_pool_sells_24h": 5742,
+        "top_pool_buy_share_percent": 53.674868898749494,
+        "retrieved_at": "2026-12-22T00:52:04.337330+00:00"
+      },
+      "RAY": {
+        "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+        "liquidity_usd": 6736625.516974732,
+        "dex_volume_24h_usd": 1469396.86872222,
+        "top_pool_buys_24h": 13080,
+        "top_pool_sells_24h": 7882,
+        "top_pool_buy_share_percent": 62.3986260852972,
+        "retrieved_at": "2026-12-22T00:52:04.675094+00:00"
+      },
+      "PYTH": {
+        "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+        "liquidity_usd": 636427.8097441613,
+        "dex_volume_24h_usd": 301012.364550882,
+        "top_pool_buys_24h": 4201,
+        "top_pool_sells_24h": 4107,
+        "top_pool_buy_share_percent": 50.565719788155995,
+        "retrieved_at": "2026-12-22T00:52:05.144484+00:00"
+      },
+      "PENGU": {
+        "mint": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+        "liquidity_usd": 2161303.7094059833,
+        "dex_volume_24h_usd": 360367.853028224,
+        "top_pool_buys_24h": 781,
+        "top_pool_sells_24h": 1117,
+        "top_pool_buy_share_percent": 41.14857744994731,
+        "retrieved_at": "2026-12-22T00:52:05.475962+00:00"
+      },
+      "JTO": {
+        "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+        "liquidity_usd": 593147.6395362942,
+        "dex_volume_24h_usd": 186418.171104987,
+        "top_pool_buys_24h": 2844,
+        "top_pool_sells_24h": 2121,
+        "top_pool_buy_share_percent": 57.2809667673716,
+        "retrieved_at": "2026-12-22T00:52:05.868014+00:00"
+      },
+      "ORCA": {
+        "mint": "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE",
+        "liquidity_usd": 1264351.3386789514,
+        "dex_volume_24h_usd": 458147.8102765,
+        "top_pool_buys_24h": 3380,
+        "top_pool_sells_24h": 2535,
+        "top_pool_buy_share_percent": 57.142857142857146,
+        "retrieved_at": "2026-12-22T00:52:06.251628+00:00"
+      },
+      "HNT": {
+        "mint": "hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+        "liquidity_usd": 190258.92886785336,
+        "dex_volume_24h_usd": 84810.1225879148,
+        "top_pool_buys_24h": 1945,
+        "top_pool_sells_24h": 2235,
+        "top_pool_buy_share_percent": 46.5311004784689,
+        "retrieved_at": "2026-12-22T00:52:06.574626+00:00"
+      },
+      "DRIFT": {
+        "mint": "DriFtupJYLTosbwoN8koMbEYSx54aFAVLddWsbksjwg7",
+        "liquidity_usd": 116608.41342733978,
+        "dex_volume_24h_usd": 27721.8710723074,
+        "top_pool_buys_24h": 1947,
+        "top_pool_sells_24h": 2138,
+        "top_pool_buy_share_percent": 47.66217870257038,
+        "retrieved_at": "2026-12-22T00:52:06.903266+00:00"
+      }
+    },
+    "errors": {},
+    "notes": "Liquidity is current pool reserves across all pools; DEX volume is rolling 24h; buy share counts trades in the top pools, not trade size. SOL has no buy share."
+  }
+}
