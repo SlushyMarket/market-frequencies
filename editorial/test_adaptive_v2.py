@@ -195,10 +195,11 @@ class V2Publisher(unittest.TestCase):
         review=review_candidate(candidate,{**self.ass,"scripts_sha256":digest(render_v2(self.p,self.snap,())),"snapshot_sha256":digest(self.snap)},RKEY,now,self.raw.__getitem__,snapshot=self.snap)
         self.c=self.root/"candidate.json";self.c.write_text(json.dumps(candidate))
         self.r=self.root/"review.json";self.r.write_text(json.dumps(review))
+        self.f=self.root/"snapshot.json";self.f.write_text(json.dumps(self.snap))
         self.prior=self.root/"briefings/manifest.json";self.prior.write_text(json.dumps({k:{} for k in TOKENS}))
     def publisher(self):
         import os, runpy, market_intelligence, onchain, adaptive
-        env={"GENERATE_AUDIO":"false","SLUSHY_EDITORIAL_ENABLED":"true","SLUSHY_EDITORIAL_V2_ENABLED":"true","SLUSHY_EDITORIAL_V2_CANDIDATE_PATH":str(self.c),"SLUSHY_EDITORIAL_V2_REVIEW_PATH":str(self.r),"SLUSHY_EDITORIAL_HMAC_KEY":WKEY,"SLUSHY_EDITORIAL_REVIEW_HMAC_KEY":RKEY}
+        env={"GENERATE_AUDIO":"false","SLUSHY_EDITORIAL_ENABLED":"true","SLUSHY_EDITORIAL_V2_ENABLED":"true","SLUSHY_EDITORIAL_V2_CANDIDATE_PATH":str(self.c),"SLUSHY_EDITORIAL_V2_REVIEW_PATH":str(self.r),"SLUSHY_EDITORIAL_V2_SNAPSHOT_PATH":str(self.f),"SLUSHY_EDITORIAL_HMAC_KEY":WKEY,"SLUSHY_EDITORIAL_REVIEW_HMAC_KEY":RKEY}
         with self.patch.dict(os.environ,env,clear=True),self.patch.object(market_intelligence,"collect",return_value=self.snap),self.patch.object(onchain,"collect_onchain",return_value=({},{})),self.patch("urllib.request.urlopen",side_effect=AssertionError("network blocked")),self.patch.object(adaptive,"reserve_paid_attempt",side_effect=AssertionError("paid reservation blocked")):
             with self.assertRaises(SystemExit) as ex:runpy.run_path(str(self.pub),run_name="__main__")
             self.assertEqual(0,ex.exception.code)
@@ -208,7 +209,17 @@ class V2Publisher(unittest.TestCase):
         meta,scripts=self.publisher();self.assertEqual("adaptive-v2",meta["mode"]);self.assertEqual(10,len(scripts));self.assertEqual(meta["scripts_sha256"],digest(scripts));self.assertEqual(1,len(meta["news"]))
     def test_changed_market_exact_review_actual_fallback(self):
         self.snap["markets"]["SOL"]["return_24h_percent"]=-1.23
+        self.f.write_text(json.dumps(self.snap))
         meta,scripts=self.publisher();self.assertEqual("legacy-fallback",meta["mode"]);self.assertEqual(10,len(scripts))
+    def test_separately_fetched_market_does_not_replace_reviewed_snapshot(self):
+        self.snap["markets"]["SOL"]["return_24h_percent"]=-1.23
+        meta,scripts=self.publisher();self.assertEqual("adaptive-v2",meta["mode"]);self.assertEqual(meta["facts_sha256"],meta["reviewed_snapshot_sha256"])
+        self.assertEqual(digest(json.loads((self.root/"daily-output/facts.json").read_text())),meta["facts_sha256"])
+    def test_missing_reviewed_snapshot_falls_back(self):
+        self.f.unlink();meta,_=self.publisher();self.assertEqual("legacy-fallback",meta["mode"])
+    def test_unrendered_snapshot_change_falls_back(self):
+        s=json.loads(self.f.read_text());s["unreviewed_extra"]="changed";self.f.write_text(json.dumps(s))
+        meta,_=self.publisher();self.assertEqual("legacy-fallback",meta["mode"])
     def test_bad_review_actual_fallback(self):
         self.r.write_text("{}");meta,s=self.publisher();self.assertEqual("legacy-fallback",meta["mode"]);self.assertEqual(10,len(s))
     def test_repeat_news_actual_fallback(self):
