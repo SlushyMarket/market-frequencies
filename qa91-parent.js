@@ -2742,3 +2742,20 @@ const stats={version:"QA89",press:{parent:window.mfQa86PressReport?.(),radar:doc
 out.after(copy);copy.style.cssText+=";position:fixed;bottom:2px;right:2px;z-index:99999";
 window.addEventListener("mf:audio-latency",update);update();let count=0;const t=setInterval(()=>{update();if(++count===12)clearInterval(t)},1000);
 })();
+
+// Laser Eye preview bridge: intentionally shares the existing keyboard window math;
+// never changes the user's navigation preference or synthesizes pointer input.
+window.mfLaserEyeChart=Object.freeze({
+  ready(){return document.body.dataset.view==='chartSection'&&!document.hidden&&!!current?.candles?.length&&!!chartGeometry&&window.chartTools?.mode()==='pan'&&!window.sonarChart?.playing&&navigationMode!=='tilt'&&!gesture&&!pinch&&!fingers.size&&!document.querySelector('dialog[open],#navPreferences[open],#chartToolsPanel:not([hidden])')},
+  command(direction){
+    if(!this.ready())return false;
+    const key={left:'ArrowLeft',right:'ArrowRight',in:'ArrowUp',out:'ArrowDown'}[direction];
+    if(!key)return false;
+    const w=window.ChartNavigation.keyWindow(key,viewOffset,viewCount,current.candles.length,true);
+    if(!w)return false;
+    endGesture();window.microHistory?.cancelNavigation?.();
+    const changed=w.count!==viewCount||w.offset!==viewOffset;
+    if(changed){manualView=true;viewCount=w.count;viewOffset=w.offset;draw(current)}
+    return changed;
+  }
+});

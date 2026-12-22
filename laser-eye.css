@@ -1,0 +1,30 @@
+#laserEyeOpen svg{width:20px;height:20px;display:block;margin:auto}
+#laserEyeOpen[aria-pressed=true]{color:#84fff5!important;border-color:#35fff4!important;box-shadow:0 0 12px #0adacc70!important}
+#leDialog{box-sizing:border-box;position:fixed;inset:0;width:min(450px,calc(100% - 24px));height:auto;max-height:calc(100% - 28px);margin:auto;padding:18px;border:1px solid #37e3e7;border-radius:18px;background:linear-gradient(150deg,#15212c,#05090f 40%,#100919);color:#e0faff;box-shadow:0 0 34px #25cddd35;font:14px/1.4 system-ui;overflow:auto;z-index:9999}
+#leDialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
+#leDialog[hidden],#leHud[hidden],#leCursor[hidden],#leTarget[hidden],#leSetup[hidden],#leCapture[hidden]{display:none!important}
+#leDialog h2{font-size:23px;color:#7dfff6;margin:0}#leDialog p{margin:8px 0;font-size:13px;color:#c6d6df}
+#leDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#leDialog button,#leDialog select,#leHud button{min-height:44px;box-sizing:border-box;border-radius:9px;border:1px solid #417981;background:#101c26;color:#e3faff;font:600 13px system-ui;padding:8px;touch-action:manipulation}
+#leDialog button:disabled{opacity:.4}#leDialog .lePrimary{background:linear-gradient(120deg,#36e8e9,#9fa1ff);color:#051119;border-color:#7cffff}
+#leDialog .leControls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#leDialog label{display:flex;align-items:center;justify-content:space-between;margin:8px 0;gap:8px}#leDialog select{max-width:60%}
+#leCamera{display:block;width:96px;height:72px;object-fit:cover;transform:scaleX(-1);border-radius:10px;background:#000}
+#leCameraRow{display:flex;gap:12px;align-items:center;margin:12px 0}
+#leMetrics{font-variant-numeric:tabular-nums;color:#b7dcdf;font-size:12px;white-space:pre-line}
+#leSignal{color:#67e6e7;font-weight:700}
+#leDialog.leCapturing{inset:0;max-height:none;width:100vw;height:100dvh;max-width:none;border:0;border-radius:0;margin:0;padding:0;background:#050910;overflow:hidden}
+#leCapture{position:absolute;inset:0}#leCapture header{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;justify-content:space-between}
+#leCapture #leCaptureNote{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:12px;right:12px;text-align:center;margin:0;color:#defaff}
+#leTarget{position:fixed;width:52px;height:52px;min-height:52px;padding:0;border:2px solid #67ffff!important;border-radius:50%!important;transform:translate(-50%,-50%);display:grid;place-items:center;background:#0b202c!important;box-shadow:0 0 26px #32f7e887;z-index:2}
+#leTarget:after{content:'';width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 12px #71ffff}
+#leTarget.sampling{border-color:#ff61e8!important;box-shadow:0 0 28px #f638d5}
+#leHud{position:absolute;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+#leHud .leZone{position:absolute;display:grid;place-items:center;align-content:center;width:clamp(58px,19%,88px);height:clamp(48px,24%,70px);box-sizing:border-box;border:1px solid #6be5f49c;border-radius:11px;background:#071823d9;color:#9effff;text-shadow:0 0 9px #40ffc5;font:700 21px system-ui;box-shadow:0 0 10px #48f4ff38;pointer-events:none}
+#leHud .leZone small{font:600 10px system-ui;color:#e1f8ff}#leHud .leZone.active{border-color:#ff80e8;background:#391237ed;box-shadow:0 0 18px #ff46e678}
+#leHud .leZone::after{content:'';position:absolute;bottom:0;left:0;height:4px;width:var(--progress,0%);background:#ff74e5;border-radius:9px}
+#leHud [data-zone=left]{left:4px;top:50%;transform:translateY(-50%)}#leHud [data-zone=right]{right:4px;top:50%;transform:translateY(-50%)}#leHud [data-zone=in]{top:4px;left:50%;transform:translateX(-50%)}#leHud [data-zone=out]{bottom:4px;left:50%;transform:translateX(-50%)}
+#leCursor{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;width:26px;height:26px;border:1px solid #64fff1;border-radius:50%;box-shadow:0 0 8px #4efae4,0 0 24px #2df3f3aa;will-change:transform}
+#leCursor::after{content:'';position:absolute;inset:9px;background:#fff;border-radius:50%}
+#leMessage{position:absolute;top:5px;left:5px;max-width:42%;font:600 10px system-ui;color:#9effff;background:#081623c9;padding:4px 6px;border-radius:5px;pointer-events:none}
+#leClose,#leCancel{min-width:44px}
