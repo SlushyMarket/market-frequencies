@@ -5,16 +5,35 @@ from onchain import collect_onchain, dollars
 from validate import TOKENS, validate
 from pronunciation import dialogue_batch
 from adaptive import reserve_paid_attempt, MAX_CHARS, MAX_CREDITS, read_json
-from adaptive_v2 import choose_v2
+from adaptive_v2 import choose_v2, select_v2, previous_news
 
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "daily-output"
 out.mkdir(exist_ok=True)
-snapshot = collect()
+# A verified complete V2.3 handoff must not depend on an unnecessary
+# second live provider call. If it fails, collect a fresh fallback snapshot.
+preselected = None
+reviewed_snapshot = None
+if os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true" and os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true":
+    try:
+        reviewed_snapshot = read_json(os.getenv("SLUSHY_EDITORIAL_V2_SNAPSHOT_PATH"), 1024*1024)
+        candidate = read_json(os.getenv("SLUSHY_EDITORIAL_V2_CANDIDATE_PATH"), 65536)
+        review = read_json(os.getenv("SLUSHY_EDITORIAL_V2_REVIEW_PATH"), 32768)
+        prior = previous_news(read_json(root/"briefings"/"manifest.json",1024*1024)) if candidate["payload"]["news"] else ()
+        preselected = select_v2(candidate,review,os.getenv("SLUSHY_EDITORIAL_HMAC_KEY"),
+            os.getenv("SLUSHY_EDITORIAL_REVIEW_HMAC_KEY"),reviewed_snapshot,
+            dt.datetime.now(dt.timezone.utc),int(os.getenv("SLUSHY_EDITORIAL_MIN_VERSION","1")),prior)
+    except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError):
+        reviewed_snapshot = None
+if preselected is not None:
+    snapshot = reviewed_snapshot
+    activity = snapshot.get("onchain",{}).get("tokens",{})
+else:
+    snapshot = collect()
+    activity, onchain_errors = collect_onchain(IDS)
+    snapshot["onchain"] = {"source": "CoinGecko onchain (GeckoTerminal)", "tokens": activity, "errors": onchain_errors,
+        "notes": "Liquidity is current pool reserves across all pools; DEX volume is rolling 24h; buy share counts trades in the top pools, not trade size. SOL has no buy share."}
 markets = snapshot["markets"]
-activity, onchain_errors = collect_onchain(IDS)
-snapshot["onchain"] = {"source": "CoinGecko onchain (GeckoTerminal)", "tokens": activity, "errors": onchain_errors,
-    "notes": "Liquidity is current pool reserves across all pools; DEX volume is rolling 24h; buy share counts trades in the top pools, not trade size. SOL has no buy share."}
 # One distinct on-chain line per token. Wording differs per token so the similarity check never
 # flags two briefings, and a line is only used when both volume and liquidity are available.
 ONCHAIN={
@@ -42,80 +61,72 @@ COUNT_WORDS="none one two three four five six seven eight nine ten".split()
 def breadth(up):
     if up==10: return "All ten of our tokens are positive over the rolling snapshot."
     return f"{COUNT_WORDS[up].capitalize()} of our ten tokens {'is' if up==1 else 'are'} positive over the rolling snapshot."
-names = {k:v["name"] for k,v in markets.items()}
-scripts = {}
-for k,m in markets.items():
-    change = m["return_24h_percent"]
-    rel = m["snapshot_return_difference_vs_sol_pp"]
-    turnover = m["volume_to_cap_percent"]
-    if change is None or turnover is None or rel is None:
-        raise SystemExit("Missing required facts: "+k)
-    name = names[k]
-    direction = "up" if change >= 0 else "down"
-    rank=m["return_rank_among_available_tokens"]
-    side="above" if rel>=0 else "below"
-    up=sum(v["return_24h_percent"]>0 for v in markets.values())
-    move = "unchanged" if change == 0 else f"{direction} {abs(change):.2f} percent"
-    comparison = "level with Solana" if rel == 0 else f"{abs(rel):.2f} percentage points {side} Solana"
-    pairs={
-      "SOL":("Let's start with Solana. How's our benchmark doing today?",f"It's {move} over the past twenty-four hours. {breadth(up)}"),
-      "JUP":("Over to Jupiter. How does it stack up against Solana?",f"Jupiter is {move} over the past day, putting its return {comparison}. It ranks number {rank} in our group."),
-      "BONK":("Let's check in on BONK. Where does it sit in today's lineup?",f"Number {rank} out of ten. Its price is {move} over the past day, with a return {comparison}."),
-      "RAY":("Raydium is next. What's happening with the token today?",f"It's {move} over twenty-four hours. Reported trading volume equals {turnover:.2f} percent of its market cap."),
-      "PYTH":("Time for Pyth. How is its price holding up against our benchmark?",f"On the price scoreboard, Pyth comes in at number {rank}. Over twenty-four hours it's {move}, leaving its return {comparison}."),
-      "PENGU":("Let's see where Pengu lands in today's ten-token lineup.",f"It's number {rank}, with its price {move} over the past day. Trading volume equals {turnover:.2f} percent of market cap."),
-      "JTO":("Jito is on the radar. What's the latest price move?",f"It's {move} over the past twenty-four hours. That puts its return {comparison}, among the tokens we're tracking today."),
-      "ORCA":("Let's turn to Orca. How has its token performed today?",f"Orca is {move} over the past day and ranks number {rank} in our group. Trading volume equals {turnover:.2f} percent of market cap."),
-      "HNT":("Helium is up next. How does it compare with our benchmark?",f"Its return is {comparison}. The token is {move} over twenty-four hours, placing it at number {rank} in our lineup."),
-      "DRIFT":("And now Drift. Where does the token sit in today's market lineup?",f"Drift's daily price is {move}. In our group it takes spot {rank}. For every hundred dollars of token market value, reported trading volume was {turnover:.2f} dollars.")
-    }
-    first,second=pairs[k]
-    turns=[{"speaker":"Slushy","text":first},{"speaker":"Dusty","text":second}]
-    # Missing optional on-chain data must never become a request for more data.
-    # Use only already validated market facts; keep the two-host format.
-    endings={
-        "SOL":f"Reported trading volume equals {turnover:.2f} percent of Solana's market capitalization.",
-        "JUP":f"Jupiter ranks number {rank} among our ten tracked tokens by daily return.",
-        "BONK":f"Reported BONK trading volume equals {turnover:.2f} percent of its market capitalization.",
-        "RAY":f"Against Solana, Raydium's daily return is {abs(rel):.2f} percentage points {side}.",
-        "PYTH":f"Pyth ranks number {rank} in today's tracked group by rolling return.",
-        "PENGU":f"Pengu's own daily return is {abs(change):.2f} percent {'higher' if change>=0 else 'lower'}.",
-        "JTO":f"Reported Jito turnover stands at {turnover:.2f} percent of token capitalization.",
-        "ORCA":f"Orca is {direction} {abs(change):.2f} percent over the rolling twenty-four hours.",
-        "HNT":f"Helium ranks number {rank} among the ten assets we follow by daily return.",
-        "DRIFT":f"Drift's own token return is {abs(change):.2f} percent {'higher' if change>=0 else 'lower'} over the rolling day."
-    }
-    line=onchain_line(k)
-    if line:
-        turns.append({"speaker":"Slushy","text":line})
-    elif sum(len(t["text"].split()) for t in turns)<30:
-        turns.append({"speaker":"Slushy","text":endings[k]})
-    scripts[k]={"dialogue":turns}
+if preselected is not None:
+    scripts, provenance = preselected
+else:
+    names = {k:v["name"] for k,v in markets.items()}
+    scripts = {}
+    for k,m in markets.items():
+        change = m["return_24h_percent"]
+        rel = m["snapshot_return_difference_vs_sol_pp"]
+        turnover = m["volume_to_cap_percent"]
+        if change is None or turnover is None or rel is None:
+            raise SystemExit("Missing required facts: "+k)
+        name = names[k]
+        direction = "up" if change >= 0 else "down"
+        rank=m["return_rank_among_available_tokens"]
+        side="above" if rel>=0 else "below"
+        up=sum(v["return_24h_percent"]>0 for v in markets.values())
+        move = "unchanged" if change == 0 else f"{direction} {abs(change):.2f} percent"
+        comparison = "level with Solana" if rel == 0 else f"{abs(rel):.2f} percentage points {side} Solana"
+        pairs={
+          "SOL":("Let's start with Solana. How's our benchmark doing today?",f"It's {move} over the past twenty-four hours. {breadth(up)}"),
+          "JUP":("Over to Jupiter. How does it stack up against Solana?",f"Jupiter is {move} over the past day, putting its return {comparison}. It ranks number {rank} in our group."),
+          "BONK":("Let's check in on BONK. Where does it sit in today's lineup?",f"Number {rank} out of ten. Its price is {move} over the past day, with a return {comparison}."),
+          "RAY":("Raydium is next. What's happening with the token today?",f"It's {move} over twenty-four hours. Reported trading volume equals {turnover:.2f} percent of its market cap."),
+          "PYTH":("Time for Pyth. How is its price holding up against our benchmark?",f"On the price scoreboard, Pyth comes in at number {rank}. Over twenty-four hours it's {move}, leaving its return {comparison}."),
+          "PENGU":("Let's see where Pengu lands in today's ten-token lineup.",f"It's number {rank}, with its price {move} over the past day. Trading volume equals {turnover:.2f} percent of market cap."),
+          "JTO":("Jito is on the radar. What's the latest price move?",f"It's {move} over the past twenty-four hours. That puts its return {comparison}, among the tokens we're tracking today."),
+          "ORCA":("Let's turn to Orca. How has its token performed today?",f"Orca is {move} over the past day and ranks number {rank} in our group. Trading volume equals {turnover:.2f} percent of market cap."),
+          "HNT":("Helium is up next. How does it compare with our benchmark?",f"Its return is {comparison}. The token is {move} over twenty-four hours, placing it at number {rank} in our lineup."),
+          "DRIFT":("And now Drift. Where does the token sit in today's market lineup?",f"Drift's daily price is {move}. In our group it takes spot {rank}. For every hundred dollars of token market value, reported trading volume was {turnover:.2f} dollars.")
+        }
+        first,second=pairs[k]
+        turns=[{"speaker":"Slushy","text":first},{"speaker":"Dusty","text":second}]
+        # Missing optional on-chain data must never become a request for more data.
+        # Use only already validated market facts; keep the two-host format.
+        endings={
+            "SOL":f"Reported trading volume equals {turnover:.2f} percent of Solana's market capitalization.",
+            "JUP":f"Jupiter ranks number {rank} among our ten tracked tokens by daily return.",
+            "BONK":f"Reported BONK trading volume equals {turnover:.2f} percent of its market capitalization.",
+            "RAY":f"Against Solana, Raydium's daily return is {abs(rel):.2f} percentage points {side}.",
+            "PYTH":f"Pyth ranks number {rank} in today's tracked group by rolling return.",
+            "PENGU":f"Pengu's own daily return is {abs(change):.2f} percent {'higher' if change>=0 else 'lower'}.",
+            "JTO":f"Reported Jito turnover stands at {turnover:.2f} percent of token capitalization.",
+            "ORCA":f"Orca is {direction} {abs(change):.2f} percent over the rolling twenty-four hours.",
+            "HNT":f"Helium ranks number {rank} among the ten assets we follow by daily return.",
+            "DRIFT":f"Drift's own token return is {abs(change):.2f} percent {'higher' if change>=0 else 'lower'} over the rolling day."
+        }
+        line=onchain_line(k)
+        if line:
+            turns.append({"speaker":"Slushy","text":line})
+        elif sum(len(t["text"].split()) for t in turns)<30:
+            turns.append({"speaker":"Slushy","text":endings[k]})
+        scripts[k]={"dialogue":turns}
 
-# V2 receives the exact independently reviewed snapshot; it never substitutes
-# newly fetched facts for that snapshot. The live collection above remains the fallback.
-reviewed_snapshot = None
-if os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true" and os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true":
-    try:
-        reviewed_snapshot = read_json(os.getenv("SLUSHY_EDITORIAL_V2_SNAPSHOT_PATH"), 1024*1024)
-    except (OSError, ValueError, TypeError):
-        pass
-# Choose a signed, date-bound editorial policy. Missing/invalid input uses deployed wording.
-scripts, provenance = choose_v2(scripts, snapshot, dt.datetime.now(dt.timezone.utc),
-    enabled=os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true",
-    reviewed_snapshot=reviewed_snapshot,require_reviewed_snapshot=True,
-    candidate_path=os.getenv("SLUSHY_EDITORIAL_V2_CANDIDATE_PATH"),
-    review_path=os.getenv("SLUSHY_EDITORIAL_V2_REVIEW_PATH"),
-    review_key=os.getenv("SLUSHY_EDITORIAL_REVIEW_HMAC_KEY"),
-    previous_manifest_path=root/"briefings"/"manifest.json",
-    path=os.getenv("SLUSHY_EDITORIAL_POLICY_PATH"), writer_key=os.getenv("SLUSHY_EDITORIAL_HMAC_KEY"),
-    minimum=os.getenv("SLUSHY_EDITORIAL_MIN_VERSION", "1"),
-    approved_path=os.getenv("SLUSHY_EDITORIAL_APPROVED_PATH"),
-    approved_key=os.getenv("SLUSHY_EDITORIAL_APPROVED_HMAC_KEY"),
-    kill=os.getenv("SLUSHY_EDITORIAL_ENABLED") != "true")
-if provenance["mode"]=="adaptive-v2":
-    snapshot=reviewed_snapshot
-    markets=snapshot["markets"]
+    # Choose a signed, date-bound editorial policy. Missing/invalid input uses deployed wording.
+    scripts, provenance = choose_v2(scripts, snapshot, dt.datetime.now(dt.timezone.utc),
+        enabled=os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true",
+        reviewed_snapshot=None,require_reviewed_snapshot=True,
+        candidate_path=os.getenv("SLUSHY_EDITORIAL_V2_CANDIDATE_PATH"),
+        review_path=os.getenv("SLUSHY_EDITORIAL_V2_REVIEW_PATH"),
+        review_key=os.getenv("SLUSHY_EDITORIAL_REVIEW_HMAC_KEY"),
+        previous_manifest_path=root/"briefings"/"manifest.json",
+        path=os.getenv("SLUSHY_EDITORIAL_POLICY_PATH"), writer_key=os.getenv("SLUSHY_EDITORIAL_HMAC_KEY"),
+        minimum=os.getenv("SLUSHY_EDITORIAL_MIN_VERSION", "1"),
+        approved_path=os.getenv("SLUSHY_EDITORIAL_APPROVED_PATH"),
+        approved_key=os.getenv("SLUSHY_EDITORIAL_APPROVED_HMAC_KEY"),
+        kill=os.getenv("SLUSHY_EDITORIAL_ENABLED") != "true")
 (out/"adaptive-provenance.json").write_text(json.dumps(provenance,indent=2))
 print("Editorial mode:",provenance["mode"])
 
