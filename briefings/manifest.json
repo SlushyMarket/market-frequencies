@@ -1,202 +1,202 @@
 {
   "SOL": {
     "file": "sol.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
+    "timestamp": "2026-12-22T00:51:55+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Solana, our benchmark, is up 1.78 percent over twenty-four hours."
+        "text": "Let's start with Solana. How's our benchmark doing today?"
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Seven of our ten tokens are positive over the rolling snapshot. That is breadth, not a prediction."
+        "text": "It's down 1.68 percent over the past twenty-four hours. One of our ten tokens is positive over the rolling snapshot."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "On chain, wrapped SOL cleared 1.6 billion dollars of Solana DEX volume in a day, backed by 4.2 billion dollars of pool liquidity."
+        "text": "On chain, wrapped SOL cleared 2 billion dollars of Solana DEX volume in a day, backed by 4.2 billion dollars of pool liquidity."
       }
     ],
-    "reported_cost": "128",
+    "reported_cost": "132",
     "review_only": false
   },
   "JUP": {
     "file": "jup.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
+    "timestamp": "2026-12-22T00:51:55+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "How does Jupiter compare with Solana today?"
+        "text": "Over to Jupiter. How does it stack up against Solana?"
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Jupiter is down 0.45 percent, 2.23 percentage points below Solana. Token returns do not measure swap routing activity."
+        "text": "Jupiter is down 3.39 percent over the past day, putting its return 1.72 percentage points below Solana. It ranks number 5 in our group."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Now some on-chain context. Jupiter's token pools hold 3.1 million dollars, and its DEX volume reached 1.8 million dollars over twenty-four hours. By trade count, buys were 56 percent of its top pool activity."
-      }
-    ],
-    "reported_cost": "162",
-    "review_only": false
-  },
-  "BONK": {
-    "file": "bonk.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
-    "dialogue": [
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "BONK stands at number 2 in our ten-token return ranking."
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Its rolling daily return is 3.35 percent higher. The ranking covers this group only, not the entire market."
-      },
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "BONK's on-chain picture: 588 thousand dollars changed hands across Solana DEX pools, which together hold 1.3 million dollars. Buys made up 49 percent of the trades in its busiest pools."
-      }
-    ],
-    "reported_cost": "153",
-    "review_only": false
-  },
-  "RAY": {
-    "file": "ray.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
-    "dialogue": [
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Raydium's token is down 0.66 percent over the rolling day."
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Reported turnover is 3.01 percent of market capitalization. That does not measure pool reserves or exchange protocol volume."
-      },
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Raydium's token itself traded 1.7 million dollars on Solana DEXs in the last day, with 7 million dollars sitting across its pools. Its top pools counted 63 percent buys, measured by number of trades rather than size."
-      }
-    ],
-    "reported_cost": "175",
-    "review_only": false
-  },
-  "PYTH": {
-    "file": "pyth.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
-    "dialogue": [
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Pyth's token return is 5.67 percentage points above our Solana benchmark."
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Its own rolling return is 7.44 percent higher. This tells us about price, not oracle accuracy."
-      },
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Looking on chain, Pyth pools show 599 thousand dollars of liquidity and 474 thousand dollars of trading over the past day. 42 percent of trades in those leading pools were purchases."
-      }
-    ],
-    "reported_cost": "154",
-    "review_only": false
-  },
-  "PENGU": {
-    "file": "pengu.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
-    "dialogue": [
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Let's check the consumer-token side of the market. Pengu ranks 4 in our group."
-      },
-      {
-        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Reported turnover equals 7.69 percent of token market capitalization. These numbers do not measure brand revenue."
-      },
-      {
-        "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Pengu's Solana pools add more context: 499 thousand dollars of DEX volume in the last day against 2.3 million dollars in liquidity. Purchases accounted for 48 percent of top pool trades, counted per trade."
+        "text": "Now some on-chain context. Jupiter's token pools hold 3.2 million dollars, and its DEX volume reached 1.5 million dollars over twenty-four hours. By trade count, buys were 49 percent of its top pool activity."
       }
     ],
     "reported_cost": "174",
     "review_only": false
   },
-  "JTO": {
-    "file": "jto.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
+  "BONK": {
+    "file": "bonk.mp3",
+    "timestamp": "2026-12-22T00:51:55+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Jito is down 0.08 percent on the latest daily snapshot."
+        "text": "Let's check in on BONK. Where does it sit in today's lineup?"
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Its return sits 1.86 percentage points below Solana. That is a price comparison, rather than staking demand."
+        "text": "Number 6 out of ten. Its price is down 4.12 percent over the past day, with a return 2.45 percentage points below Solana."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "On Solana exchanges, Jito's token saw 149 thousand dollars of swaps, while its pools held 625 thousand dollars. Roughly 50 percent of those top pool trades were buys."
+        "text": "BONK's on-chain picture: 395 thousand dollars changed hands across Solana DEX pools, which together hold 1.3 million dollars. Buys made up 54 percent of the trades in its busiest pools."
       }
     ],
-    "reported_cost": "146",
+    "reported_cost": "161",
+    "review_only": false
+  },
+  "RAY": {
+    "file": "ray.mp3",
+    "timestamp": "2026-12-22T00:51:55+00:00",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Raydium is next. What's happening with the token today?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "It's down 3.24 percent over twenty-four hours. Reported trading volume equals 2.93 percent of its market cap."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Raydium's token itself traded 1.5 million dollars on Solana DEXs in the last day, with 6.7 million dollars sitting across its pools. Its top pools counted 62 percent buys, measured by number of trades rather than size."
+      }
+    ],
+    "reported_cost": "168",
+    "review_only": false
+  },
+  "PYTH": {
+    "file": "pyth.mp3",
+    "timestamp": "2026-12-22T00:51:55+00:00",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Time for Pyth. How is its price holding up against our benchmark?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "On the price scoreboard, Pyth comes in at number 7. Over twenty-four hours it's down 4.34 percent, leaving its return 2.66 percentage points below Solana."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Looking on chain, Pyth pools show 636 thousand dollars of liquidity and 301 thousand dollars of trading over the past day. 51 percent of trades in those leading pools were purchases."
+      }
+    ],
+    "reported_cost": "176",
+    "review_only": false
+  },
+  "PENGU": {
+    "file": "pengu.mp3",
+    "timestamp": "2026-12-22T00:51:55+00:00",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Let's see where Pengu lands in today's ten-token lineup."
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "It's number 9, with its price down 4.56 percent over the past day. Trading volume equals 7.47 percent of market cap."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Pengu's Solana pools add more context: 360 thousand dollars of DEX volume in the last day against 2.2 million dollars in liquidity. Purchases accounted for 41 percent of top pool trades, counted per trade."
+      }
+    ],
+    "reported_cost": "166",
+    "review_only": false
+  },
+  "JTO": {
+    "file": "jto.mp3",
+    "timestamp": "2026-12-22T00:51:55+00:00",
+    "dialogue": [
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "Jito is on the radar. What's the latest price move?"
+      },
+      {
+        "voice_id": "w0wrCFJVxWAQEgNWVMsD",
+        "text": "It's down 7.12 percent over the past twenty-four hours. That puts its return 5.44 percentage points below Solana, among the tokens we're tracking today."
+      },
+      {
+        "voice_id": "lgLugeUVLjaikI8T0ukn",
+        "text": "On Solana exchanges, Jito's token saw 186 thousand dollars of swaps, while its pools held 593 thousand dollars. Roughly 57 percent of those top pool trades were buys."
+      }
+    ],
+    "reported_cost": "163",
     "review_only": false
   },
   "ORCA": {
     "file": "orca.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
+    "timestamp": "2026-12-22T00:51:55+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Orca's reported token turnover is 10.47 percent of market cap."
+        "text": "Let's turn to Orca. How has its token performed today?"
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Across our ten tracked assets its return ranks 5. Turnover is not the same as liquidity or price impact."
+        "text": "Orca is down 4.36 percent over the past day and ranks number 8 in our group. Trading volume equals 10.32 percent of market cap."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Here is the depth side. Orca's token pools carry 1.3 million dollars, and DEX trading came to 249 thousand dollars over the past day. In its main pools, buys were 56 percent of the trade count."
+        "text": "Here is the depth side. Orca's token pools carry 1.3 million dollars, and DEX trading came to 458 thousand dollars over the past day. In its main pools, buys were 57 percent of the trade count."
       }
     ],
-    "reported_cost": "158",
+    "reported_cost": "165",
     "review_only": false
   },
   "HNT": {
     "file": "hnt.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
+    "timestamp": "2026-12-22T00:51:55+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Helium's relative return is 1.73 percentage points below Solana."
+        "text": "Helium is up next. How does it compare with our benchmark?"
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "The token is up 0.05 percent over the latest twenty-four hours. Network usage cannot be inferred from this price movement."
+        "text": "Its return is 0.03 percentage points above Solana. The token is down 1.64 percent over twenty-four hours, placing it at number 2 in our lineup."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Helium's token on Solana: 194 thousand dollars sits in its pools, and 78.7 thousand dollars traded through them in twenty-four hours. Buys versus sells? 54 percent buys, by number of trades in the top pools."
+        "text": "Helium's token on Solana: 190 thousand dollars sits in its pools, and 84.8 thousand dollars traded through them in twenty-four hours. Buys versus sells? 47 percent buys, by number of trades in the top pools."
       }
     ],
-    "reported_cost": "173",
+    "reported_cost": "180",
     "review_only": false
   },
   "DRIFT": {
     "file": "drift.mp3",
-    "timestamp": "2026-12-20T00:43:55+00:00",
+    "timestamp": "2026-12-22T00:51:55+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Drift is number 7 in the ten-token return ranking today."
+        "text": "And now Drift. Where does the token sit in today's market lineup?"
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Reported token turnover equals 39.85 percent of capitalization. Neither figure measures perpetual futures trading activity."
+        "text": "Drift's daily price is up 1.00 percent. In our group it takes spot 1. For every hundred dollars of token market value, reported trading volume was 91.59 dollars."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Drift's token, not its exchange, traded 6.8 thousand dollars on Solana DEXs, with pool liquidity of 117 thousand dollars. Among the top pools, 57 percent of trades were buys."
+        "text": "Drift's token, not its exchange, traded 27.7 thousand dollars on Solana DEXs, with pool liquidity of 117 thousand dollars. Among the top pools, 48 percent of trades were buys."
       }
     ],
-    "reported_cost": "155",
+    "reported_cost": "176",
     "review_only": false
   }
 }
