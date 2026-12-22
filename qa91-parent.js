@@ -1320,7 +1320,7 @@ function readChartPref(key,fallback){try{return localStorage.getItem('slushy.cha
 function saveChartPref(key,value){try{localStorage.setItem('slushy.chart.'+key,value)}catch{}}
 let navigationMode=readChartPref('navigationMode',window.matchMedia('(pointer: coarse)').matches?'touch':'desktop');if(!['touch','joystick','desktop'].includes(navigationMode))navigationMode='touch';
 let reversePan=readChartPref('reversePan','false')==='true',reverseZoom=readChartPref('reverseZoom','false')==='true';
-function navigationHint(){if(navigationMode==='tilt')return 'Tilt left/right to pan · forward/back to zoom · tap Tilt to stop';if(navigationMode==='touch')return 'Drag left/right · Pinch either chart or across both';if(navigationMode==='desktop')return '← → move through candles · ↑ ↓ zoom · Shift for faster · Drag and scroll wheel work too';return 'Touch to center + zoom · Hold: '+(reverseZoom?'↑ zoom out · ↓ zoom in':'↑ zoom in · ↓ zoom out')+' · '+(reversePan?'← later · → earlier':'← earlier · → later')+'. Diagonal: pan + zoom. Move farther to accelerate.'}
+function navigationHint(){if(navigationMode==='tilt')return 'Steer left/right to pan · forward/back to zoom · tap Steer to stop';if(navigationMode==='touch')return 'Drag left/right · Pinch either chart or across both';if(navigationMode==='desktop')return '← → move through candles · ↑ ↓ zoom · Shift for faster · Drag and scroll wheel work too';return 'Touch to center + zoom · Hold: '+(reverseZoom?'↑ zoom out · ↓ zoom in':'↑ zoom in · ↓ zoom out')+' · '+(reversePan?'← later · → earlier':'← earlier · → later')+'. Diagonal: pan + zoom. Move farther to accelerate.'}
 for(const [id,key] of [['invertPan','reversePan'],['invertZoom','reverseZoom']]){const input=el(id);input.checked=key==='reversePan'?reversePan:reverseZoom;input.addEventListener('change',()=>{endGesture();if(key==='reversePan')reversePan=input.checked;else reverseZoom=input.checked;saveChartPref(key,String(input.checked));if(window.chartTools?.mode()==='pan')el('chartHint').textContent=navigationHint()})}
 const clampNav=(v,a,b)=>Math.max(a,Math.min(b,v));
 let navTurbo=readChartPref('turboDefault','true')==='true';const navRate=(v,axis)=>window.ChartNavigation.rate(v,axis,navTurbo);
@@ -2404,9 +2404,9 @@ function step(t){raf=0;if(angle()!==screenAngle){rotationChanged();return}if(!el
  if(tx||ty||velocity.x||velocity.y)raf=requestAnimationFrame(step);
 }
 async function start(){
- if(activeTilt||pending){stop('Tilt stopped.');return}
+ if(activeTilt||pending){stop('Steer stopped.');return}
  if(!inChart())return;
- const E=window.DeviceOrientationEvent;if(!E){stats.permission='unsupported';say('Tilt unavailable on this device. Use Joystick or Pinch.');select.value=navigationMode;return}
+ const E=window.DeviceOrientationEvent;if(!E){stats.permission='unsupported';say('Steer unavailable on this device. Use Joystick or Pinch.');select.value=navigationMode;return}
  previousMode=navigationMode;pending=true;const own=++token;stats.state='requesting';
  try{if(typeof E.requestPermission==='function'){const p=await E.requestPermission();if(own!==token)return;stats.permission=p;if(p!=='granted'){stop('Motion permission denied. Use Joystick or Pinch.');return}}else stats.permission='not-required'}catch{if(own===token){stats.permission='error';stop('Motion permission unavailable. Use Joystick or Pinch.')}return}
  if(own!==token||!inChart()){detach();return}
@@ -2417,7 +2417,7 @@ async function start(){
 joy.onclick=()=>choose('joystick');pinchTool.onclick=()=>choose(defaultMode());tilt.onclick=()=>start();select.onchange=()=>choose(select.value);
 window.addEventListener('pagehide',()=>stop());window.addEventListener('blur',()=>stop());document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 new MutationObserver(()=>{if(!inChart())stop()}).observe(document.body,{attributes:true,attributeFilter:['data-view']});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeTilt&&window.chartTools?.mode()==='pan')stop('Tilt stopped.')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeTilt&&window.chartTools?.mode()==='pan')stop('Steer stopped.')});
 sync()})();
 ;
 (()=>{const stage=el('chartSection'),main=el('chartTouch'),overview=el('microHistoryMap'),points=new Map();
