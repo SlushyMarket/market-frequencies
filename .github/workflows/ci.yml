@@ -1,0 +1,49 @@
+# Checks every pull request to main. No secrets, no deployment, no radio production, no paid services.
+# There is no path filter on pull_request on purpose: a filtered required check stays "Pending" forever.
+# See docs/ci.md.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    # The daily radio batch pushes with GITHUB_TOKEN, which starts no workflow. This also covers a manual batch.
+    paths-ignore: ['briefings/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new commit on a pull request cancels the older run. Runs on main are never cancelled by a later commit.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    # This name is the status check to require on main. Renaming it breaks branch protection.
+    name: CI checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Each check runs even when an earlier one failed, so one run shows every problem.
+      - name: JavaScript syntax
+        if: ${{ !cancelled() }}
+        run: git ls-files '*.js' '*.mjs' '*.cjs' | xargs -n 1 -P 4 node --check
+      - name: Script and stylesheet versions
+        if: ${{ !cancelled() }}
+        run: npm run assets:check
+      - name: JavaScript tests
+        if: ${{ !cancelled() }}
+        run: npm test
+      # Standard library only, with the runner's own Python, like the daily radio workflow.
+      - name: Editorial tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s editorial -p 'test_*.py'

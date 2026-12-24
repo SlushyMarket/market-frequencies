@@ -214,6 +214,8 @@ npm test
 
 After changing `qa91-parent.js`, `qa89-radar-core.js` or any other script or stylesheet that `vercel.json` caches for a year, run `npm run assets` and commit the result. `npm test` fails until that is done. See `docs/asset-versioning.md`.
 
+Pull requests to `main` run the same checks automatically. See `docs/ci.md`.
+
 Prerecorded audio works without additional credentials. Audio production is supported by OpenAI and ElevenLabs; the scheduled daily generator uses CoinGecko and ElevenLabs credentials stored as GitHub Actions secrets.
 
 Never commit actual API keys.
