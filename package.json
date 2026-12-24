@@ -7,6 +7,9 @@
   },
   "scripts": {
     "start": "node scripts/local-server.mjs",
+    "assets": "node scripts/version-assets.mjs",
+    "assets:check": "node scripts/version-assets.mjs --check",
+    "assets:strip": "node scripts/version-assets.mjs --strip",
     "test": "node --test test/*.mjs test/*.cjs"
   }
 }
