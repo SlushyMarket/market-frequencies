@@ -1,11 +1,12 @@
-// Keeps "cache for a year" JavaScript safe: its address changes whenever its content changes.
+// Keeps "cache for a year" JavaScript and CSS safe: its address changes whenever its content changes.
 //
 //   npm run assets         update the ?v= addresses (index.html, discovery-radar.html, vercel.json)
 //   npm run assets:check   change nothing, fail if an address is out of date (also part of npm test)
 //   npm run assets:strip   take the versions out, only to apply a patch made before them; then run assets
 //
-// Which files: every .js or .mjs with an "immutable" rule in vercel.json, unless its name already
+// Which files: every .js, .mjs or .css with an "immutable" rule in vercel.json, unless its name already
 // carries a matching content hash (qa75-direct-gl-50fd60107713.mjs) or a release number (pixi-8.24.0).
+// A stylesheet whose content no longer matches the hash in its name gets a ?v= too, and then keeps it.
 // File names stay the same, so new QA patches apply as before. See docs/asset-versioning.md.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -34,9 +35,11 @@ export function plan(root, { strip = false } = {}) {
     const name = rule.source.slice(1), file = path.join(root, name);
     if (!fs.existsSync(file)) { problems.push(`${CONFIG}: ${rule.source} is cached for a year but the file does not exist`); continue; }
     const hash = contentHash(name, fs.readFileSync(file)), named = name.match(HASH_IN_NAME)?.[1];
-    if (named === hash || (!named && RELEASE_IN_NAME.test(name))) continue;
-    if (!/\.m?js$/.test(name)) { notes.push(`${name}: cached for a year, but its content does not match its name. Rename it when it changes.`); continue; }
-    if (named) { problems.push(`${name}: content changed but the name did not. Rename it to use ${hash}.`); continue; }
+    // Once versioned, stay versioned: browsers may still hold an older copy under the plain address.
+    if ((named === hash && !rule.has) || (!named && RELEASE_IN_NAME.test(name))) continue;
+    if (!/\.(m?js|css)$/.test(name)) { notes.push(`${name}: cached for a year, but its content does not match its name. Rename it when it changes.`); continue; }
+    // A script with a hash in its name is loaded by another script, where a ?v= cannot be kept up to date.
+    if (named && !name.endsWith('.css')) { problems.push(`${name}: content changed but the name did not. Rename it to use ${hash}.`); continue; }
     versions.set(name, hash);
     // Only the current version may be kept for a year. Any other address of the file is rechecked.
     if (strip) delete rule.has;
