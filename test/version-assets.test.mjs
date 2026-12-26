@@ -138,7 +138,7 @@ test('this repository: each stylesheet is loaded once, with the address its prel
 
 test('this repository: every year-long stylesheet matches its name or its version', () => {
   const rules = JSON.parse(read(root, 'vercel.json')).headers.filter(r => r.source.endsWith('.css') && r.headers.some(h => /immutable/.test(h.value)));
-  assert.equal(rules.length, 6);
+  assert.equal(rules.length, 7);
   for (const { source, has } of rules) {
     const name = source.slice(1), hash = contentHash(name, fs.readFileSync(path.join(root, name)));
     if (has) assert.deepEqual(has, [{ type: 'query', key: 'v', value: hash }]);

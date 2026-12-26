@@ -1,0 +1,242 @@
+/* Slushy Radio Studio: the look of the Radio view only.
+   Every rule starts at the Radio view, so Discovery Radar and Chart Labs keep their own styles.
+   Loaded after the panel styles. Button rules carry three ids to win over the shared control skin. */
+@font-face{font-family:"Slushy Fredoka";src:url("/assets/radio/fredoka-99d6c78e0437.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Slushy Geist";src:url("/assets/radio/geist-19f9c92546aa.woff2") format("woff2");font-weight:100 900;font-display:swap}
+
+/* ---------- Page area ---------- */
+body.prototype-ui[data-view="dock"] #radioDesk{
+  --navy:#050c1b;--navy-2:#071124;--panel:#0a1830;--panel-2:#0e1d35;--line:#1d355b;--edge:#6179a5;
+  --cyan:#37d5fa;--violet:#8b5cf6;--magenta:#f05deb;--ink:#f0f7ff;--muted:#a8bcd4;
+  --ui:"Slushy Geist",system-ui,sans-serif;
+  --gap:8px;--pad:10px;--key:48px;--row:44px;--station:46px;--dial:88px;--meter:78px;
+  font-family:var(--ui);color:var(--ink);background:none!important;border-radius:0;padding:4px 4px 8px!important;
+}
+body.prototype-ui[data-view="dock"] #radioDesk :is(button,select,summary,label,small,p,strong,#recorded){font-family:var(--ui)}
+
+/* ---------- Player panel: one column, artwork as an avatar beside the title ---------- */
+body.prototype-ui[data-view="dock"] #radioDesk #hifi:not([hidden]){
+  box-sizing:border-box;max-width:none;margin:0 0 12px;padding:var(--pad);gap:var(--gap);
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(var(--meter),1fr) auto var(--row) var(--key) var(--row) auto;
+  border:2px solid transparent;border-radius:22px;
+  background:linear-gradient(150deg,#0b1a35,var(--navy) 46%,#0a0d24) padding-box,linear-gradient(115deg,#4f9fd8,#5a63c9 45%,#a05cf0) border-box;
+  box-shadow:0 0 6px #6f8cff66,0 0 18px #37d5fa24,0 0 30px #8b5cf626;
+}
+body.prototype-ui[data-view="dock"] #radioDesk :is(.hifiControls,.hifiTransport){display:contents}
+body.prototype-ui[data-view="dock"] #radioDesk .radioArt{grid-area:1/1;display:block;align-self:center;line-height:0}
+body.prototype-ui[data-view="dock"] #radioDesk .radioArt img{display:block;width:64px;height:64px;object-fit:contain}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi h2{
+  grid-area:1/2/2/4;align-self:center;text-align:left;font:italic 700 clamp(30px,11.6vw,52px)/1.1 "Slushy Fredoka",system-ui,sans-serif;
+  letter-spacing:-.01em;color:#fff;text-shadow:0 2px 0 #050c1b,0 3px 10px #050c1b;white-space:nowrap;
+}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi h2 span{color:var(--cyan);text-shadow:0 2px 0 #050c1b,0 0 16px #37d5fa59}
+
+/* Meters */
+body.prototype-ui[data-view="dock"] #radioDesk .hifiMeters{grid-area:2/1/3/4;gap:var(--gap);min-height:0}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiMeter{
+  position:relative;min-height:0;border:1.5px solid var(--edge);border-radius:14px;color:var(--cyan);
+  background:radial-gradient(ellipse at 50% 105%,#37d5fa38,transparent 70%),#02050d;box-shadow:inset 0 1px 0 #ffffff1f,0 0 10px #37d5fa1f;
+}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiMeter.violet{color:#a677ff;background:radial-gradient(ellipse at 50% 105%,#8b5cf647,transparent 70%),#02050d;box-shadow:inset 0 1px 0 #ffffff1f,0 0 10px #8b5cf626}
+body.prototype-ui[data-view="dock"] #radioDesk .hifiMeter svg{position:absolute;inset:4px 0 0;width:100%;height:calc(100% - 4px)}
+
+/* Token and status */
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiDisplay{
+  grid-area:3/1/4/4;box-sizing:border-box;min-height:58px;padding:6px 14px 6px 10px;gap:12px;
+  grid-template-columns:44px minmax(0,1fr) auto auto;border:1.5px solid var(--edge);border-radius:14px;
+  background:linear-gradient(100deg,var(--navy-2),#02050d 60%);box-shadow:inset 0 1px 0 #ffffff1a;
+}
+body.prototype-ui[data-view="dock"] #radioDesk .hifiDisplay>div:nth-child(2){display:contents}
+body.prototype-ui[data-view="dock"] #radioDesk .hifiLogo{width:44px;height:44px;color:var(--cyan);font-size:12px}
+body.prototype-ui[data-view="dock"] #radioDesk .hifiLogo img:not([hidden]){display:block;width:42px;height:42px;border-radius:50%}
+body.prototype-ui[data-view="dock"] #radioDesk #hifiName{font-size:clamp(17px,4.6vw,23px);font-weight:700;letter-spacing:.01em;line-height:1.15}
+body.prototype-ui[data-view="dock"] #radioDesk #hifiEditorialMode:not([hidden]){grid-area:2/2;font:600 12px/1.2 var(--ui)}
+body.prototype-ui[data-view="dock"] #radioDesk #hifiWave{grid-column:3;width:44px;height:22px;filter:none;color:var(--cyan)}
+body.prototype-ui[data-view="dock"] #radioDesk #hifiWavePath{stroke-width:1.8;vector-effect:non-scaling-stroke}
+/* The name and the highlighted station already say which token is on air. */
+body.prototype-ui[data-view="dock"] #radioDesk #hifi.hasStatus :is(#hifiSymbol,#hifiTime){display:none}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi:not(.hasStatus) #hifiTime{grid-area:4/1/5/4;align-self:end;font-size:12px;color:var(--muted)}
+body.prototype-ui[data-view="dock"] #radioDesk #radioStatus{grid-column:4;font-size:14px;font-weight:500;line-height:1.25;color:var(--muted);text-align:right}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi[data-state="playing"] #radioStatus{color:var(--cyan)}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi[data-state="loading"] #radioStatus{color:#c9b5ff}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi[data-state="error"] #radioStatus{color:#ffb4c8}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi:not([data-state="playing"]) #hifiWave{display:none}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi[data-state="error"] #hifiName{align-self:end}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi[data-state="error"] .hifiDisplay{row-gap:0}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi[data-state="error"] .hifiLogo{grid-row:1/3}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi[data-state="error"] #radioStatus{grid-area:2/2;text-align:left;align-self:start;font-size:13px}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi #radioRetryHere{grid-area:1/3/3/5;min-height:44px;padding:4px 14px;font:600 14px/1.15 var(--ui)}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi #radioRetryHere[hidden]{display:none}
+/* The same retry, shown inside the player instead of floating over it. */
+body.prototype-ui[data-view="dock"]:has(#hifi.hasStatus) #radioRetry{display:none}
+
+/* Progress */
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .plasmaRange,
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .plasmaRange input[type=range]{height:44px}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiTransport>.plasmaRange{grid-area:4/1/5/4;align-self:center;margin-inline:42px}
+body.prototype-ui[data-view="dock"] #radioDesk .radioTime{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;align-self:center;grid-row:4;pointer-events:none}
+body.prototype-ui[data-view="dock"] #radioDesk #radioTimeNow{grid-column:1/4;justify-self:start;padding-left:4px}
+body.prototype-ui[data-view="dock"] #radioDesk #radioTimeEnd{grid-column:1/4;justify-self:end;padding-right:4px}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .plasmaRange input::-webkit-slider-thumb{width:18px;height:18px;margin-top:-6.5px;border:2px solid #d9f6ff;background:radial-gradient(circle at 40% 30%,#8ee8ff,#3f8dff 65%);box-shadow:0 0 9px #37d5faa6}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .plasmaRange input::-moz-range-thumb{width:14px;height:14px;border:2px solid #d9f6ff;background:radial-gradient(circle at 40% 30%,#8ee8ff,#3f8dff 65%);box-shadow:0 0 9px #37d5faa6}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .plasmaRange input:focus-visible{outline:2px solid #f5ffed;outline-offset:-6px;border-radius:12px}
+
+/* Keys, volume, dial, stations */
+body.prototype-ui[data-view="dock"] #radioDesk .hifiKeys{grid-area:5/1/6/3;gap:var(--gap)}
+body.prototype-ui[data-view="dock"] #radioDesk .hifiVolumeRow{grid-area:6/1/7/3;align-self:center;gap:var(--gap);min-width:0}
+body.prototype-ui[data-view="dock"] #radioDesk .hifiDialWrap{grid-area:5/3/7/4;align-self:center;display:grid;justify-items:center;gap:3px;width:var(--dial)}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi #hifiDial{
+  width:calc(var(--dial) - 12px);height:calc(var(--dial) - 12px);padding:0;border:4px solid #0a0f1d;
+  background:conic-gradient(from 15deg,#0a0d15,#5d6678,#10141f,#7a8397,#0b0e17,#3c4354,#0a0d15);
+  box-shadow:0 0 0 2px var(--violet),0 0 14px #8b5cf67a,inset 0 0 0 4px #05070e,inset 0 2px 5px 4px #ffffff24;
+}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi #hifiPointer::before{background:var(--cyan);box-shadow:0 0 7px var(--cyan)}
+body.prototype-ui[data-view="dock"] #radioDesk .hifiDialWrap small{font-size:12px;line-height:1;letter-spacing:.1em;color:var(--muted);padding-top:3px}
+body.prototype-ui[data-view="dock"] #radioDesk #hifiStations{grid-area:7/1/8/4;gap:var(--gap)}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi #hifiStations button{min-height:var(--station);padding:2px;font-size:clamp(13px,3.5vw,17px);font-weight:700}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi #hifiMute{width:46px;min-height:44px;height:44px;opacity:1;border:1.5px solid var(--edge)}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi .mfTransportIcon{width:24px;height:24px}
+
+@media (forced-colors:none){
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi :is(#hifiPrev,#hifiPlay,#hifiNext,#hifiMute,#hifiStations button,#radioRetryHere){
+    border:1.5px solid var(--edge)!important;border-radius:13px!important;color:var(--ink)!important;
+    background:linear-gradient(180deg,#141c2e 0%,#04070f 26%,#02040a 100%)!important;
+    box-shadow:inset 0 1px 0 #ffffff2e,0 2px 6px #00000080!important;
+  }
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi :is(#hifiPlay,#hifiStations button[aria-pressed="true"],#hifiMute[aria-pressed="true"],#radioRetryHere){
+    color:#050c1b!important;border-color:#a9ecff!important;
+    background:linear-gradient(100deg,#37dcff 8%,#6fa8ff 52%,#9a6bff 96%)!important;
+    box-shadow:inset 0 1px 0 #ffffff8c,0 0 12px #37d5fa47,0 0 14px #8b5cf640!important;
+  }
+  /* The shared touch skin paints buttons with these two layers. Here the button paints itself. */
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi :is(#hifiPrev,#hifiPlay,#hifiNext,#hifiMute,#hifiStations button)::after,
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi :is(#hifiPrev,#hifiPlay,#hifiNext,#hifiStations button)::before{content:none!important;display:none!important}
+  /* Drawn speaker icon in place of the text glyph the player writes into the button. */
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi #hifiMute{display:grid;place-items:center;font-size:0;line-height:0}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi #hifiMute::before{
+    content:""!important;display:block!important;position:static!important;opacity:1!important;width:24px!important;height:24px!important;border:0!important;box-shadow:none!important;
+    background:currentColor!important;-webkit-mask:var(--speaker) center/24px no-repeat;mask:var(--speaker) center/24px no-repeat;
+    --speaker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a9 9 0 0 1 0 12'/%3E%3C/svg%3E");
+  }
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi #hifiMute[aria-pressed="true"]::before{
+    --speaker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E");
+  }
+}
+body.prototype-ui[data-view="dock"] #radioDesk #hifi button:focus-visible{outline:2px solid #f5ffed;outline-offset:2px}
+
+/* ---------- Snapshot line, transcript, settings ---------- */
+body.prototype-ui[data-view="dock"] #radioDesk #recorded:not([hidden]){margin:0 4px 10px;font-size:14px;line-height:1.35;color:var(--ink);text-wrap:balance}
+body.prototype-ui[data-view="dock"] #radioDesk.hifiActive>details{
+  box-sizing:border-box;max-width:none;margin:0 0 8px;padding:0;border:1.5px solid #50699a;border-radius:14px;
+  background:linear-gradient(100deg,var(--navy-2),#040914);box-shadow:none;color:var(--ink);
+}
+body.prototype-ui[data-view="dock"] #radioDesk>details>summary{display:flex;align-items:center;gap:12px;min-height:44px;box-sizing:border-box;padding:4px 16px;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer;list-style:none;border-radius:13px}
+body.prototype-ui[data-view="dock"] #radioDesk>details>summary::-webkit-details-marker{display:none}
+body.prototype-ui[data-view="dock"] #radioDesk>details>summary::before{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin:0 4px 0 0}
+body.prototype-ui[data-view="dock"] #radioDesk>details[open]>summary::before{transform:rotate(135deg);margin-top:-5px}
+body.prototype-ui[data-view="dock"] #radioDesk>details>summary:focus-visible{outline:2px solid #f5ffed;outline-offset:-3px}
+body.prototype-ui[data-view="dock"] #radioDesk>details>:not(summary){margin-inline:16px;max-width:72ch}
+body.prototype-ui[data-view="dock"] #radioDesk>details>:last-child{margin-bottom:14px}
+body.prototype-ui[data-view="dock"] #radioDesk #brief{margin-block:4px 6px;font-size:14px;line-height:1.5;color:var(--muted)}
+body.prototype-ui[data-view="dock"] #radioDesk .speech{padding:11px 0;font-size:16px;line-height:1.6;border-color:var(--line)}
+body.prototype-ui[data-view="dock"] #radioDesk .speech strong{margin-bottom:2px;font-size:13px;color:var(--cyan)}
+body.prototype-ui[data-view="dock"] #radioDesk>details>label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px}
+body.prototype-ui[data-view="dock"] #radioDesk details select{box-sizing:border-box;min-height:44px;max-width:100%;padding:4px 12px;font-size:16px;color:var(--ink);background:var(--panel-2);border:1.5px solid #50699a;border-radius:11px}
+body.prototype-ui[data-view="dock"] #radioDesk .options{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-block:8px;font-size:15px}
+body.prototype-ui[data-view="dock"] #radioDesk .options input[type=checkbox]{accent-color:var(--cyan)}
+body.prototype-ui[data-view="dock"] #radioDesk details small{display:block;font-size:13px;color:var(--muted)}
+
+body.prototype-ui[data-view="dock"] #radioDesk.hifiActive>details:last-of-type{margin-bottom:0}
+
+/* Phones and upright tablets use the height they have. */
+@media (max-width:599px) and (min-height:760px){
+  body.prototype-ui[data-view="dock"] #radioDesk{--gap:10px;--key:56px;--station:52px;--dial:100px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi:not([hidden]){min-height:min(calc(100dvh - 250px),580px)}
+}
+@media (max-width:599px) and (min-height:900px){
+  body.prototype-ui[data-view="dock"] #radioDesk{--key:62px;--station:58px;--dial:108px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi:not([hidden]){min-height:min(calc(100dvh - 250px),650px)}
+}
+@media (max-width:599px){
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiDisplay{column-gap:9px;padding-right:11px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifiName{font-size:17px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifiWave{width:26px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi #radioRetryHere{max-width:112px;padding:4px 10px}
+}
+@media (max-width:374px){body.prototype-ui[data-view="dock"] #radioDesk{--gap:6px;--pad:8px}}
+@media (min-width:600px){
+  body.prototype-ui[data-view="dock"] #radioDesk{--gap:12px;--pad:18px;--key:60px;--row:48px;--station:56px;--dial:124px;--meter:120px}
+  body.prototype-ui[data-view="dock"] #radioDesk .radioArt img{width:88px;height:88px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi h2{font-size:58px}
+  body.prototype-ui[data-view="dock"] #radioDesk #radioStatus{font-size:16px}
+}
+@media (min-width:600px) and (max-width:899px) and (min-height:900px){
+  body.prototype-ui[data-view="dock"] #radioDesk{--gap:14px;--key:72px;--row:52px;--station:64px;--dial:140px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi:not([hidden]){min-height:min(calc(100dvh - 250px),800px)}
+  body.prototype-ui[data-view="dock"] #radioDesk .radioArt img{width:120px;height:120px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi h2{font-size:76px}
+}
+
+/* ---------- Wide: studio artwork on the left. Keep in step with <source media> in index.html. ---------- */
+@media (min-width:900px) and (min-height:501px){
+  body.prototype-ui[data-view="dock"] #radioDesk{--gap:8px;--pad:14px;--key:50px;--row:44px;--station:44px;--dial:104px;--meter:78px;--art:37%}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi:not([hidden]){
+    grid-template-columns:var(--art) minmax(0,1fr) auto;column-gap:16px;padding:var(--pad) 18px var(--pad) 0;overflow:hidden;
+    grid-template-rows:minmax(var(--meter),1fr) auto var(--row) var(--key) var(--row) auto;min-height:clamp(430px,calc(100dvh - 334px),720px);
+  }
+  body.prototype-ui[data-view="dock"] #radioDesk .radioArt{
+    grid-area:1/1/7/2;align-self:stretch;position:relative;margin-block:calc(-1*var(--pad));overflow:hidden;
+    background:linear-gradient(180deg,#0b1738 0,#100c39 90px,#100c39);
+    -webkit-mask:linear-gradient(90deg,#000 86%,#0000);mask:linear-gradient(90deg,#000 86%,#0000);
+  }
+  /* The picture keeps its square shape. Only the mixing desk may run past the lower edge. */
+  body.prototype-ui[data-view="dock"] #radioDesk .radioArt img{
+    position:absolute;left:0;top:max(76px,calc(100% - 100cqw));width:100%;height:auto;aspect-ratio:1;
+    -webkit-mask:linear-gradient(#0000,#000 12%),linear-gradient(90deg,#0000 47%,#000 51%,#000 62%,#0000 66%);mask:linear-gradient(#0000,#000 12%),linear-gradient(90deg,#0000 47%,#000 51%,#000 62%,#0000 66%);
+  }
+  body.prototype-ui[data-view="dock"] #radioDesk .radioArt{container-type:size}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi h2{grid-area:1/1/2/2;align-self:start;z-index:1;text-align:center;font-size:clamp(46px,4.9vw,68px);font-style:normal;padding-top:0}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi h2 span{font-style:italic}
+  body.prototype-ui[data-view="dock"] #radioDesk .hifiMeters{grid-area:1/2/2/4;gap:14px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiDisplay{grid-area:2/2/3/4}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiTransport>.plasmaRange{grid-area:3/2/4/4;margin-inline:48px}
+  body.prototype-ui[data-view="dock"] #radioDesk .radioTime{grid-row:3;font-size:15px}
+  body.prototype-ui[data-view="dock"] #radioDesk :is(#radioTimeNow,#radioTimeEnd){grid-column:2/4}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi:not(.hasStatus) #hifiTime{grid-area:3/2/4/4}
+  body.prototype-ui[data-view="dock"] #radioDesk .hifiKeys{grid-area:4/2/5/3}
+  body.prototype-ui[data-view="dock"] #radioDesk .hifiVolumeRow{grid-area:5/2/6/3;gap:14px}
+  body.prototype-ui[data-view="dock"] #radioDesk .hifiDialWrap{grid-area:4/3/6/4}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifiStations{grid-area:6/2/7/4}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi #hifiMute{width:52px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi .mfTransportIcon{width:28px;height:28px}
+  body.prototype-ui[data-view="dock"] #radioDesk #radioStatus{font-size:17px}
+}
+@media (min-width:900px) and (min-height:860px){
+  body.prototype-ui[data-view="dock"] #radioDesk{--gap:12px;--pad:20px;--key:60px;--row:50px;--station:54px;--dial:132px;--meter:110px;--art:42%}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiDisplay{min-height:70px}
+}
+@media (min-width:1600px) and (min-height:860px){
+  /* Large screens: the panel may be wider than the shared 1280 px page. */
+  body.prototype-ui[data-view="dock"] main{max-width:1580px}
+  body.prototype-ui[data-view="dock"] #radioDesk{--gap:16px;--key:68px;--station:62px;--dial:150px;--art:41%}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi h2{font-size:80px}
+}
+
+/* ---------- Phone on its side: controls first, two columns ---------- */
+@media (orientation:landscape) and (max-height:500px){
+  body.prototype-ui[data-view="dock"] #radioDesk{--gap:6px;--pad:8px;--key:46px;--row:44px;--station:44px;--dial:90px;--meter:70px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi:not([hidden]){min-height:0;column-gap:12px;grid-template-columns:auto minmax(0,1fr) minmax(0,1.35fr) auto;grid-template-rows:var(--row) var(--key) var(--row) auto}
+  body.prototype-ui[data-view="dock"] #radioDesk .radioArt img{width:44px;height:44px}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi h2{grid-area:1/2;font-size:clamp(24px,3.6vw,32px)}
+  body.prototype-ui[data-view="dock"] #radioDesk .hifiMeters{grid-area:2/1/4/3}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiDisplay{grid-area:4/1/5/3;align-self:stretch}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi .hifiTransport>.plasmaRange{grid-area:1/3/2/5}
+  body.prototype-ui[data-view="dock"] #radioDesk .radioTime{grid-row:1}
+  body.prototype-ui[data-view="dock"] #radioDesk :is(#radioTimeNow,#radioTimeEnd){grid-column:3/5}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifi:not(.hasStatus) #hifiTime{grid-area:1/3/2/5}
+  body.prototype-ui[data-view="dock"] #radioDesk .hifiKeys{grid-area:2/3}
+  body.prototype-ui[data-view="dock"] #radioDesk .hifiVolumeRow{grid-area:3/3}
+  body.prototype-ui[data-view="dock"] #radioDesk .hifiDialWrap{grid-area:2/4/4/5}
+  body.prototype-ui[data-view="dock"] #radioDesk #hifiStations{grid-area:4/3/5/5}
+}
