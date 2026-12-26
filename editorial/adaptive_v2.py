@@ -2,7 +2,7 @@
 A candidate cannot publish arbitrary market data; all factual slots are rendered fresh.
 No external source retrieval takes place in the production publisher.
 """
-import datetime as dt, hmac, math, re, unicodedata
+import datetime as dt, hmac, math, re, unicodedata, base64, pathlib, subprocess, tempfile
 from urllib.parse import urlsplit
 from adaptive import (read_json, TOKENS, PT, Reject, digest, canonical, sign, strict_keys, iso,
                       check_scripts, fresh_snapshot, MAX_CHARS)
@@ -63,6 +63,19 @@ def clean_text(s,limit,creative=False):
     return s
 
 def verify_envelope(env,key):
+    if isinstance(key,str) and key.startswith("ed25519:"):
+        strict_keys(env,("payload","ed25519_signature"))
+        try:
+            pub=base64.b64decode(key.split(":",1)[1],validate=True)
+            sig=base64.b64decode(env["ed25519_signature"],validate=True)
+            if len(pub)!=44 or len(sig)!=64 or pub[:12]!=bytes.fromhex("302a300506032b6570032100"):raise Reject("signature")
+            with tempfile.TemporaryDirectory() as d:
+                fs=pathlib.Path(d)
+                (fs/"key").write_bytes(pub); (fs/"sig").write_bytes(sig); (fs/"payload").write_bytes(canonical(env["payload"]))
+                r=subprocess.run(["openssl","pkeyutl","-verify","-rawin","-pubin","-keyform","DER","-inkey",str(fs/"key"),"-sigfile",str(fs/"sig"),"-in",str(fs/"payload")],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=5)
+                if r.returncode:raise Reject("signature")
+        except (OSError,TypeError,ValueError,subprocess.SubprocessError) as e:raise Reject("signature") from e
+        return env["payload"]
     strict_keys(env,("payload","hmac_sha256"))
     if not isinstance(env["hmac_sha256"],str) or not hmac.compare_digest(sign(env["payload"],key)["hmac_sha256"],env["hmac_sha256"]):raise Reject("signature")
     return env["payload"]
@@ -268,10 +281,11 @@ def require_fresh_facts(p,snapshot,now):
     return snapshot
 
 def select_v2(env,review,writer_key,review_key,snapshot,now,minimum,prior_news=()):
-    if not writer_key or not review_key:raise Reject("separate keys required")
+    if not writer_key or not review_key or writer_key.startswith("ed25519:")!=review_key.startswith("ed25519:"):raise Reject("separate keys required")
     p=validate_candidate(verify_envelope(env,writer_key),now,minimum)
     r=verify_review(review,review_key,p,now,writer_key)
     require_fresh_facts(p,snapshot,now)
+    if digest(snapshot)!=r["snapshot_sha256"]:raise Reject("snapshot differs from exact independent review")
     scripts=render_v2(p,snapshot,prior_news)
     if digest(scripts)!=r["scripts_sha256"]:raise Reject("fresh rendering differs from exact independent review")
     sources={k:{"fingerprint":news_fingerprint(v),"token":v["token"],"claim_sha256":digest(v["sentence"]),
@@ -289,7 +303,7 @@ def previous_news(manifest):
         for k,v in n.items():recent.add(k);recent.add(v["fingerprint"])
     return recent
 
-def choose_v2(base,snapshot,now,*,candidate_path=None,review_path=None,writer_key=None,review_key=None,minimum=1,previous_manifest_path=None,enabled=False,**v1):
+def choose_v2(base,snapshot,now,*,candidate_path=None,review_path=None,writer_key=None,review_key=None,minimum=1,previous_manifest_path=None,enabled=False,reviewed_snapshot=None,require_reviewed_snapshot=False,v1_writer_key=None,**v1):
     from adaptive import choose
     if enabled and not v1.get("kill"):
         try:
@@ -298,9 +312,11 @@ def choose_v2(base,snapshot,now,*,candidate_path=None,review_path=None,writer_ke
             prior=()
             if p["news"]:
                 prior=previous_news(read_json(previous_manifest_path,1024*1024))
-            return select_v2(candidate,review,writer_key,review_key,snapshot,now,int(minimum),prior)
+            if require_reviewed_snapshot and reviewed_snapshot is None:raise Reject("reviewed snapshot unavailable")
+            exact_snapshot=reviewed_snapshot if reviewed_snapshot is not None else snapshot
+            return select_v2(candidate,review,writer_key,review_key,exact_snapshot,now,int(minimum),prior)
         except (OSError,ValueError,KeyError,TypeError,OverflowError,AttributeError):
             pass
-    scripts,provenance=choose(base,snapshot,now,key=writer_key,minimum=minimum,**v1)
+    scripts,provenance=choose(base,snapshot,now,key=v1_writer_key if writer_key and writer_key.startswith("ed25519:") else writer_key,minimum=minimum,**v1)
     if enabled:provenance={**provenance,"v2_fallback":"candidate absent or rejected"}
     return scripts,provenance
