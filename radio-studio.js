@@ -1,12 +1,45 @@
 /* Slushy Radio Studio: shows the player's own status, time and signal inside the redesigned panel.
-   It only reads what qa91-parent.js already writes to the page. It never starts, stops or changes audio. */
+   It reads what qa91-parent.js already writes to the page and never touches the audio itself.
+   Keys on the position slider go through the slider's own input event, the same way as a drag. */
 (() => {
   const el = id => document.getElementById(id);
   const root = el('hifi'), source = el('playing'), elapsed = el('elapsed'), play = el('hifiPlay'), retry = el('radioRetry');
   const dial = el('hifiDial'), stations = el('hifiStations');
   const status = el('radioStatus'), now = el('radioTimeNow'), end = el('radioTimeEnd'), here = el('radioRetryHere');
-  if (!root || !source || !elapsed || !play || !retry || !dial || !stations || !status || !now || !end || !here) return;
+  const seek = el('hifiSeek'), progress = el('progress');
+  if (!root || !source || !elapsed || !play || !retry || !dial || !stations || !status || !now || !end || !here || !seek || !progress) return;
   const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+
+  // Position slider. The player does not move it while it has focus. After a click or a key it would stand still, and
+  // the next key would start from that old place. So read() moves it on, unless it is held or was moved just now.
+  // SETTLE: the player reports a new position up to half a second after a jump.
+  const SETTLE = 600, KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -Infinity, End: Infinity };
+  const length = () => { const [m, s] = end.textContent.split(':'); return m * 60 + Number(s); }; // not a number before a briefing is loaded
+  const clock = seconds => Math.floor((seconds + .01) / 60) + ':' + String(Math.floor((seconds + .01) % 60)).padStart(2, '0');
+  let held = false, moved = 0;
+  // Spoken as a time. While the slider has focus only a key or a drag changes it, so a screen reader does not count along.
+  function say(time) {
+    const text = length() > 0 ? time + ' of ' + end.textContent : time;
+    if (seek.getAttribute('aria-valuetext') !== text) seek.setAttribute('aria-valuetext', text);
+  }
+  seek.onfocus = () => say(now.textContent);
+  seek.onpointerdown = () => { held = true; };
+  seek.onpointerup = seek.ontouchend = seek.ontouchcancel = seek.onchange = seek.onblur = () => {
+    if (!held) return;
+    held = false; moved = Date.now();
+    if (length() > 0) say(clock(seek.value * length()));
+  };
+  seek.onkeydown = event => {
+    const seconds = KEYS[event.key], total = length();
+    if (!seconds || !(total > 0) || seek.disabled || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const from = Number((Date.now() - moved > SETTLE ? progress : seek).value);
+    const to = Math.min(1, Math.max(0, from + seconds / total));
+    moved = Date.now();
+    seek.value = String(to);
+    seek.dispatchEvent(new Event('input', { bubbles: true }));
+    say(clock(to * total));
+  };
 
   function read() {
     const raw = source.textContent.trim(), active = play.getAttribute('aria-label') === 'Pause';
@@ -22,6 +55,8 @@
     const time = elapsed.textContent.match(/^(\d+:\d\d) \/ (\d+:\d\d)/);
     set(now, time ? time[1] : '0:00');
     set(end, time ? time[2] : '-:--');
+    if (document.activeElement !== seek) say(now.textContent);
+    else if (!held && Date.now() - moved > SETTLE && seek.value !== progress.value) seek.value = progress.value;
     if (here.hidden !== retry.hidden) here.hidden = retry.hidden;
     if (!retry.hidden) set(here, retry.textContent);
   }
