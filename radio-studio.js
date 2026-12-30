@@ -1,4 +1,4 @@
-/* Slushy Radio Studio: shows the player's own status, time and signal inside the redesigned panel.
+/* Slushy Radio Studio: shows the player's own status, time, signal and stations inside the redesigned panel.
    It reads what qa91-parent.js already writes to the page and never touches the audio itself.
    Keys on the position slider go through the slider's own input event, the same way as a drag. */
 (() => {
@@ -49,7 +49,11 @@
     else if (raw === 'Slushy Radio · recorded briefing') { state = active ? 'playing' : 'paused'; text = active ? 'Playing' : 'Paused'; }
     else if (raw === 'Paused') state = 'paused';
     else if (active) state = 'playing';
-    if (root.dataset.state !== state) root.dataset.state = state;
+    if (root.dataset.state !== state) {
+      root.dataset.state = state;
+      // The next reading may be 30 ms away. The host closes its mouth now.
+      if (state !== 'playing') globalThis.slushyRadioHost?.signal(null, 0);
+    }
     set(status, text);
 
     const time = elapsed.textContent.match(/^(\d+:\d\d) \/ (\d+:\d\d)/);
@@ -61,19 +65,41 @@
     if (!retry.hidden) set(here, retry.textContent);
   }
 
-  // The knob's ring and the tuning scale follow the values the player already keeps.
-  const keep = (name, value) => { if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value); };
-  function follow() {
-    keep('--volume', String(Number(dial.getAttribute('aria-valuenow')) || 0));
-    const all = [...stations.children], on = all.findIndex(button => button.getAttribute('aria-pressed') === 'true');
-    keep('--tune', String(on < 0 || all.length < 2 ? 0 : on / (all.length - 1)));
+  // The dial's ring and the filled part of both sliders follow the values the player already keeps.
+  const keep = (name, value, node = root) => { if (node.style.getPropertyValue(name) !== value) node.style.setProperty(name, value); };
+  function follow() { keep('--volume', String(Number(dial.getAttribute('aria-valuenow')) || 0)); }
+
+  // Kind of briefing: the player's own line without the token, which is already in the name.
+  const kind = el('radioKind'), subtitle = el('radioSubtitle');
+  function describe() { if (kind && subtitle) set(kind, subtitle.textContent.replace(/^\S+ (?:· )?/, '')); }
+
+  // Stations: the player makes one button for each token it has. Here each one gets a bubble with the token's logo,
+  // the same picture the Radar uses. Until it is there, or without it, the bubble shows the first letter.
+  const faces = [...stations.children].map(button => {
+    const symbol = button.textContent, token = assets.find(asset => asset[0] === symbol);
+    const make = (tag, name, text = '') => { const node = document.createElement(tag); node.className = name; node.textContent = text; return node; };
+    const bubble = make('span', 'bubble'), img = make('img', '');
+    bubble.setAttribute('aria-hidden', 'true');
+    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+    img.onload = () => bubble.classList.add('hasLogo');
+    img.onerror = () => bubble.classList.remove('hasLogo');
+    bubble.append(make('b', '', symbol[0]), img, make('i', 'ring'));
+    button.replaceChildren(bubble, make('span', 'tag', symbol));
+    return [token?.[1], img];
+  });
+  function logos() {
+    for (const [id, img] of faces) {
+      // The Radar has its own picture for this token, because the other one is black on black.
+      const url = id === 'jito-governance-token' ? '/jto-logo.svg' : id && logoFor(id);
+      if (url && img.getAttribute('src') !== url) img.src = url;
+    }
   }
 
   // Waveform. The player writes its own signal reading into #hifiWavePath about 30 times a second.
   // This draws the same reading larger. It needs no analyser, no loop and no access to the audio.
-  const raw = el('hifiWavePath'), wave = root.querySelector('.radioWave'), lamps = root.querySelectorAll('.radioSpeaker b');
+  const raw = el('hifiWavePath'), wave = root.querySelector('.radioWave');
   const FLAT = 'M0 12H240', FLOOR = .012, REACH = 10.6, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let hold = 0, lamp = 0, shown = '', before = FLAT, earlier = FLAT;
+  let hold = 0, shown = '', before = FLAT, earlier = FLAT;
   function trace(points, scale) {
     // Every second sample, averaged with its neighbours, joined by curves through the midpoints.
     const at = i => (points[2 * i + 1] - 12) * scale, n = points.length >> 1, step = 240 / (n - 1);
@@ -85,7 +111,23 @@
     }
     return path + 'L240 ' + y.toFixed(2);
   }
+  // Small meter on the axis: 48 marks, each as high as the loudest sample of its part of the reading.
+  function marks(points, scale) {
+    const n = points.length >> 1;
+    let path = '';
+    for (let k = 0; k < 48; k++) {
+      let top = 0;
+      for (let i = Math.floor(k * n / 48); i < (k + 1) * n / 48; i++) top = Math.max(top, Math.abs(points[2 * i + 1] - 12));
+      const h = Math.max(.35, top * scale);
+      path += 'M' + (k * 5 + 2.5) + ' ' + (12 - h).toFixed(2) + 'V' + (12 + h).toFixed(2);
+    }
+    return path;
+  }
+  // radio-host.js shows the mascot. It gets every reading from here, so there is one clock for everything.
+  const host = globalThis.slushyRadioHost;
   function draw() {
+    // Only on the slider itself: on the panel it would make the browser restyle every element in it, many times a second.
+    keep('--seek', Number(seek.value).toFixed(3), seek.parentElement ?? root);
     // "M0.0 12.1 L0.9 12.3 ..." with 12 as the middle and 11 as full scale, or a flat line without sound.
     const points = raw.getAttribute('d').split(' ');
     let peak = 0;
@@ -95,8 +137,9 @@
     // A reading without sound (FLOOR is about -38 dB) is always drawn as a flat line.
     hold = Math.max(peak, hold * .7);
     const height = hold > FLOOR ? ((hold - FLOOR) / (1 - FLOOR)) ** .25 : 0;
-    const path = peak > FLOOR ? trace(points, height * REACH / (Math.sqrt(peak * hold) * 11)) : FLAT;
-    const [far, near, body, glow, line, core] = wave.children;
+    const scale = height * REACH / (Math.sqrt(peak * hold) * 11), silent = !(peak > FLOOR) || host?.stopped;
+    const path = silent ? FLAT : trace(points, scale), quiet = silent || calm.matches;
+    const [far, near, body, glow, line, core, bars, ...thin] = wave.children;
     // The far trail is drawn before the readings move on, so it is the last layer to become flat.
     if (path !== shown || before !== FLAT || earlier !== FLAT || far.getAttribute('d') !== FLAT) {
       // Behind the line: two earlier readings.
@@ -105,10 +148,11 @@
       earlier = before; before = shown || FLAT; shown = path;
       body.setAttribute('d', path === FLAT ? FLAT : path + 'V12H0Z');
       for (const layer of [glow, line, core]) layer.setAttribute('d', path);
+      // The thin lines are the same curve at other heights (see the stylesheet).
+      for (const layer of thin) layer.setAttribute('d', quiet ? FLAT : path);
+      bars?.setAttribute('d', quiet ? FLAT : marks(points, scale * .5));
     }
-    // The speakers light up a little with the same level. With reduced motion the stylesheet keeps them still.
-    const next = calm.matches ? 0 : lamp + (height - lamp) * (height > lamp ? .4 : .1), light = next < .02 ? 0 : next;
-    if (light !== lamp) { lamp = light; for (const node of lamps) node.style.opacity = lamp.toFixed(2); }
+    host?.signal(points.length > 8 ? points : null, peak);
   }
 
   here.onclick = () => { retry.click(); play.focus({ preventScroll: true }); };
@@ -119,7 +163,9 @@
   observer.observe(retry, { ...text, attributes: true, attributeFilter: ['hidden'] });
   const values = new MutationObserver(follow);
   values.observe(dial, { attributes: true, attributeFilter: ['aria-valuenow'] });
-  values.observe(stations, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  if (subtitle) new MutationObserver(describe).observe(subtitle, text);
+  // The player sets this picture as soon as the market data with the logos is there.
+  if (faces.length) new MutationObserver(logos).observe(el('hifiLogo'), { attributes: true, attributeFilter: ['src'] });
   if (raw && wave) {
     new MutationObserver(draw).observe(raw, { attributes: true, attributeFilter: ['d'] });
     root.classList.add('hasWave');
@@ -127,4 +173,6 @@
   root.classList.add('hasStatus');
   read();
   follow();
+  describe();
+  logos();
 })();
