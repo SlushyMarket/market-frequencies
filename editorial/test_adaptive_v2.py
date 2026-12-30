@@ -200,6 +200,8 @@ class V2Publisher(unittest.TestCase):
     def publisher(self,forbid_redundant_fetch=False,public_keys=None):
         import os, runpy, market_intelligence, onchain, adaptive
         env={"GENERATE_AUDIO":"false","SLUSHY_EDITORIAL_ENABLED":"true","SLUSHY_EDITORIAL_V2_ENABLED":"true","SLUSHY_EDITORIAL_V2_CANDIDATE_PATH":str(self.c),"SLUSHY_EDITORIAL_V2_REVIEW_PATH":str(self.r),"SLUSHY_EDITORIAL_V2_SNAPSHOT_PATH":str(self.f),"SLUSHY_EDITORIAL_HMAC_KEY":WKEY,"SLUSHY_EDITORIAL_REVIEW_HMAC_KEY":RKEY}
+        # An empty PATH still finds /usr/bin/openssl on Linux, but nothing on Windows. Keep only what locating it needs.
+        env.update({k:os.environ[k] for k in ("PATH","SYSTEMROOT") if k in os.environ})
         if public_keys:env.update({"SLUSHY_EDITORIAL_V2_REQUIRE_PUBLIC_KEYS":"true","SLUSHY_EDITORIAL_V2_WRITER_PUBLIC_KEY":public_keys[0],"SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY":public_keys[1]})
         with self.patch.dict(os.environ,env,clear=True),self.patch.object(market_intelligence,"collect",return_value=self.snap,side_effect=AssertionError("redundant market request") if forbid_redundant_fetch else None),self.patch.object(onchain,"collect_onchain",return_value=({},{}),side_effect=AssertionError("redundant onchain request") if forbid_redundant_fetch else None),self.patch("urllib.request.urlopen",side_effect=AssertionError("network blocked")),self.patch.object(adaptive,"reserve_paid_attempt",side_effect=AssertionError("paid reservation blocked")):
             with self.assertRaises(SystemExit) as ex:runpy.run_path(str(self.pub),run_name="__main__")
@@ -239,9 +241,26 @@ class V2Publisher(unittest.TestCase):
         self.assertEqual(digest(json.loads((self.root/"daily-output/facts.json").read_text())),meta["facts_sha256"])
     def test_missing_reviewed_snapshot_falls_back(self):
         self.f.unlink();meta,_=self.publisher();self.assertEqual("legacy-fallback",meta["mode"])
+    def test_rejection_reason_is_logged_without_paths(self):
+        import contextlib, io
+        for change,reason in ((lambda:self.r.write_text("{}"),"schema mismatch"),(self.f.unlink,"FileNotFoundError")):
+            change();log=io.StringIO()
+            with contextlib.redirect_stdout(log):self.publisher()
+            self.assertIn("V2.3 handoff not used: "+reason+"\n",log.getvalue());self.assertNotIn(str(self.root),log.getvalue())
     def test_unrendered_snapshot_change_falls_back(self):
         s=json.loads(self.f.read_text());s["unreviewed_extra"]="changed";self.f.write_text(json.dumps(s))
         meta,_=self.publisher();self.assertEqual("legacy-fallback",meta["mode"])
+    def test_deeply_nested_handoff_files_fall_back(self):
+        for path in (self.c,self.r,self.f):
+            with self.subTest(path.name):
+                keep=path.read_bytes();path.write_text("["*20000+"]"*20000)
+                meta,scripts=self.publisher();self.assertEqual("legacy-fallback",meta["mode"]);self.assertEqual(10,len(scripts))
+                path.write_bytes(keep)
+    def test_reviewed_snapshot_with_null_onchain_publishes(self):
+        now=dt.datetime.now(dt.timezone.utc);self.snap["onchain"]=None;candidate=json.loads(self.c.read_text())
+        review=review_candidate(candidate,{**self.ass,"scripts_sha256":digest(render_v2(self.p,self.snap,())),"snapshot_sha256":digest(self.snap)},RKEY,now,self.raw.__getitem__,snapshot=self.snap)
+        self.r.write_text(json.dumps(review));self.f.write_text(json.dumps(self.snap))
+        meta,scripts=self.publisher(forbid_redundant_fetch=True);self.assertEqual("adaptive-v2",meta["mode"]);self.assertEqual(10,len(scripts))
     def test_bad_review_actual_fallback(self):
         self.r.write_text("{}");meta,s=self.publisher();self.assertEqual("legacy-fallback",meta["mode"]);self.assertEqual(10,len(s))
     def test_repeat_news_actual_fallback(self):

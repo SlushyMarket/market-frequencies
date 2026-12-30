@@ -4,7 +4,7 @@ from market_intelligence import collect, IDS
 from onchain import collect_onchain, dollars
 from validate import TOKENS, validate
 from pronunciation import dialogue_batch
-from adaptive import reserve_paid_attempt, MAX_CHARS, MAX_CREDITS, read_json
+from adaptive import reserve_paid_attempt, MAX_CHARS, MAX_CREDITS, read_json, Reject
 from adaptive_v2 import choose_v2, select_v2, previous_news
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -31,11 +31,12 @@ if os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true" and os.getenv("SLUSHY_EDITORI
         preselected = select_v2(candidate,review,v2_writer_key,
             v2_reviewer_key,reviewed_snapshot,
             dt.datetime.now(dt.timezone.utc),int(os.getenv("SLUSHY_EDITORIAL_MIN_VERSION","1")),prior)
-    except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError):
+    except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError) as e:
         reviewed_snapshot = None
+        # The log is public: fixed rejection wording only, never file contents or paths.
+        print("V2.3 handoff not used:", e if isinstance(e,Reject) else type(e).__name__)
 if preselected is not None:
     snapshot = reviewed_snapshot
-    activity = snapshot.get("onchain",{}).get("tokens",{})
 else:
     snapshot = collect()
     activity, onchain_errors = collect_onchain(IDS)
