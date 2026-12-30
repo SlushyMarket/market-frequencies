@@ -43,7 +43,10 @@ def read_json(path, maximum=MAX_BYTES):
     with pathlib.Path(path).open("rb") as f:
         raw=f.read(maximum+1)
     if len(raw)>maximum: raise Reject("oversize")
-    return json.loads(raw, object_pairs_hook=unique, parse_constant=lambda _: (_ for _ in ()).throw(Reject("nonfinite")))
+    try:
+        return json.loads(raw, object_pairs_hook=unique, parse_constant=lambda _: (_ for _ in ()).throw(Reject("nonfinite")))
+    except RecursionError as e: # Not a ValueError, so callers would stop the daily batch instead of falling back.
+        raise Reject("nesting") from e
 
 def iso(s):
     if not isinstance(s,str): raise Reject("timestamp type")

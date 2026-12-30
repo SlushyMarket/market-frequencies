@@ -35,7 +35,6 @@ if os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true" and os.getenv("SLUSHY_EDITORI
         reviewed_snapshot = None
 if preselected is not None:
     snapshot = reviewed_snapshot
-    activity = snapshot.get("onchain",{}).get("tokens",{})
 else:
     snapshot = collect()
     activity, onchain_errors = collect_onchain(IDS)
