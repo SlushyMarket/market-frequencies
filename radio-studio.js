@@ -1,4 +1,4 @@
-/* Slushy Radio Studio: shows the player's own status and time inside the redesigned panel.
+/* Slushy Radio Studio: shows the player's own status, time and signal inside the redesigned panel.
    It only reads what qa91-parent.js already writes to the page. It never starts, stops or changes audio. */
 (() => {
   const el = id => document.getElementById(id);
@@ -34,6 +34,48 @@
     keep('--tune', String(on < 0 || all.length < 2 ? 0 : on / (all.length - 1)));
   }
 
+  // Waveform. The player writes its own signal reading into #hifiWavePath about 30 times a second.
+  // This draws the same reading larger. It needs no analyser, no loop and no access to the audio.
+  const raw = el('hifiWavePath'), wave = root.querySelector('.radioWave'), lamps = root.querySelectorAll('.radioSpeaker b');
+  const FLAT = 'M0 12H240', FLOOR = .012, REACH = 10.6, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let hold = 0, lamp = 0, shown = '', before = FLAT, earlier = FLAT;
+  function trace(points, scale) {
+    // Every second sample, averaged with its neighbours, joined by curves through the midpoints.
+    const at = i => (points[2 * i + 1] - 12) * scale, n = points.length >> 1, step = 240 / (n - 1);
+    let path = '', x = 0, y = 12;
+    for (let i = 0; i < n; i += 2) {
+      const nx = i * step, ny = 12 + (at(Math.max(0, i - 1)) + 4 * at(i) + at(Math.min(n - 1, i + 1))) / 6;
+      path += i ? 'Q' + x.toFixed(1) + ' ' + y.toFixed(2) + ' ' + ((x + nx) / 2).toFixed(1) + ' ' + ((y + ny) / 2).toFixed(2) : 'M0 ' + ny.toFixed(2);
+      x = nx; y = ny;
+    }
+    return path + 'L240 ' + y.toFixed(2);
+  }
+  function draw() {
+    // "M0.0 12.1 L0.9 12.3 ..." with 12 as the middle and 11 as full scale, or a flat line without sound.
+    const points = raw.getAttribute('d').split(' ');
+    let peak = 0;
+    if (points.length > 8) for (let i = 1; i < points.length; i += 2) peak = Math.max(peak, Math.abs(points[i] - 12) / 11);
+    // Height only, the audio is not touched. Quiet speech is lifted by a curve, louder is always taller, and
+    // full scale ends at REACH. One reading (5 ms) is shorter than a voice period, so the level is held briefly.
+    // A reading without sound (FLOOR is about -38 dB) is always drawn as a flat line.
+    hold = Math.max(peak, hold * .7);
+    const height = hold > FLOOR ? ((hold - FLOOR) / (1 - FLOOR)) ** .25 : 0;
+    const path = peak > FLOOR ? trace(points, height * REACH / (Math.sqrt(peak * hold) * 11)) : FLAT;
+    const [far, near, body, glow, line, core] = wave.children;
+    // The far trail is drawn before the readings move on, so it is the last layer to become flat.
+    if (path !== shown || before !== FLAT || earlier !== FLAT || far.getAttribute('d') !== FLAT) {
+      // Behind the line: two earlier readings.
+      far.setAttribute('d', calm.matches ? FLAT : earlier);
+      near.setAttribute('d', calm.matches ? FLAT : before);
+      earlier = before; before = shown || FLAT; shown = path;
+      body.setAttribute('d', path === FLAT ? FLAT : path + 'V12H0Z');
+      for (const layer of [glow, line, core]) layer.setAttribute('d', path);
+    }
+    // The speakers light up a little with the same level. With reduced motion the stylesheet keeps them still.
+    const next = calm.matches ? 0 : lamp + (height - lamp) * (height > lamp ? .4 : .1), light = next < .02 ? 0 : next;
+    if (light !== lamp) { lamp = light; for (const node of lamps) node.style.opacity = lamp.toFixed(2); }
+  }
+
   here.onclick = () => { retry.click(); play.focus({ preventScroll: true }); };
   const observer = new MutationObserver(read), text = { childList: true, characterData: true, subtree: true };
   observer.observe(source, text);
@@ -43,6 +85,10 @@
   const values = new MutationObserver(follow);
   values.observe(dial, { attributes: true, attributeFilter: ['aria-valuenow'] });
   values.observe(stations, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  if (raw && wave) {
+    new MutationObserver(draw).observe(raw, { attributes: true, attributeFilter: ['d'] });
+    root.classList.add('hasWave');
+  }
   root.classList.add('hasStatus');
   read();
   follow();
