@@ -3,8 +3,9 @@
 (() => {
   const el = id => document.getElementById(id);
   const root = el('hifi'), source = el('playing'), elapsed = el('elapsed'), play = el('hifiPlay'), retry = el('radioRetry');
+  const dial = el('hifiDial'), stations = el('hifiStations');
   const status = el('radioStatus'), now = el('radioTimeNow'), end = el('radioTimeEnd'), here = el('radioRetryHere');
-  if (!root || !source || !elapsed || !play || !retry || !status || !now || !end || !here) return;
+  if (!root || !source || !elapsed || !play || !retry || !dial || !stations || !status || !now || !end || !here) return;
   const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 
   function read() {
@@ -25,12 +26,24 @@
     if (!retry.hidden) set(here, retry.textContent);
   }
 
+  // The knob's ring and the tuning scale follow the values the player already keeps.
+  const keep = (name, value) => { if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value); };
+  function follow() {
+    keep('--volume', String(Number(dial.getAttribute('aria-valuenow')) || 0));
+    const all = [...stations.children], on = all.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+    keep('--tune', String(on < 0 || all.length < 2 ? 0 : on / (all.length - 1)));
+  }
+
   here.onclick = () => { retry.click(); play.focus({ preventScroll: true }); };
   const observer = new MutationObserver(read), text = { childList: true, characterData: true, subtree: true };
   observer.observe(source, text);
   observer.observe(elapsed, text);
   observer.observe(play, { attributes: true, attributeFilter: ['aria-label'] });
   observer.observe(retry, { ...text, attributes: true, attributeFilter: ['hidden'] });
+  const values = new MutationObserver(follow);
+  values.observe(dial, { attributes: true, attributeFilter: ['aria-valuenow'] });
+  values.observe(stations, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
   root.classList.add('hasStatus');
   read();
+  follow();
 })();

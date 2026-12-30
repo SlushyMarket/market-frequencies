@@ -210,7 +210,7 @@
         {
           "type": "query",
           "key": "v",
-          "value": "97fbc267c28b"
+          "value": "81118c49dbc6"
         }
       ]
     },
@@ -226,7 +226,7 @@
         {
           "type": "query",
           "key": "v",
-          "value": "ce2c6d9cf36f"
+          "value": "4691fbb83348"
         }
       ]
     },
@@ -277,6 +277,78 @@
     },
     {
       "source": "/assets/radio/radio-studio-512-60168f43c569.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/radio/radio-antenna-d58cbefcd824.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/radio/radio-display-a3adaf6a9a0b.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/radio/radio-foot-adcfae2caa2e.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/radio/radio-frame-70f132877a30.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/radio/radio-handle-7af4578b5637.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/radio/radio-knob-5ae99b1c5a85.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/radio/radio-screw-b6cb62e6bf7d.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/radio/radio-speaker-afb3e4abdd8e.webp",
       "headers": [
         {
           "key": "Cache-Control",
