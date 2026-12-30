@@ -104,7 +104,7 @@
 })();
 </script>
 <link rel="preload" as="style" href="/qa62-base-shell-509d212c40c3.css">
-<link rel="preload" as="style" href="/qa48-shell-418b947e78a0.css"><link rel="preload" as="style" href="/qa48-shell-47aee61e39ef.css"><link rel="preload" as="style" href="/qa48-shell-ad16c2bacd63.css"><link rel="preload" as="style" href="/qa79-shell-e5dc9de2d498.css?v=f1a2d55a70ee"><link rel="preload" as="script" href="/qa89-radar-core.js?v=7f6c0361028d" fetchpriority="high"><link rel="preload" as="style" href="/qa79-radar-style-3bfaf3d39f8c.css?v=ecc094bc3401" fetchpriority="high"><link rel="preload" as="image" href="/assets/radar-plumes-68ca1cdd949f.webp" type="image/webp" fetchpriority="low"><link rel="preload" as="image" href="/assets/radar-fringe-5d6ae5773ecf.webp" type="image/webp" fetchpriority="low">
+<link rel="preload" as="style" href="/qa48-shell-418b947e78a0.css"><link rel="preload" as="style" href="/qa48-shell-47aee61e39ef.css"><link rel="preload" as="style" href="/qa48-shell-ad16c2bacd63.css"><link rel="preload" as="style" href="/qa79-shell-e5dc9de2d498.css?v=f1a2d55a70ee"><link rel="preload" as="script" href="/qa89-radar-core.js?v=55b2da5b56a2" fetchpriority="high"><link rel="preload" as="style" href="/qa79-radar-style-3bfaf3d39f8c.css?v=ecc094bc3401" fetchpriority="high"><link rel="preload" as="image" href="/assets/radar-plumes-68ca1cdd949f.webp" type="image/webp" fetchpriority="low"><link rel="preload" as="image" href="/assets/radar-fringe-5d6ae5773ecf.webp" type="image/webp" fetchpriority="low">
 
 <link rel="stylesheet" href="/qa48-shell-418b947e78a0.css">
 <style data-mf-panel-style="2"></style>
@@ -164,6 +164,7 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
 <section id="radarCard" class="panel" aria-labelledby="radarHeading">
 <div class="topline radarHeader"><strong id="radarHeading"><svg viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="m14 2 12 6-12 6L2 8Zm-10 11 10 5 10-5 2 3-12 6L2 16Zm0 8 10 5 10-5 2 3-12 6L2 24Z"/></svg>Discovery Radar</strong><div class="radarHeaderActions"><button id="radarInfoButton" type="button" aria-label="Market and radar information">Info</button><button id="scan">Scan</button></div></div>
 <div id="standout" hidden><p id="standoutText" role="status"></p><button id="standoutPlay" type="button"></button></div>
+<link rel="stylesheet" href="/radar-panel.css?v=328f3cf36ad4"><script defer src="/radar-panel.js?v=749d07bb632e"></script>
 <iframe id="radarFrame" fetchpriority="high" src="discovery-radar.html" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
   &lt;meta charset=&quot;utf-8&quot; /&gt;
@@ -172,24 +173,18 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
   &lt;title&gt;Discovery Radar&lt;/title&gt;
   &lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/qa86-press.css&quot;&gt;&lt;script defer src=&quot;/qa86-press.js&quot;&gt;&lt;/script&gt;
   &lt;style&gt;html{background:#03060c;color-scheme:dark}html.qa75-input #radarControls,html.qa75-input #radarControls button{touch-action:pinch-zoom}&lt;/style&gt;
-  &lt;link rel=&quot;preload&quot; as=&quot;script&quot; fetchpriority=&quot;high&quot; href=&quot;/qa89-radar-core.js?v=7f6c0361028d&quot;&gt;
-  &lt;link rel=&quot;preload&quot; as=&quot;image&quot; href=&quot;/assets/radar-plumes-68ca1cdd949f.webp&quot; type=&quot;image/webp&quot;&gt;
-  &lt;link rel=&quot;preload&quot; as=&quot;image&quot; href=&quot;/assets/radar-fringe-5d6ae5773ecf.webp&quot; type=&quot;image/webp&quot;&gt;
+  &lt;link rel=&quot;preload&quot; as=&quot;script&quot; fetchpriority=&quot;high&quot; href=&quot;/qa89-radar-core.js?v=55b2da5b56a2&quot;&gt;
   &lt;script&gt;if(window.parent!==window)document.documentElement.classList.add(&quot;embedded-radar&quot;,&quot;compact-radar&quot;);&lt;/script&gt;
-  &lt;script&gt;
-  window.mfTextureReady=Promise.all([&quot;/assets/radar-plumes-68ca1cdd949f.webp&quot;, &quot;/assets/radar-fringe-5d6ae5773ecf.webp&quot;].map(src=&gt;new Promise(resolve=&gt;{
-    const image=new Image();image.onload=()=&gt;{if(image.decode)image.decode().then(resolve,resolve);else resolve()};image.onerror=resolve;image.src=src;
-  })));
-  &lt;/script&gt;
   &lt;!-- Discovery Radar V154 by Slushy (slushy-quant-lab, branch radar-v154). Design, styles and
        script are kept as in V154; integration changes are marked &quot;Market Frequencies&quot;. --&gt;
-  &lt;link rel=&quot;stylesheet&quot; id=&quot;qa26-gloss-controls&quot; href=&quot;/qa79-radar-style-3bfaf3d39f8c.css?v=ecc094bc3401&quot;&gt;&lt;main&gt;
-    &lt;div id=&quot;radarControls&quot;&gt;&lt;nav id=&quot;views&quot;&gt;&lt;/nav&gt;&lt;nav id=&quot;metrics&quot;&gt;&lt;/nav&gt;&lt;nav id=&quot;times&quot;&gt;&lt;/nav&gt;&lt;button type=&quot;button&quot; id=&quot;compactDetail&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;detail&quot;&gt;Details&lt;/button&gt;&lt;/div&gt;
-    &lt;p id=&quot;status&quot; role=&quot;status&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot;&gt;Loading market data…&lt;/p&gt;&lt;div id=&quot;landscapeRadarSummary&quot; aria-label=&quot;Selected market summary&quot; hidden&gt;&lt;/div&gt;
+  &lt;link rel=&quot;stylesheet&quot; id=&quot;qa26-gloss-controls&quot; href=&quot;/qa79-radar-style-3bfaf3d39f8c.css?v=ecc094bc3401&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/radar-orbit.css?v=a70280a35c00&quot;&gt;&lt;main&gt;
+    &lt;div id=&quot;radarControls&quot;&gt;&lt;nav id=&quot;views&quot; aria-label=&quot;View&quot;&gt;&lt;/nav&gt;&lt;nav id=&quot;metrics&quot; aria-label=&quot;Metric&quot;&gt;&lt;/nav&gt;&lt;nav id=&quot;times&quot; aria-label=&quot;Period&quot;&gt;&lt;/nav&gt;&lt;button type=&quot;button&quot; id=&quot;compactDetail&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;detail&quot;&gt;Details&lt;/button&gt;&lt;/div&gt;
+    &lt;p id=&quot;status&quot; role=&quot;status&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot;&gt;Loading market data…&lt;/p&gt;
     &lt;div class=&quot;stage&quot; id=&quot;stage&quot;&gt;&lt;/div&gt;
+    &lt;section id=&quot;inspector&quot; aria-label=&quot;Selected token&quot;&gt;&lt;img id=&quot;inspectorLogo&quot; alt=&quot;&quot; hidden&gt;&lt;div id=&quot;landscapeRadarSummary&quot; role=&quot;group&quot; aria-label=&quot;Selected market summary&quot; hidden&gt;&lt;/div&gt;
+      &lt;div id=&quot;inspectorActions&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;playBriefing&quot; data-state=&quot;idle&quot; hidden disabled&gt;&lt;span&gt;Play briefing&lt;/span&gt;&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;motion&quot;&gt;Pause motion&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;inspectorMore&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;landscapeRadarSummary&quot; aria-label=&quot;More market details&quot;&gt;&lt;/button&gt;&lt;/div&gt;&lt;/section&gt;
     &lt;div id=&quot;radarMore&quot;&gt;&lt;div class=&quot;detail&quot; id=&quot;detail&quot;&gt;&lt;/div&gt;
     &lt;nav&gt;
-      &lt;button id=&quot;motion&quot;&gt;Pause motion&lt;/button&gt;
       &lt;button id=&quot;refresh&quot;&gt;Refresh data&lt;/button&gt;
     &lt;/nav&gt;
     &lt;small&gt;
@@ -198,7 +193,9 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
       Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by &lt;a href=&quot;https://www.coingecko.com/?utm_source=market-frequencies&amp;amp;utm_medium=referral&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CoinGecko&lt;/a&gt;.
     &lt;/small&gt;&lt;/div&gt;
   &lt;/main&gt;
-  &lt;script src=&quot;/qa89-radar-core.js?v=7f6c0361028d&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;/radar-orbit-engine.js?v=376192dccca1&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;/radar-orbit.js?v=5f1886472233&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;/qa89-radar-core.js?v=55b2da5b56a2&quot;&gt;&lt;/script&gt;
 
   &lt;!-- Market Frequencies integration (not part of the V154 design): onchain details, token selection
        shared with the page around it, and the frame height. Messages are same origin only. --&gt;
@@ -239,7 +236,7 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
       }
 
       // Solana DEX activity for the selected token, from the radar scan (CoinGecko onchain data).
-      function postInfo(){const summary=$(&quot;landscapeRadarSummary&quot;),a=data.find(row=&gt;row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+&quot; · &quot;+period,&quot;&quot;],[summaryPerformanceLabel(a),fmt(summaryPerformance(a))],[&quot;Volume activity&quot;,fmtVolume(a.vol)],[&quot;Compression Sonar · daily&quot;,sonarState(selected)?.label||&quot;Unavailable&quot;],[&quot;DEX buy share · 24H&quot;,Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+&quot;%&quot;:&quot;—&quot;]]){const row=document.createElement(&quot;div&quot;),label=document.createElement(&quot;small&quot;);label.textContent=name;row.append(label);if(value){const v=document.createElement(&quot;b&quot;);v.textContent=value;row.append(v)}if(name.startsWith(&quot;Compression Sonar&quot;)||name.startsWith(&quot;DEX buy&quot;))row.className=&quot;desktop-extra&quot;;summary.append(row)}}const tiles=Array.from($(&quot;detail&quot;).querySelectorAll(&quot;.tile&quot;)).map(t=&gt;({label:t.querySelector(&quot;small&quot;)?.textContent||&quot;&quot;,value:t.querySelector(&quot;b&quot;)?.textContent||&quot;—&quot;,note:Array.from(t.querySelectorAll(&quot;small&quot;)).slice(1).map(x=&gt;x.textContent).join(&quot; · &quot;),tone:t.querySelector(&quot;b&quot;)?.classList.contains(&quot;pink&quot;)?&quot;pink&quot;:t.querySelector(&quot;b&quot;)?.classList.contains(&quot;cyan&quot;)?&quot;cyan&quot;:&quot;&quot;}));post({type:&quot;mf:info&quot;,symbol:selected,period,tiles,paused,status:$(&quot;status&quot;).textContent});}
+      function postInfo(){const summary=$(&quot;landscapeRadarSummary&quot;),a=data.find(row=&gt;row.n===selected);summary.replaceChildren();if(a){window.mfOrbitView?.describe(a.n,a.logo);for(const [name,value] of [[selected+&quot; · &quot;+period,&quot;&quot;],[summaryPerformanceLabel(a),fmt(summaryPerformance(a))],[&quot;Volume activity&quot;,fmtVolume(a.vol)],[&quot;Compression Sonar · daily&quot;,sonarState(selected)?.label||&quot;Unavailable&quot;],[&quot;DEX buy share · 24H&quot;,Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+&quot;%&quot;:&quot;—&quot;]]){const row=document.createElement(&quot;div&quot;),label=document.createElement(&quot;small&quot;);const [title,suffix]=name.split(&quot; · &quot;),short=title.startsWith(&quot;Compression &quot;)?11:title.length;label.textContent=title.slice(0,short);if(title.length&gt;short){const s=document.createElement(&quot;span&quot;);s.textContent=title.slice(short);label.append(s)}if(suffix){const s=document.createElement(&quot;i&quot;);s.textContent=&quot; · &quot;+suffix;label.append(s)}row.append(label);if(value){const v=document.createElement(&quot;b&quot;);v.textContent=value;if(name===summaryPerformanceLabel(a)&amp;&amp;summaryPerformance(a))v.dataset.sign=summaryPerformance(a)&lt;0?&quot;down&quot;:&quot;up&quot;;row.append(v)}if(name.startsWith(&quot;Compression Sonar&quot;)||name.startsWith(&quot;DEX buy&quot;))row.className=&quot;desktop-extra&quot;;summary.append(row)}}const tiles=Array.from($(&quot;detail&quot;).querySelectorAll(&quot;.tile&quot;)).map(t=&gt;({label:t.querySelector(&quot;small&quot;)?.textContent||&quot;&quot;,value:t.querySelector(&quot;b&quot;)?.textContent||&quot;—&quot;,note:Array.from(t.querySelectorAll(&quot;small&quot;)).slice(1).map(x=&gt;x.textContent).join(&quot; · &quot;),tone:t.querySelector(&quot;b&quot;)?.classList.contains(&quot;pink&quot;)?&quot;pink&quot;:t.querySelector(&quot;b&quot;)?.classList.contains(&quot;cyan&quot;)?&quot;cyan&quot;:&quot;&quot;}));post({type:&quot;mf:info&quot;,symbol:selected,period,tiles,paused,status:$(&quot;status&quot;).textContent});}
       const baseDetail = showDetail;
       showDetail = function () {
         baseDetail();
@@ -280,7 +277,7 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
         if(m.type===&quot;mf:toggle-motion&quot;){ $(&quot;motion&quot;).click();postInfo();return }
         if(m.type===&quot;mf:hello&quot;){post({type:&quot;mf:ready&quot;});requestAnimationFrame(()=&gt;requestAnimationFrame(()=&gt;post({type:&quot;mf:painted&quot;})));return}
         if(m.type===&quot;mf:compact&quot;){document.documentElement.classList.toggle(&quot;compact-radar&quot;,!!host||!!m.enabled);scheduleFit();return}
-        if(m.type===&quot;mf:compression&quot;&amp;&amp;m.states&amp;&amp;typeof m.states===&quot;object&quot;){qa23SonarRevision++;sonarStates.clear();sonarAsOf=typeof m.asOfDay===&quot;string&quot;?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&amp;&amp;Number.isInteger(c.level)&amp;&amp;c.level&gt;=0&amp;&amp;c.level&lt;=4&amp;&amp;typeof c.label===&quot;string&quot;)sonarStates.set(symbol,c)}if(view===&quot;Orbit&quot;){for(const b of $(&quot;stage&quot;).querySelectorAll(&quot;.bubble&quot;)){const a=data.find(a=&gt;a.n===b.dataset.asset);if(a){applySonarVisual(b,a);if(symmetricStyle===&quot;tendrils&quot;)applyPerformanceCorona(b,a)}}}showDetail();return}
+        if(m.type===&quot;mf:compression&quot;&amp;&amp;m.states&amp;&amp;typeof m.states===&quot;object&quot;){qa23SonarRevision++;sonarStates.clear();sonarAsOf=typeof m.asOfDay===&quot;string&quot;?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&amp;&amp;Number.isInteger(c.level)&amp;&amp;c.level&gt;=0&amp;&amp;c.level&lt;=4&amp;&amp;typeof c.label===&quot;string&quot;)sonarStates.set(symbol,c)}if(panorama&amp;&amp;view===&quot;Orbit&quot;)draw();else if(view===&quot;Orbit&quot;){for(const b of $(&quot;stage&quot;).querySelectorAll(&quot;.bubble&quot;)){const a=data.find(a=&gt;a.n===b.dataset.asset);if(a){applySonarVisual(b,a);if(symmetricStyle===&quot;tendrils&quot;)applyPerformanceCorona(b,a)}}}showDetail();return}
         if (m.type === &quot;mf:onchain&quot; &amp;&amp; m.rows &amp;&amp; typeof m.rows === &quot;object&quot;) {
           onchain = m.rows;
           showDetail();
@@ -288,6 +285,7 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
           if (selected === m.symbol) return;
           selected = m.symbol;
           syncSpectrumSelection();
+          window.mfOrbitView?.select(selected);
           for (const b of document.querySelectorAll(&quot;.bubble&quot;)) {
             b.classList.toggle(&quot;selected&quot;, b.dataset.asset === selected);
             b.setAttribute(&quot;aria-pressed&quot;, String(b.dataset.asset === selected));
@@ -296,6 +294,8 @@ body.prototype-ui[data-view="chartSection"] :is(#navPreferences>div,#chartToolsP
         }
       });
 
+      // The first market data can be drawn before this script runs. The inspector catches up here.
+      if (window.mfOrbitView &amp;&amp; document.querySelector(&quot;#stage .token&quot;)) showDetail();
       if (host) {
         // Measure the content, not the document: the document is at least as tall as the frame, so it never shrinks.
         const main = document.querySelector(&quot;main&quot;);

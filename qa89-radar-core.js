@@ -112,6 +112,8 @@
         DRIFT: "drift-protocol",
       },
       sample = [0, -0.56, -1.19, -0.08, -1.24, -1.61, -1.19, -1.08, -2.29, -2.68];
+    // The panoramic Orbit of radar-orbit.js replaces the circular one. Without it, everything below works as before.
+    const panorama = !!window.mfOrbitView;
     let paused = false,
       snapshot = false;
     let data = Object.keys(ids).map((n, i) => ({ n, v: null, logo: "", vol: null })),
@@ -548,7 +550,7 @@
     }
     let qa29MaskQueued=false,qa29MaskStatus="not-requested";
     function qa29ScheduleMask(){
-      if(!qa28NativeMask||qa28MaskURL||qa28MaskBusy||qa29MaskQueued||view!=="Orbit"||snapshot||!market)return;
+      if(panorama||!qa28NativeMask||qa28MaskURL||qa28MaskBusy||qa29MaskQueued||view!=="Orbit"||snapshot||!market)return;
       qa29MaskQueued=true;qa29MaskStatus="queued";
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         const current=()=>{
@@ -572,7 +574,7 @@
       }));
     }
     function qa23ScheduleVolumePrep(){
-      if(view!=="Orbit"||snapshot||!market)return;
+      if(panorama||view!=="Orbit"||snapshot||!market)return;
       qa29ScheduleMask();qa31QueueTint();
       const ticket=++qa23IdleTicket;
       const current=()=>ticket===qa23IdleTicket&&view==="Orbit"&&!snapshot&&!document.hidden&&!document.documentElement.classList.contains("mf-inactive");
@@ -822,7 +824,7 @@
     function logo(a) {
       return a.logo ? '<img alt="" src="' + esc(a.logo) + '" onerror="this.style.display=\'none\'">' : "";
     }
-    const gloveControlSelector='#radarControls button,#stage .bubble,#stage .half[role="button"]';
+    const gloveControlSelector='#radarControls button,#stage .bubble,#stage .token,#stage .half[role="button"]';
     function preventControlCallout(event){
       if(event.target instanceof Element && event.target.closest(gloveControlSelector))event.preventDefault();
     }
@@ -1344,7 +1346,7 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
     window.addEventListener("pagehide",e=>{if(!e.persisted){clearRaster();clearVectorUrls();if(qa28NativeMask)qa28ClearMask()}else stopWarm()});
     document.addEventListener("visibilitychange",()=>{if(document.hidden)stopWarm();else {warmCoronas();qa29ScheduleMask();qa31QueueTint()}});
     function warmCoronas(){
-      if(view!=="Orbit"||!market||snapshot||!["tempest","vortex"].includes(symmetricStyle)||!canWarm()||!window.Worker)return;
+      if(panorama||view!=="Orbit"||!market||snapshot||!["tempest","vortex"].includes(symmetricStyle)||!canWarm()||!window.Worker)return;
       const style=symmetricStyle,signature=JSON.stringify([style,market.rows.map(a=>[a.n,a["24H"],a["7D"],a["30D"]])]);
       if(warmedSource===signature&&warmedStyle===style){drainRasterUpgrades();return;}
       const source=market,tasks=[],keys=new Set(),owners=new Map();
@@ -1776,7 +1778,7 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
       return fallback;
     }
     function volumeNote(a){if(snapshot)return "Not available for recorded example";if(period==="24H")return "Latest 24h market snapshot";if(volumeLoading&&!Number.isFinite(a.vol))return "Loading historical turnover…";if(!Number.isFinite(a.vol))return !volumeHistory&&!volumeFailed?"Historical turnover · open Info or Volume activity to load":"Historical turnover unavailable";const stamp=volumeTimestamp();return (volumeIsSaved()?"Saved daily turnover":"Daily turnover snapshots")+(volumeFailed?" · refresh unavailable":volumeLoading?" · refreshing":"")+(stamp?" · "+stamp:"");}
-    const visibleVolumeSummary=()=>window.parent===window||document.documentElement.classList.contains("details-open")||matchMedia("(orientation:landscape) and (max-height:650px), (min-width:700px) and (min-height:651px), (min-width:1000px) and (min-height:400px)").matches;
+    const visibleVolumeSummary=()=>panorama||window.parent===window||document.documentElement.classList.contains("details-open")||matchMedia("(orientation:landscape) and (max-height:650px), (min-width:700px) and (min-height:651px), (min-width:1000px) and (min-height:400px)").matches;
     let parentInfoOpen=false;
     function needsVolumeHistory(){
       if(snapshot||!(metric==="Volume activity"||period!=="24H"&&(parentInfoOpen||visibleVolumeSummary())))return false;
@@ -2098,6 +2100,7 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
     let qa23ModeCommit=false,qa23ModeGeneration=0;
     let qa47PrepTicket=0,qa75PrepTimer=0;
     function qa47QueuePrep(){
+      if(panorama)return;
       const ticket=++qa47PrepTicket;
       const current=()=>ticket===qa47PrepTicket&&view==="Orbit"&&market&&!snapshot&&!document.hidden&&!document.documentElement.classList.contains("mf-inactive");
       if(qa75Input){
@@ -2127,6 +2130,22 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
       // Size checks and warm restart are not on the button's synchronous path.
       if(view==="Orbit")requestAnimationFrame(()=>requestAnimationFrame(()=>{if(view==="Orbit"&&generation===qa23ModeGeneration){const target=rasterTarget();if(target>rasterSize&&rasterSize)clearRaster();warmCoronas();qa23ScheduleVolumePrep()}}));
     }
+    // Everything the panoramic Orbit shows for one token. Same values and color rules as the
+    // circular Orbit; radar-orbit.js only draws them and never looks at market data itself.
+    function orbitReading(a){
+      const state=sonarState(a.n),profile=state&&sonarProfiles[state.level]||null,core=a.n==="SOL";
+      const plotted=val(a),volume=metric==="Volume activity"&&!snapshot,direction=volume?a.v:plotted;
+      const unknown=plotted==null||direction==null;
+      const tone=core?"anchor":unknown?"unknown":direction<0?"negative":direction>0?"positive":"neutral";
+      const level=volume?(Number.isFinite(a.vol)&&a.vol>0?Math.min(1,a.vol/50):0):core?.6:unknown?0:Math.sqrt(Math.min(1,amplifiedPerformance(a.v)/10));
+      // Starts with the text on the token, so it can also be selected by voice.
+      let label=a.n+" "+fmtRadar(shown(a))+" · "+period+" "+(ownUsd(a)?"USD change":metric)+" · "+(profile?state.label:"Daily Sonar state unavailable")+" · "+(state?.day||sonarAsOf||"date unavailable");
+      if(volume)label+=" · "+(core?"SOL benchmark":Number.isFinite(a.v)?"Relative performance "+fmt(a.v):"Relative performance unavailable")+(a.vol>=50?" · maximum glow (50%+ turnover)":"");
+      return {symbol:a.n,logo:a.logo||"",reading:fmtRadar(shown(a)),label,tone,level,selected:a.n===selected,
+        // Volume activity has no sign, so an arrow beside the logo shows the direction against SOL without relying on color.
+        trend:volume&&!core&&!unknown&&direction?(direction<0?"down":"up"):"",
+        breath:profile?{lo:core?Math.max(.84,profile.lo):profile.lo,hi:core?Math.min(1.10,profile.hi):profile.hi,seconds:profile.seconds,level:state.level}:null};
+    }
     function draw() {
       nav("views", ["Spectrum", "Orbit"], view, (x,event) => requestMode("view",x,event));
       nav("metrics", ["vs SOL", "Volume activity"], metric, (x,event) => requestMode("metric",x,event));
@@ -2144,6 +2163,7 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
       let stage = $("stage");
       stage.classList.toggle("paused", paused);
       stage.classList.toggle("orbit-view", view !== "Spectrum");
+      if(panorama)document.documentElement.dataset.radarView=view.toLowerCase();
       // Preserve the lights and their animation phase during a data refresh.
       // No counterfeit/neutral plasma on a cache miss. Controls and the stable
       // dark shell remain available; build the real Orbit once data is available.
@@ -2152,14 +2172,14 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
           const wait=document.createElement("div");wait.className="qa11-wait";stage.replaceChildren(wait);qa23OrbitKey=qa23SpectrumKey="";qa23LastView=null;
         }
         if(qa37CanvasEnabled)qa37Destroy();
-        stage.querySelector(".qa11-wait").textContent=loading?"Loading market data…":"Market data unavailable. Use Info → Refresh data.";
+        stage.querySelector(".qa11-wait").textContent=loading?"Loading market data…":"Market data unavailable. Use Info → Refresh data.";stage.querySelector(".qa11-wait").classList.toggle("failed",!loading);
         if(parentInfoOpen||visibleVolumeSummary())showDetail();
         return;
       }
       const shell=stage;
       shell.querySelector(".qa11-wait")?.remove();
       stage=showScene(shell,view);
-      const visual=qa23VisualKey(),currentOrbit=view!=="Spectrum"&&stage.querySelector(".orbit");
+      const visual=qa23VisualKey(),currentOrbit=view!=="Spectrum"&&stage.querySelector(panorama?".panoramaScene":".orbit");
       const reuse=view==="Spectrum"?qa23SpectrumKey===visual&&stage.children.length:qa23OrbitKey===visual&&currentOrbit;
       if(reuse){qa23SceneReuses++;}
       else if(view==="Spectrum")qa23SpectrumKey=visual;
@@ -2208,6 +2228,12 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
           });
           stage.querySelector(".bars").append(row);
         }
+      } else if (panorama) {
+        window.mfOrbitView.render(stage,data.map(orbitReading),{select:selectRadarAsset,paused});
+        let legend=stage.querySelector(".breadth");
+        if(!legend){legend=document.createElement("div");legend.className="breadth";stage.append(legend)}
+        const text=!list.length?emptyMetricMessage():(metric==="Volume activity"&&!snapshot?"Glow = turnover · Color and arrow = vs SOL · Breathing = compression":"Color and glow = vs SOL · Breathing = compression · SOL = its own USD change")+" · Orbits are decorative";
+        if(legend.textContent!==text)legend.textContent=text;
       } else {
         const o = currentOrbit || document.createElement("div");
         if (!currentOrbit) {
@@ -2354,7 +2380,7 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
       if (!market) return loading ? "Loading" : "Unavailable";
       return live && Date.now() - market.at < freshFor ? "Live" : "Saved";
     }
-    let ageTimer,lastVisualKey="",texturesReady=false,textureWaitScheduled=false;
+    let ageTimer,lastVisualKey="",texturesReady=panorama,textureWaitScheduled=false;
     // QA40 startup-only: the first exact scene is presented before optional native warm work.
     // All subsequent touch/render/paint paths use the unmodified QA38 implementation.
     const qa40Startup=qa30Param("startup")!=="0";
@@ -2420,7 +2446,7 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
         if (loading) status += " · Refreshing…";
         else if (!live) status += " · Refresh unavailable";
       }
-      const statusNode=$("status");if(statusNode.textContent!==status)statusNode.textContent=status;statusNode.title=status;
+      const statusNode=$("status");if(statusNode.textContent!==status)statusNode.textContent=status;statusNode.title=status;statusNode.classList.toggle("long",status.length>45);
       const visualKey=JSON.stringify([view,metric,period,snapshot,symmetricStyle,!market&&loading,metric==="Volume activity"?[volumeLoading,volumeFailed,!!volumeHistory]:null,data.map(a=>[a.n,a.logo,a.v,a.own?.[period],metric==="Volume activity"?a.vol:null])]);
       if(visualKey!==lastVisualKey){lastVisualKey=visualKey;draw()}else if(parentInfoOpen||visibleVolumeSummary())showDetail();
       if(market&&!snapshot&&!qa23ModeCommit&&!qa40InitialPrepPending){qa47QueuePrep();}
@@ -2481,11 +2507,24 @@ for(const event of ["contextmenu","selectstart","dragstart"])document.addEventLi
       if (document.visibilityState === "visible" && !snapshot && !loading && mode() !== "Live") chooseMarket();
     });
     $("refresh").onclick = ()=>{qa41ResumeHistory(false,true);void load()};
-    $("motion").onclick = () => {
-      paused = !paused;
+    function setMotion(stopped){
+      paused = stopped;
       $("stage").classList.toggle("paused", paused);
       $("motion").textContent = paused ? "Resume motion" : "Pause motion";if(qa37CanvasEnabled)qa37Sync();if(qa78Pixi)qa78Sync();
-    };
+      $("motion").dataset.paused = String(paused);
+      window.mfOrbitView?.setPaused(paused);
+    }
+    // A visitor who asks for less motion starts with a still Orbit and can still choose to start it.
+    let stillByPreference=false;
+    $("motion").onclick = () => { stillByPreference=false;setMotion(!paused); };
+    if(panorama){
+      const lessMotion=matchMedia("(prefers-reduced-motion: reduce)");
+      const follow=()=>{
+        if(lessMotion.matches){if(!paused){stillByPreference=true;setMotion(true)}}
+        else if(stillByPreference){stillByPreference=false;setMotion(false)}
+      };
+      lessMotion.addEventListener?.("change",follow);follow();
+    }
     // Market Frequencies: the recorded example button is left out of the live app.
     if ($("snapshot")) $("snapshot").onclick = () => {
       qa30CancelPrediction();cancelTimeframe();snapshot = true;

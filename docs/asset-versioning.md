@@ -1,6 +1,6 @@
 # Script and stylesheet versions and browser caching
 
-Browsers keep `qa91-parent.js`, `qa89-radar-core.js` and six stylesheets for a year without asking again.
+Browsers keep the main scripts (such as `qa91-parent.js`, `qa89-radar-core.js` and `radar-orbit.js`) and nine stylesheets for a year without asking again.
 That is fast, but only safe when a changed file gets a new address. So the pages load them with a version
 taken from their content, for example `/qa91-parent.js?v=4d2955f841e0`. The file names stay the same.
 

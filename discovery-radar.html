@@ -6,24 +6,18 @@
   <title>Discovery Radar</title>
   <meta name="color-scheme" content="dark"><link rel="stylesheet" href="/qa86-press.css"><script defer src="/qa86-press.js"></script>
   <style>html{background:#03060c;color-scheme:dark}html.qa75-input #radarControls,html.qa75-input #radarControls button{touch-action:pinch-zoom}</style>
-  <link rel="preload" as="script" fetchpriority="high" href="/qa89-radar-core.js?v=7f6c0361028d">
-  <link rel="preload" as="image" href="/assets/radar-plumes-68ca1cdd949f.webp" type="image/webp">
-  <link rel="preload" as="image" href="/assets/radar-fringe-5d6ae5773ecf.webp" type="image/webp">
+  <link rel="preload" as="script" fetchpriority="high" href="/qa89-radar-core.js?v=55b2da5b56a2">
   <script>if(window.parent!==window)document.documentElement.classList.add("embedded-radar","compact-radar");</script>
-  <script>
-  window.mfTextureReady=Promise.all(["/assets/radar-plumes-68ca1cdd949f.webp", "/assets/radar-fringe-5d6ae5773ecf.webp"].map(src=>new Promise(resolve=>{
-    const image=new Image();image.onload=()=>{if(image.decode)image.decode().then(resolve,resolve);else resolve()};image.onerror=resolve;image.src=src;
-  })));
-  </script>
   <!-- Discovery Radar V154 by Slushy (slushy-quant-lab, branch radar-v154). Design, styles and
        script are kept as in V154; integration changes are marked "Market Frequencies". -->
-  <link rel="stylesheet" id="qa26-gloss-controls" href="/qa79-radar-style-3bfaf3d39f8c.css?v=ecc094bc3401"><main>
-    <div id="radarControls"><nav id="views"></nav><nav id="metrics"></nav><nav id="times"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
-    <p id="status" role="status" aria-live="polite" aria-atomic="true">Loading market data…</p><div id="landscapeRadarSummary" aria-label="Selected market summary" hidden></div>
+  <link rel="stylesheet" id="qa26-gloss-controls" href="/qa79-radar-style-3bfaf3d39f8c.css?v=ecc094bc3401"><link rel="stylesheet" href="/radar-orbit.css?v=a70280a35c00"><main>
+    <div id="radarControls"><nav id="views" aria-label="View"></nav><nav id="metrics" aria-label="Metric"></nav><nav id="times" aria-label="Period"></nav><button type="button" id="compactDetail" aria-expanded="false" aria-controls="detail">Details</button></div>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">Loading market data…</p>
     <div class="stage" id="stage"></div>
+    <section id="inspector" aria-label="Selected token"><img id="inspectorLogo" alt="" hidden><div id="landscapeRadarSummary" role="group" aria-label="Selected market summary" hidden></div>
+      <div id="inspectorActions"><button type="button" id="playBriefing" data-state="idle" hidden disabled><span>Play briefing</span></button><button type="button" id="motion">Pause motion</button><button type="button" id="inspectorMore" aria-expanded="false" aria-controls="landscapeRadarSummary" aria-label="More market details"></button></div></section>
     <div id="radarMore"><div class="detail" id="detail"></div>
     <nav>
-      <button id="motion">Pause motion</button>
       <button id="refresh">Refresh data</button>
     </nav>
     <small>
@@ -32,7 +26,9 @@
       Logos come from CoinGecko. If a logo is unavailable, the ticker still appears. Data provided by <a href="https://www.coingecko.com/?utm_source=market-frequencies&amp;utm_medium=referral" target="_blank" rel="noopener">CoinGecko</a>.
     </small></div>
   </main>
-  <script src="/qa89-radar-core.js?v=7f6c0361028d"></script>
+  <script src="/radar-orbit-engine.js?v=376192dccca1"></script>
+  <script src="/radar-orbit.js?v=5f1886472233"></script>
+  <script src="/qa89-radar-core.js?v=55b2da5b56a2"></script>
 
   <!-- Market Frequencies integration (not part of the V154 design): onchain details, token selection
        shared with the page around it, and the frame height. Messages are same origin only. -->
@@ -73,7 +69,7 @@
       }
 
       // Solana DEX activity for the selected token, from the radar scan (CoinGecko onchain data).
-      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){for(const [name,value] of [[selected+" · "+period,""],[summaryPerformanceLabel(a),fmt(summaryPerformance(a))],["Volume activity",fmtVolume(a.vol)],["Compression Sonar · daily",sonarState(selected)?.label||"Unavailable"],["DEX buy share · 24H",Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+"%":"—"]]){const row=document.createElement("div"),label=document.createElement("small");label.textContent=name;row.append(label);if(value){const v=document.createElement("b");v.textContent=value;row.append(v)}if(name.startsWith("Compression Sonar")||name.startsWith("DEX buy"))row.className="desktop-extra";summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
+      function postInfo(){const summary=$("landscapeRadarSummary"),a=data.find(row=>row.n===selected);summary.replaceChildren();if(a){window.mfOrbitView?.describe(a.n,a.logo);for(const [name,value] of [[selected+" · "+period,""],[summaryPerformanceLabel(a),fmt(summaryPerformance(a))],["Volume activity",fmtVolume(a.vol)],["Compression Sonar · daily",sonarState(selected)?.label||"Unavailable"],["DEX buy share · 24H",Number.isFinite(onchain[selected]?.buyShare24h)?Math.round(onchain[selected].buyShare24h*100)+"%":"—"]]){const row=document.createElement("div"),label=document.createElement("small");const [title,suffix]=name.split(" · "),short=title.startsWith("Compression ")?11:title.length;label.textContent=title.slice(0,short);if(title.length>short){const s=document.createElement("span");s.textContent=title.slice(short);label.append(s)}if(suffix){const s=document.createElement("i");s.textContent=" · "+suffix;label.append(s)}row.append(label);if(value){const v=document.createElement("b");v.textContent=value;if(name===summaryPerformanceLabel(a)&&summaryPerformance(a))v.dataset.sign=summaryPerformance(a)<0?"down":"up";row.append(v)}if(name.startsWith("Compression Sonar")||name.startsWith("DEX buy"))row.className="desktop-extra";summary.append(row)}}const tiles=Array.from($("detail").querySelectorAll(".tile")).map(t=>({label:t.querySelector("small")?.textContent||"",value:t.querySelector("b")?.textContent||"—",note:Array.from(t.querySelectorAll("small")).slice(1).map(x=>x.textContent).join(" · "),tone:t.querySelector("b")?.classList.contains("pink")?"pink":t.querySelector("b")?.classList.contains("cyan")?"cyan":""}));post({type:"mf:info",symbol:selected,period,tiles,paused,status:$("status").textContent});}
       const baseDetail = showDetail;
       showDetail = function () {
         baseDetail();
@@ -114,7 +110,7 @@
         if(m.type==="mf:toggle-motion"){ $("motion").click();postInfo();return }
         if(m.type==="mf:hello"){post({type:"mf:ready"});requestAnimationFrame(()=>requestAnimationFrame(()=>post({type:"mf:painted"})));return}
         if(m.type==="mf:compact"){document.documentElement.classList.toggle("compact-radar",!!host||!!m.enabled);scheduleFit();return}
-        if(m.type==="mf:compression"&&m.states&&typeof m.states==="object"){qa23SonarRevision++;sonarStates.clear();sonarAsOf=typeof m.asOfDay==="string"?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&&Number.isInteger(c.level)&&c.level>=0&&c.level<=4&&typeof c.label==="string")sonarStates.set(symbol,c)}if(view==="Orbit"){for(const b of $("stage").querySelectorAll(".bubble")){const a=data.find(a=>a.n===b.dataset.asset);if(a){applySonarVisual(b,a);if(symmetricStyle==="tendrils")applyPerformanceCorona(b,a)}}}showDetail();return}
+        if(m.type==="mf:compression"&&m.states&&typeof m.states==="object"){qa23SonarRevision++;sonarStates.clear();sonarAsOf=typeof m.asOfDay==="string"?m.asOfDay:null;for(const symbol of Object.keys(ids)){const c=m.states[symbol];if(c&&Number.isInteger(c.level)&&c.level>=0&&c.level<=4&&typeof c.label==="string")sonarStates.set(symbol,c)}if(panorama&&view==="Orbit")draw();else if(view==="Orbit"){for(const b of $("stage").querySelectorAll(".bubble")){const a=data.find(a=>a.n===b.dataset.asset);if(a){applySonarVisual(b,a);if(symmetricStyle==="tendrils")applyPerformanceCorona(b,a)}}}showDetail();return}
         if (m.type === "mf:onchain" && m.rows && typeof m.rows === "object") {
           onchain = m.rows;
           showDetail();
@@ -122,6 +118,7 @@
           if (selected === m.symbol) return;
           selected = m.symbol;
           syncSpectrumSelection();
+          window.mfOrbitView?.select(selected);
           for (const b of document.querySelectorAll(".bubble")) {
             b.classList.toggle("selected", b.dataset.asset === selected);
             b.setAttribute("aria-pressed", String(b.dataset.asset === selected));
@@ -130,6 +127,8 @@
         }
       });
 
+      // The first market data can be drawn before this script runs. The inspector catches up here.
+      if (window.mfOrbitView && document.querySelector("#stage .token")) showDetail();
       if (host) {
         // Measure the content, not the document: the document is at least as tall as the frame, so it never shrinks.
         const main = document.querySelector("main");

@@ -1,0 +1,381 @@
+/*
+ * Panoramic Orbit of the Discovery Radar: the controls, the orbit scene and the inspector bar.
+ * Loaded after the radar stylesheet, inside the radar only. html.panorama is set by radar-orbit.js,
+ * so without that script the earlier layout stays in place.
+ * Spectrum keeps its own drawing; it only shares the controls and the inspector.
+ */
+@font-face{font-family:"Slushy Fredoka";src:url("/assets/radio/fredoka-99d6c78e0437.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Slushy Geist";src:url("/assets/radio/geist-19f9c92546aa.woff2") format("woff2");font-weight:100 900;font-display:swap}
+html:not(.panorama) #inspector{display:contents}
+html:not(.panorama) :is(#inspectorLogo,#inspectorActions){display:none}
+
+/* ---------- Frame ---------- */
+html.panorama{
+  --cyan:#18edff;--ice:#b9ffff;--violet:#a143ff;--blue:#5a7cff;--pink:#fe70ff;--ink:#f3f8ff;--muted:#a9b9dc;--line:#2c3f78;
+  --display:"Slushy Fredoka","Slushy Geist",system-ui,sans-serif;--ui:"Slushy Geist",system-ui,sans-serif;
+}
+html.panorama body{font-family:var(--ui);background:#03060c}
+html.panorama[data-radar-view="orbit"] body{background:#02040c url("/assets/orbit/midnight-09204d5b094e.webp") center/cover no-repeat}
+/* The page around the radar continues the same sky, so the frame has no visible edge. */
+html.panorama.embedded-radar,html.panorama.embedded-radar body,html.panorama.embedded-radar[data-radar-view] body{background:transparent}
+html.panorama main{
+  position:relative;display:grid;box-sizing:border-box;max-width:none;margin:0;
+  grid-template:"controls" auto "status" auto "stage" minmax(0,1fr) "inspector" auto / minmax(0,1fr);
+  gap:4px;padding:4px 8px 8px;align-items:stretch;justify-items:stretch;
+}
+html.panorama:not(.compact-radar) main{grid-template-rows:auto auto clamp(430px,calc(100dvh - 190px),1100px) auto auto;padding:12px 16px 24px}
+html.panorama:not(.compact-radar) #radarMore{margin-top:18px}
+html.panorama.compact-radar main{height:100%;overflow:hidden;grid-template:"controls" auto "status" auto "stage" minmax(0,1fr) "inspector" auto / minmax(0,1fr);gap:4px;padding:4px 8px 8px;align-items:stretch}
+html.panorama.compact-radar.details-open main{grid-template-rows:auto auto minmax(0,1fr) 0}
+html.panorama.compact-radar.details-open #radarMore{grid-area:stage}
+html.panorama #radarControls,html.panorama.compact-radar #radarControls{
+  grid-area:controls;justify-self:center;align-self:start;display:flex;flex-flow:row nowrap;align-items:center;justify-content:center;gap:0;
+  width:auto;max-width:100%;padding:0;background:none;border:0;border-radius:0;
+}
+html.panorama #radarControls nav,html.panorama.compact-radar #radarControls nav{display:flex;flex:none;width:auto;gap:8px;margin:0;border:0;padding:0}
+html.panorama #radarControls nav+nav,html.panorama.compact-radar #radarControls nav+nav{border:0;margin-left:9px;padding-left:9px;box-shadow:-1px 0 0 #31406e}
+html.panorama #radarControls button,html.panorama.compact-radar #radarControls button{
+  flex:0 0 auto;width:auto;min-width:0;min-height:36px;padding:4px 16px;border-radius:999px;white-space:nowrap;
+  color:#e6eeff;font:600 13px/1.2 var(--ui);
+}
+html.panorama #radarControls button::before{border-color:#4a5b96;background:linear-gradient(180deg,#0c1431,#060a1c);box-shadow:inset 0 1px 0 #ffffff1f}
+html.panorama #radarControls button::after{border-color:#c9f8ff;background:linear-gradient(100deg,#2be9ff 0%,#6fa8ff 48%,#a57bff 100%);box-shadow:inset 0 1px 0 #ffffff8f,0 0 14px #4d8dff66}
+html.panorama #radarControls button:is(.active,[aria-pressed="true"]),html.panorama.compact-radar #radarControls button:is(.active,[aria-pressed="true"]){color:#050b1d}
+@media (hover:hover) and (pointer:fine){html.panorama #radarControls button:not(.active):hover::before{border-color:#8fb4ff;background:linear-gradient(180deg,#152050,#0a1030)}}
+html.panorama #radarControls #compactDetail,html.panorama.embedded-radar #radarControls #compactDetail{display:none}
+html.panorama #status,html.panorama.compact-radar #status{
+  grid-area:status;justify-self:center;align-self:center;width:auto;max-width:100%;height:auto;min-height:14px;max-height:28px;margin:0;padding:0;
+  color:#9fb0d6;font:400 11px/14px var(--ui);font-variant-numeric:tabular-nums;text-align:center;overflow:hidden;
+}
+html.panorama #stage,html.panorama.compact-radar #stage{
+  grid-area:stage;display:flex;flex-direction:column;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;padding:0;border:0;background:transparent;
+}
+html.panorama #stage.orbit-view{overflow:visible;container-type:normal}
+html.panorama #stage .bars{width:100%;max-width:1160px;align-self:center}
+html.panorama .qa23-scene.qa23-orbit:not([aria-hidden="true"]){position:absolute;inset:0;display:block}
+html.panorama #stage .qa11-wait{position:relative;margin:auto;padding-top:70px;color:#c2cff0;font:500 13px var(--ui)}
+html.panorama #stage .qa11-wait::before{content:"";position:absolute;left:50%;top:0;width:48px;height:48px;margin-left:-24px;border:2px solid #2d3f7c;border-top-color:var(--cyan);border-right-color:var(--violet);border-radius:50%;animation:orbitWait 1.4s linear infinite}
+html.panorama #stage .qa11-wait.failed::before{border-color:#7a3a72;animation:none}
+html.panorama #stage .qa11-wait.failed::after{content:"!";position:absolute;left:0;right:0;top:0;color:#ff8fe9;font:700 24px/50px var(--ui)}
+@keyframes orbitWait{to{transform:rotate(1turn)}}
+
+/* ---------- Orbit scene ---------- */
+.panoramaScene{position:absolute;inset:0;--d:90px;--sun:200px;font-family:var(--ui);isolation:isolate;contain:layout style}
+.orbitSky{position:absolute;inset:-60px -8px;z-index:-1;pointer-events:none;background:url("/assets/orbit/stardust-dee58b66e31b.webp") center/cover no-repeat}
+.orbitSky::before{content:"";position:absolute;inset:0;background:url("/assets/orbit/nebula-d4c840f9e01c.svg") center/110% 120% no-repeat;opacity:.42}
+.orbitTracks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.orbitTracks ellipse{fill:none}
+.orbitTracks .groove{stroke:#6382ce;stroke-width:1;opacity:.13}
+.orbitTracks .orbitGlow{stroke:url(#orbitLine);stroke-width:6;opacity:.17}
+.orbitTracks .orbitGlow.wide{stroke-width:15;opacity:.06}
+.orbitTracks .orbitLine{stroke:url(#orbitLine);stroke-width:1.6;opacity:.95}
+.orbitTracks .orbitTicks{fill:none;stroke:#18edff;stroke-width:2.2;stroke-linecap:round;opacity:.72}
+.orbitTracks .orbitTicks.warm{stroke:#e46bff;opacity:.72}
+.orbitBack{position:absolute;inset:0;pointer-events:none}
+/* The moving elements are empty points. Their artwork is in still children, so a frame has almost no style to work out. */
+.orbitBack>i{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;pointer-events:none;will-change:transform}
+.orbitBack>i>i{position:absolute;display:block;background-position:center;background-repeat:no-repeat;background-size:contain}
+.tokenAura>i{inset:calc(var(--d)*-.66667);background-image:url("/assets/orbit/cyan-aura-e0a04ec5960b.svg");opacity:calc(.5 + .5*var(--level,0))}
+.tokenAura[data-tone="negative"]>i{background-image:url("/assets/orbit/pink-aura-8f7b7a1f9f07.svg")}
+.tokenAura:is([data-tone="neutral"],[data-tone="unknown"])>i{background-image:url("/assets/orbit/neutral-aura-734725c3d999.svg")}
+.tokenTrail>i{left:calc(var(--d)*-2.034);top:calc(var(--d)*-.27);width:calc(var(--d)*2.2);height:calc(var(--d)*.54);background-image:url("/assets/orbit/cyan-trail-82b5fd8daeca.svg");background-size:100% 100%;--core:#18edff}
+.tokenTrail>i::after{content:"";position:absolute;left:26%;right:7.6%;top:50%;height:calc(var(--d)*.1);margin-top:calc(var(--d)*-.05);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--core) 45%,transparent) 50%,color-mix(in srgb,var(--core) 70%,#ffffffd9) 94%);clip-path:polygon(0 50%,50% 34%,100% 0,100% 100%,50% 66%);border-radius:0 50% 50% 0}
+.tokenTrail[data-tone="negative"]>i{background-image:url("/assets/orbit/pink-trail-99ca058a3463.svg");--core:#ff3fbf}
+.tokenTrail:is([data-tone="neutral"],[data-tone="unknown"])>i{background-image:url("/assets/orbit/neutral-trail-924f8e154074.svg");--core:#9fb4e6}
+.panoramaScene[data-orbit="ring"] .tokenTrail>i{left:calc(var(--d)*-1.479);top:calc(var(--d)*-.21);width:calc(var(--d)*1.6);height:calc(var(--d)*.42)}
+.orbitSpark>i{inset:-10px;background-image:url("/assets/orbit/spark-9b9212934f19.svg");opacity:.8}
+.orbitBack>.sunAura>i{inset:calc(var(--sun)*-.95);opacity:1;
+  background:url("/assets/orbit/sol-aura-9c808a43f9fd.svg") center/72% 72% no-repeat,url("/assets/orbit/sol-aura-9c808a43f9fd.svg") center/80% 80% no-repeat,radial-gradient(circle at 41% 48%,#a143ff8c 24%,#a143ff33 40%,transparent 56%),radial-gradient(circle at 61% 52%,#18a8ff73 22%,#18a8ff29 38%,transparent 52%)}
+.orbitBack>.sunAura>i::before{content:"";position:absolute;inset:6.14%;background:url("/assets/orbit/sol-plasma-f9cafd081944.svg") center/contain no-repeat}
+.sunEnergy>i{inset:calc(var(--sun)*-.66667);background-image:url("/assets/orbit/sol-energy-838111e99a1d.svg")}
+.panoramaScene[data-lite] .orbitSpark{display:none}
+.panoramaScene[data-lite="2"] .tokenTrail{display:none}
+
+/* A token: the button is the glass, so the whole disc can be pressed. */
+.token{
+  position:absolute;left:0;top:0;width:var(--d);height:var(--d);margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;
+  color:var(--ink);font:600 calc(var(--d)*.165)/1.08 var(--ui);will-change:transform;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.tokenBody::before{content:"";pointer-events:auto;position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);border-radius:50%;transform:translate(-50%,-50%)}
+.token.sun{--d:var(--sun);z-index:2;will-change:auto}
+.token *{pointer-events:none}
+.tokenBody{position:absolute;inset:0;display:block;transition:transform .22s ease-out}
+.tokenDisc,.tokenRing,.tokenBurst{position:absolute;inset:-16.6667%;background-position:center;background-size:contain;background-repeat:no-repeat}
+.tokenDisc{background-image:url("/assets/orbit/reflection-1f502c7f5940.svg"),url("/assets/orbit/cyan-rim-5f1932ba487c.svg"),radial-gradient(circle closest-side,transparent 40%,rgb(24 150 255/calc(.05 + .09*var(--level,0))) 58%,rgb(28 176 255/calc(.14 + .12*var(--level,0))) 68%,rgb(30 190 255/calc(.30 + .42*var(--level,0))) 74.4%,transparent 75%),url("/assets/orbit/glass-f2167697ff8b.svg")}
+.token[data-tone="negative"] .tokenDisc{background-image:url("/assets/orbit/reflection-1f502c7f5940.svg"),url("/assets/orbit/pink-rim-ac63babc9c4d.svg"),radial-gradient(circle closest-side,transparent 34%,rgb(255 20 160/calc(.07 + .11*var(--level,0))) 56%,rgb(255 38 172/calc(.18 + .14*var(--level,0))) 68%,rgb(255 50 180/calc(.34 + .42*var(--level,0))) 74.4%,transparent 75%),url("/assets/orbit/glass-f2167697ff8b.svg")}
+.token:is([data-tone="neutral"],[data-tone="unknown"]) .tokenDisc{background-image:url("/assets/orbit/reflection-1f502c7f5940.svg"),url("/assets/orbit/neutral-rim-d2c5e4a70911.svg"),url("/assets/orbit/glass-f2167697ff8b.svg")}
+.token.sun .tokenDisc{background-image:url("/assets/orbit/sol-rim-4994b1b0c781.svg"),url("/assets/orbit/sol-core-fafba1b64d02.svg")}
+.token.sun .tokenDisc::after{content:"";position:absolute;inset:0;background:url("/assets/orbit/reflection-1f502c7f5940.svg") center/contain no-repeat}
+.token.sun .tokenDisc::before{content:"";position:absolute;inset:12.9%;border-radius:50%;background:linear-gradient(98deg,#f25cff 4%,#9a45ff 34%,#3f7dff 62%,#1fe4ff 96%);-webkit-mask:radial-gradient(circle closest-side,transparent 60%,#0003 80%,#000c 99%);mask:radial-gradient(circle closest-side,transparent 60%,#0003 80%,#000c 99%)}
+.token[data-tone="unknown"]{color:#c3cce4}
+.token[data-tone="unknown"] .tokenDisc{opacity:.75}
+.tokenRing{opacity:0;background-image:url("/assets/orbit/hover-a8779e666df6.svg");transition:opacity .16s}
+.token.selected .tokenRing{opacity:1;background-image:url("/assets/orbit/selection-1d06007d039d.svg")}
+.panoramaScene[data-orbit="panorama"] .token.selected:not(.sun) .tokenBody{transform:scale(1.1)}
+@media (hover:hover) and (pointer:fine){
+  .token:hover:not(.selected) .tokenRing{opacity:1}
+  .token:hover:not(.selected,.sun) .tokenBody{transform:scale(1.04)}
+}
+.token:focus-visible{outline:none}
+.token:focus-visible::after{content:"";position:absolute;inset:-9%;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #03060c,inset 0 0 0 2px #03060c}
+.tokenBurst{background-image:url("/assets/orbit/burst-af7d0668afbb.svg");pointer-events:none;animation:tokenBurst .55s ease-out both}
+@keyframes tokenBurst{from{opacity:0;transform:scale(.82)}30%{opacity:1}to{opacity:0;transform:scale(1.16)}}
+.tokenText{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--d)*.022);text-align:center;text-shadow:0 1px 3px #000}
+.tokenLogo{display:block;width:calc(var(--d)*.28);height:calc(var(--d)*.28);border-radius:50%;object-fit:contain}
+.tokenLogo[hidden]{display:none}
+.tokenText b{font-size:calc(var(--d)*.205);font-weight:700;line-height:1;letter-spacing:.005em}
+.tokenReading{font-size:calc(var(--d)*.176*var(--fit,1));font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;color:#5ff4ff}
+.token[data-tone="negative"] .tokenReading{color:#ff8fe9}
+.token:is([data-tone="neutral"],[data-tone="unknown"],[data-tone="anchor"]) .tokenReading{color:#eef4ff}
+/* Volume activity: the number is a turnover, so it stays neutral. The arrow beside the logo is the direction against SOL. */
+.token:is([data-trend="up"],[data-trend="down"]) .tokenReading{color:#eef4ff}
+.token:is([data-trend="up"],[data-trend="down"]) .tokenText::after{content:"";position:absolute;left:68%;top:23.5%;width:calc(var(--d)*.105);height:calc(var(--d)*.09);background:#5ff4ff;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.token[data-trend="down"] .tokenText::after{background:#ff8fe9;transform:scaleY(-1)}
+.token.sun .tokenText{gap:calc(var(--d)*.02)}
+.token.sun .tokenLogo{width:calc(var(--d)*.27);height:calc(var(--d)*.27);border-radius:0}
+.token.sun b{font-size:calc(var(--d)*.17)}
+.token.sun .tokenReading{font-size:calc(var(--d)*.125*var(--fit,1))}
+
+/* The legend has its own line below the orbit, so no token ever passes over it. */
+html.panorama .panoramaScene{bottom:17px}
+html.panorama #stage .breadth,html.panorama #stage.orbit-view .breadth{
+  position:absolute;inset:auto 0 0;z-index:1;width:auto;height:auto;min-height:0;max-height:none;margin:0;
+  color:#93a3cc;font:400 11px/14px var(--ui);text-align:center;white-space:nowrap;pointer-events:none;
+}
+
+/* ---------- Inspector ---------- */
+html.panorama #inspector{
+  grid-area:inspector;position:relative;z-index:3;display:flex;align-items:center;gap:14px;min-width:0;padding:9px 12px;border:1px solid transparent;border-radius:24px;
+  background:linear-gradient(180deg,#0a1130f2,#050919f7) padding-box,linear-gradient(95deg,#2ccbff 0%,#4f63d8 28%,#8b5cf6 66%,#d05cf0 100%) border-box;
+  box-shadow:0 0 26px #3b47c833,inset 0 1px 0 #ffffff14;
+}
+#inspectorLogo{flex:none;width:44px;height:44px;border-radius:50%;object-fit:contain}
+html.panorama #inspectorLogo[hidden]{display:none}
+html.panorama #landscapeRadarSummary,html.panorama.compact-radar #landscapeRadarSummary{
+  display:grid;flex:1 1 auto;grid-template-columns:minmax(max-content,1.15fr) repeat(4,minmax(min-content,1fr));align-items:center;gap:0;min-width:0;max-height:none;padding:0;border:0;border-radius:0;background:none;overflow:visible;
+}
+html.panorama #landscapeRadarSummary>div,html.panorama.compact-radar #landscapeRadarSummary>div,html.panorama #landscapeRadarSummary>.desktop-extra{
+  display:flex!important;flex-flow:column nowrap;align-items:flex-start;justify-content:center;gap:1px;min-width:0;padding:0 14px;border:0;border-left:1px solid #2a3763;
+}
+html.panorama #landscapeRadarSummary>div:first-child{border:0;padding-left:0}
+html.panorama #landscapeRadarSummary small{color:var(--muted);font:500 12px/1.25 var(--ui)}
+html.panorama #landscapeRadarSummary i{font-style:normal}
+html.panorama #landscapeRadarSummary>div:first-child small{color:var(--ink);font:600 24px/1.1 var(--display);white-space:nowrap}
+/* A reading stays on one line, so the panel and the orbit keep their size whatever token is selected. */
+html.panorama #landscapeRadarSummary b{color:var(--ink);font:650 20px/1.2 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap}
+html.panorama #landscapeRadarSummary b[data-sign="up"]{color:#5ff4ff}
+html.panorama #landscapeRadarSummary b[data-sign="down"]{color:#ff8fe9}
+#inspectorActions{display:flex;flex:none;align-items:center;gap:10px}
+html.panorama #inspectorActions button{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;min-width:44px;margin:0;padding:8px 18px;border:1px solid #6b78b4;border-radius:999px;
+  background:linear-gradient(180deg,#0c1431,#060a1c);color:#eaf1ff;font:600 14px/1.1 var(--ui);white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff1f;
+}
+html.panorama #inspectorActions button[hidden]{display:none}
+html.panorama #inspectorActions button:disabled{opacity:.45;cursor:default}
+/* Until the first market data arrives. */
+html.panorama #landscapeRadarSummary:empty::before{content:"Waiting for market data";color:var(--muted);font:500 14px var(--ui)}
+html.panorama #inspectorActions #playBriefing{border-color:#c9f8ff;background:linear-gradient(100deg,#2be9ff 0%,#6fa8ff 48%,#a57bff 100%);color:#050b1d;font-weight:700;box-shadow:inset 0 1px 0 #ffffff8f,0 0 16px #4d8dff55}
+html.panorama #inspectorActions button::before{content:"";flex:none;width:12px;height:13px;background:currentColor;clip-path:polygon(0 0,34% 0,34% 100%,0 100%,0 0,66% 0,100% 0,100% 100%,66% 100%,66% 0)}
+html.panorama #inspectorActions :is(#playBriefing:not([data-state="playing"]),#motion[data-paused="true"])::before{clip-path:polygon(4% 0,100% 50%,4% 100%)}
+html.panorama #inspectorActions #inspectorMore{display:none}
+@media (hover:hover) and (pointer:fine){
+  html.panorama #inspectorActions button:hover{border-color:#b9d4ff;background:linear-gradient(180deg,#172257,#0b1236)}
+  html.panorama #inspectorActions #playBriefing:hover{background:linear-gradient(100deg,#7bf3ff 0%,#93beff 48%,#bd9dff 100%)}
+}
+html.panorama #inspector button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Touch: the pill keeps its height, the area to tap around it is 44 pixels high. */
+@media (pointer:coarse){
+  html.panorama #radarControls button,html.panorama.compact-radar #radarControls button{min-height:44px}
+  html.panorama #radarControls button:is(*,#x)::before,html.panorama #radarControls button:is(*,#x)::after{inset:3px 0}
+}
+/* Wide screens: the source line uses the free space next to the controls. */
+@media (min-width:1000px) and (min-height:431px){
+  html.panorama main,html.panorama.compact-radar main{grid-template:"legend controls status" auto "stage stage stage" minmax(0,1fr) "inspector inspector inspector" auto / minmax(0,1fr) auto minmax(0,1fr);gap:4px 16px;padding:4px 10px 10px}
+  html.panorama:not(.compact-radar) main{grid-template-rows:auto clamp(430px,calc(100dvh - 170px),1100px) auto auto}
+  html.panorama:not(.compact-radar) #radarMore{grid-column:1/-1}
+  html.panorama #status,html.panorama.compact-radar #status{justify-self:end;text-align:right}
+  html.panorama.compact-radar.details-open main{grid-template-rows:auto minmax(0,1fr) 0}
+}
+@media (min-width:1000px) and (max-width:1249px){
+  html.panorama #inspector{gap:10px;padding:8px 10px}
+  html.panorama #landscapeRadarSummary>div,html.panorama.compact-radar #landscapeRadarSummary>div{padding:0 10px}
+  html.panorama #landscapeRadarSummary>div:first-child small{font-size:21px}
+  html.panorama #landscapeRadarSummary b{font-size:17px}
+  html.panorama #landscapeRadarSummary small{font-size:11px}
+  html.panorama #inspectorActions{gap:7px}
+  html.panorama #inspectorActions button{padding:8px 13px;font-size:13px}
+}
+@media (min-width:1700px) and (min-height:760px){
+  html.panorama #inspector{padding:12px 18px;gap:20px;border-radius:30px}
+  html.panorama #landscapeRadarSummary>div{padding:0 22px}
+  html.panorama #landscapeRadarSummary>div:first-child small{font-size:29px}
+  html.panorama #landscapeRadarSummary b{font-size:24px}
+  html.panorama #landscapeRadarSummary small{font-size:14px}
+  html.panorama #inspectorLogo{width:54px;height:54px}
+  html.panorama #inspectorActions button{min-height:50px;padding:10px 24px;font-size:16px}
+  html.panorama #radarControls button,html.panorama.compact-radar #radarControls button{min-height:40px;padding:5px 20px;font-size:14px}
+  html.panorama #status,html.panorama.compact-radar #status,html.panorama #stage .breadth,html.panorama #stage.orbit-view .breadth{font-size:12px}
+}
+
+/* Large screens have room for the legend in the empty corner. */
+@media (min-width:1400px) and (min-height:700px){
+  html.panorama .panoramaScene{bottom:0}
+  html.panorama #stage .breadth,html.panorama #stage.orbit-view .breadth{inset:auto auto 4px 6px;width:236px;text-align:left;white-space:normal;line-height:1.4}
+}
+/* Tablet and phone portrait: the token and the buttons share a row, the readings are below. */
+@media (max-width:999px) and (min-height:521px),(max-width:999px) and (orientation:portrait){
+  html.panorama #inspector{flex-flow:row wrap;gap:9px 12px;padding:10px 14px}
+  html.panorama #inspector::before{content:"";order:3;flex:0 0 100%;height:1px;background:#2a3763}
+  html.panorama #landscapeRadarSummary,html.panorama.compact-radar #landscapeRadarSummary{display:contents}
+  html.panorama #landscapeRadarSummary>div:first-child{order:1;flex:1 1 0;padding:0}
+  html.panorama #inspectorActions{order:2}
+  html.panorama #landscapeRadarSummary>div:not(:first-child),html.panorama.compact-radar #landscapeRadarSummary>div:not(:first-child),html.panorama #landscapeRadarSummary>.desktop-extra{order:4;flex:1 1 0;min-width:min-content;align-self:stretch;justify-content:space-between;padding:0;border:0}
+  html.panorama #landscapeRadarSummary>div:nth-child(4){flex-grow:1.3}
+}
+@media (max-width:999px) and (min-width:700px) and (min-height:521px){
+  html.panorama #landscapeRadarSummary>div:first-child small{font-size:26px}
+}
+@media (max-width:699px) and (orientation:portrait){
+  html.panorama #status{text-wrap:balance}
+  html.panorama #status.long,html.panorama.compact-radar #status.long{font-size:9.5px;line-height:11px}
+  html.panorama main,html.panorama.compact-radar main{padding:2px 4px 4px;gap:4px}
+  html.panorama #radarControls,html.panorama.compact-radar #radarControls{display:grid;grid-template-columns:auto auto;justify-self:stretch;justify-content:space-between;gap:0 4px}
+  html.panorama #radarControls nav,html.panorama.compact-radar #radarControls nav{gap:5px}
+  html.panorama #radarControls nav+nav,html.panorama.compact-radar #radarControls nav+nav{margin:0;padding:0;box-shadow:none}
+  html.panorama #radarControls #times{grid-column:1/-1;justify-content:flex-start}
+  html.panorama.compact-radar #radarControls :is(#views,#metrics,#times){min-width:0}
+  html.panorama.compact-radar #radarControls :is(#views,#metrics) button{flex:1 0 auto;padding-inline:clamp(6px,2.9vw,18px)}
+  html.panorama.compact-radar #radarControls #times button{flex:0 0 auto}
+  html.panorama #radarControls button,html.panorama.compact-radar #radarControls button{min-height:44px;padding:4px 13px;font-size:13px}
+  html.panorama #radarControls #times button{padding-inline:17px}
+  /* The source line sits next to the periods, so it costs the orbit no height. */
+  html.panorama #status,html.panorama.compact-radar #status{grid-area:controls;align-self:end;justify-self:end;width:calc(100% - 208px);height:44px;min-height:44px;max-height:44px;display:flex;align-items:center;justify-content:flex-end;font-size:10.5px;line-height:13px;text-align:right}
+  html.panorama #stage .breadth,html.panorama #stage.orbit-view .breadth{position:absolute;inset:auto 4px 0;width:auto;height:26px;min-height:26px;max-height:26px;overflow:hidden;font-size:10px;line-height:13px;white-space:normal;text-align:center}
+  html.panorama .panoramaScene{bottom:26px}
+  html.panorama #inspector{gap:7px 8px;padding:8px 10px;border-radius:20px}
+  html.panorama #inspectorLogo{width:36px;height:36px}
+  html.panorama #landscapeRadarSummary>div:first-child small{font-size:19px}
+  html.panorama #inspectorActions{gap:7px}
+  html.panorama #inspectorActions button{padding:6px 14px;font-size:13px}
+  html.panorama #inspectorActions #motion{width:44px;padding:0;font-size:0;gap:0}
+  html.panorama #landscapeRadarSummary small{font-size:10.5px;line-height:1.2}
+  html.panorama #landscapeRadarSummary b{font-size:clamp(12.5px,3.55vw,15px);line-height:1.15}
+  html.panorama #landscapeRadarSummary>div:nth-child(4):nth-child(4){flex-grow:1.4}
+  html.panorama #landscapeRadarSummary>div:nth-child(3):nth-child(3),html.panorama #landscapeRadarSummary>div:nth-child(5):nth-child(5){flex-grow:.9}
+}
+/* Short phones: one row, the other readings open above it. */
+@media (max-width:699px) and (orientation:portrait) and (max-height:560px){
+  html.panorama #radarControls button,html.panorama.compact-radar #radarControls button{padding:3px 10px;font-size:12px}
+  html.panorama #radarControls #times button{padding-inline:13px}
+  html.panorama #status,html.panorama.compact-radar #status{width:calc(100% - 168px);font-size:10px;line-height:12px}
+  html.panorama #inspector{padding:5px 7px;gap:6px}
+  html.panorama #inspectorLogo{width:30px;height:30px}
+  html.panorama #landscapeRadarSummary>div:first-child small{font-size:16px}
+  html.panorama #inspector:not(.open)::before{content:none}
+  html.panorama #inspector:not(.open) #landscapeRadarSummary>div:not(:first-child){display:none!important}
+  html.panorama #inspectorActions #inspectorMore{display:inline-flex;width:44px;padding:0}
+  html.panorama #inspectorActions #inspectorMore::before{width:14px;height:9px;clip-path:polygon(50% 0,100% 72%,86% 100%,50% 40%,14% 100%,0 72%)}
+  html.panorama #inspector.open #inspectorMore::before{transform:rotate(180deg)}
+  html.panorama #inspector.open{position:absolute;left:4px;right:4px;bottom:4px}
+  html.panorama #inspectorActions #playBriefing{width:44px;padding:0}
+  html.panorama #inspectorActions #playBriefing span{display:none}
+  /* The legend is also in Info. Here the room goes to the tokens. */
+  html.panorama .panoramaScene{bottom:0}
+  html.panorama #stage .breadth,html.panorama #stage.orbit-view .breadth{display:none}
+}
+@media (max-width:369px) and (orientation:portrait) and (min-height:561px){
+  html.panorama #inspectorLogo{width:30px;height:30px}
+  html.panorama #landscapeRadarSummary>div:first-child small{font-size:16px}
+  html.panorama #inspectorActions #playBriefing{padding-inline:10px;gap:6px}
+}
+@media (max-width:339px) and (orientation:portrait){
+  html.panorama #radarControls nav,html.panorama.compact-radar #radarControls nav{gap:4px}
+  html.panorama #radarControls button,html.panorama.compact-radar #radarControls button{font-size:11px}
+  html.panorama.compact-radar #radarControls :is(#views,#metrics) button{padding-inline:5px}
+}
+/* Phone landscape and other low windows: height is scarce, so the controls and the inspector stay beside the orbit. */
+@media (orientation:landscape) and (max-height:430px),(orientation:landscape) and (max-width:999px) and (max-height:520px){
+  html.panorama.compact-radar main{grid-template:"stage controls" auto "stage status" auto "stage inspector" minmax(0,1fr) / minmax(0,1fr) clamp(184px,26.5%,236px);gap:2px 8px;padding:0 4px 3px}
+  html.panorama .panoramaScene{bottom:13px}
+  html.panorama #radarControls,html.panorama.compact-radar #radarControls{flex-direction:column;align-items:stretch;justify-self:stretch;gap:0}
+  html.panorama #radarControls nav,html.panorama.compact-radar #radarControls nav{gap:4px}
+  html.panorama #radarControls nav+nav,html.panorama.compact-radar #radarControls nav+nav{margin:0;padding:0;box-shadow:none}
+  /* The pill is 8 pixels lower than the area to tap. */
+  html.panorama #radarControls button,html.panorama.compact-radar #radarControls button{flex:1 1 auto;min-height:clamp(38px,calc((100vh - 126px)/3),44px);padding:2px 8px;font-size:11.5px}
+  html.panorama #radarControls button:is(*,#x)::before,html.panorama #radarControls button:is(*,#x)::after{inset:4px 0}
+  html.panorama #status,html.panorama.compact-radar #status{justify-self:stretch;min-height:12px;max-height:12px;font-size:9.5px;letter-spacing:-.02em;line-height:12px;text-align:left;white-space:nowrap;text-overflow:ellipsis}
+  html.panorama #stage .breadth,html.panorama #stage.orbit-view .breadth{left:0;right:0;bottom:0;width:auto;font-size:9px;line-height:11px;text-align:center;white-space:nowrap}
+  html.panorama #inspector{align-self:end;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1px 6px;padding:3px 8px 5px;border-radius:16px}
+  html.panorama #inspectorLogo{width:22px;height:22px}
+  html.panorama #landscapeRadarSummary,html.panorama.compact-radar #landscapeRadarSummary{display:contents}
+  html.panorama #landscapeRadarSummary>div,html.panorama.compact-radar #landscapeRadarSummary>div,html.panorama #landscapeRadarSummary>.desktop-extra{grid-column:1/-1;flex-flow:row nowrap;align-items:baseline;justify-content:space-between;gap:6px;padding:0;border:0}
+  html.panorama #landscapeRadarSummary>div:first-child,html.panorama.compact-radar #landscapeRadarSummary>div:first-child{grid-area:1/2;align-self:center}
+  html.panorama #landscapeRadarSummary>div:first-child small{font-size:15px}
+  html.panorama #landscapeRadarSummary small{font-size:10.5px;line-height:14px;white-space:nowrap}
+  html.panorama #landscapeRadarSummary b{font-size:12px;line-height:14px;text-align:right;white-space:nowrap}
+  html.panorama #landscapeRadarSummary>div:not(:first-child) i{display:none}
+  html.panorama #landscapeRadarSummary>div:not(:first-child) small{overflow:hidden;text-overflow:ellipsis}
+  html.panorama #landscapeRadarSummary>div:nth-child(4){gap:4px;letter-spacing:-.022em}
+  /* The source and time of older volume data need two lines. */
+  html.panorama #status.long,html.panorama.compact-radar #status.long{max-height:20px;margin-top:-5px;font-size:9px;line-height:10px;white-space:normal;pointer-events:none}
+  html.panorama #inspectorActions{grid-area:1/3;gap:5px}
+  html.panorama #inspectorActions button,html.panorama #inspectorActions #motion{position:relative;flex:none;width:38px;min-width:38px;min-height:34px;padding:0;font-size:0;gap:0}
+  html.panorama #inspectorActions button::after{content:"";position:absolute;inset:-5px -3px}
+  html.panorama #inspectorActions #playBriefing span{display:none}
+}
+@media (orientation:landscape) and (max-height:430px) and (max-width:760px){
+  html.panorama #inspectorLogo{display:none}
+  html.panorama #landscapeRadarSummary>div:first-child,html.panorama.compact-radar #landscapeRadarSummary>div:first-child{grid-area:1/1/2/3}
+  html.panorama #landscapeRadarSummary>div:first-child small{font-size:13.5px}
+  html.panorama #landscapeRadarSummary>div:not(:first-child) small{font-size:9.5px;line-height:13px;letter-spacing:-.01em}
+  html.panorama #landscapeRadarSummary b{font-size:11px;line-height:13px;letter-spacing:-.01em}
+  html.panorama #landscapeRadarSummary>div:not(:first-child){gap:4px}
+  html.panorama #landscapeRadarSummary small span{display:none}
+  html.panorama #status.long,html.panorama.compact-radar #status.long{margin-right:-5px;letter-spacing:-.045em}
+  html.panorama #inspector{padding-inline:7px}
+}
+/* The shortest phones: the readings open above the bar. */
+@media (orientation:landscape) and (max-height:245px){
+  html.panorama .panoramaScene{bottom:0}
+  html.panorama #stage .breadth,html.panorama #stage.orbit-view .breadth{display:none}
+  html.panorama #radarControls button,html.panorama.compact-radar #radarControls button{min-height:44px}
+  html.panorama #inspector:not(.open) #landscapeRadarSummary>div:not(:first-child){display:none!important}
+  html.panorama #inspector.open{position:absolute;right:4px;bottom:3px;width:clamp(184px,26.5%,236px);box-sizing:border-box}
+  html.panorama #inspectorActions{gap:3px}
+  html.panorama #landscapeRadarSummary>div:first-child i{display:none}
+  html.panorama #inspectorActions button,html.panorama #inspectorActions #motion{width:32px;min-width:32px}
+  html.panorama #inspectorActions button::after{inset:-5px -1.5px}
+  html.panorama #inspectorActions #inspectorMore{display:inline-flex}
+  html.panorama #inspectorActions #inspectorMore::before{width:14px;height:9px;clip-path:polygon(50% 0,100% 72%,86% 100%,50% 40%,14% 100%,0 72%)}
+  html.panorama #inspector.open #inspectorMore::before{transform:rotate(180deg)}
+}
+
+/* ---------- Preferences ---------- */
+html.panorama .stage.paused .tokenBurst,html.panorama .stage.paused .qa11-wait::before{animation:none}
+/* Without its text, the motion button gets a small orbit around the icon, so it cannot be taken for the briefing. */
+@media (max-width:699px) and (orientation:portrait),(orientation:landscape) and (max-height:430px),(orientation:landscape) and (max-width:999px) and (max-height:520px){
+  html.panorama #inspectorActions #motion{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke-width='1.5'%3E%3Cellipse cx='17' cy='17' rx='15' ry='8.5' transform='rotate(-24 17 17)' stroke='%2362dcff'/%3E%3Ccircle cx='29.6' cy='9.4' r='2.6' fill='%23e9a2ff'/%3E%3C/svg%3E") center/30px 30px no-repeat,linear-gradient(180deg,#0c1431,#060a1c)}
+  html.panorama #inspectorActions #motion::before{width:8px;height:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tokenBody,.tokenRing{transition:none}
+  .tokenBurst,html.panorama #stage .qa11-wait::before{animation:none}
+}
+@media (forced-colors:active){
+  .orbitSky,.orbitBack{display:none}
+  html.panorama #radarControls button:is(*,#x)::before,html.panorama #radarControls button:is(*,#x)::after{content:none}
+  html.panorama #radarControls button,html.panorama.compact-radar #radarControls button{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
+  html.panorama #radarControls button:is(.active,[aria-pressed="true"]),html.panorama.compact-radar #radarControls button:is(.active,[aria-pressed="true"]){forced-color-adjust:none;border-color:Highlight;background:Highlight;color:HighlightText}
+  .orbitTracks :is(.groove,.orbitGlow,.orbitTicks){display:none}
+  .orbitTracks .orbitLine{stroke:CanvasText;opacity:.5}
+  .token{border:2px solid ButtonText;background:Canvas;color:ButtonText}
+  .token :is(b,.tokenReading){color:inherit!important;text-shadow:none}
+  .token.selected{border:5px solid Highlight}
+  .token:focus-visible{outline:3px solid Highlight;outline-offset:3px}
+  .tokenDisc,.tokenRing{display:none}
+  html.panorama #inspector{border-color:CanvasText;background:Canvas}
+  html.panorama #inspectorActions button,html.panorama #inspectorActions #playBriefing{border-color:ButtonText;background:ButtonFace;color:ButtonText}
+  html.panorama #inspectorActions button::before{forced-color-adjust:none;background:ButtonText}
+  html.panorama[data-radar-view="orbit"] body{background:Canvas}
+}

@@ -1,0 +1,27 @@
+/*
+ * Page side of the Discovery Radar: the card around the panoramic Orbit.
+ * Everything is limited to the radar card, so Chart Labs, Radio and the navigation keep their look.
+ */
+@font-face{font-family:"Slushy Fredoka";src:url("/assets/radio/fredoka-99d6c78e0437.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Slushy Geist";src:url("/assets/radio/geist-19f9c92546aa.woff2") format("woff2");font-weight:100 900;font-display:swap}
+body.prototype-ui[data-view="radarCard"] #radarCard{background:#02040c url("/assets/orbit/midnight-09204d5b094e.webp") center/cover no-repeat}
+body.prototype-ui[data-view="radarCard"] #radarCard::before{content:none}
+body.prototype-ui[data-view="radarCard"] #radarHeading{font-family:"Slushy Fredoka","Slushy Geist",system-ui,sans-serif;font-weight:600;letter-spacing:.005em}
+body.prototype-ui[data-view="radarCard"] #radarCard :is(#standoutText,#radarInfoButton,#scan,#standoutPlay){font-family:"Slushy Geist",system-ui,sans-serif}
+body.prototype-ui[data-view="radarCard"] #radarCard #standout:not([hidden]){border-color:#26345f;background:linear-gradient(100deg,#0a1433,#120b30)}
+body.prototype-ui[data-view="radarCard"] #radarFrame{margin-top:0;border-radius:14px;background:transparent;color-scheme:dark}
+/* Info, Scan and the briefing button follow the pills inside the radar. */
+html body.prototype-ui[data-view="radarCard"] #radarCard#radarCard#radarCard :is(#radarInfoButton,#scan,#standoutPlay){border-radius:999px;padding-inline:14px;color:#eaf1ff!important}
+html body.prototype-ui[data-view="radarCard"] #radarCard#radarCard#radarCard :is(#radarInfoButton,#scan,#standoutPlay)::before{border-color:#4a5b96;background:linear-gradient(180deg,#0c1431,#060a1c);box-shadow:inset 0 1px 0 #ffffff1f}
+/* On touch screens the invisible second layer makes the area to tap larger than the pill. */
+html body.prototype-ui[data-view="radarCard"] #radarCard#radarCard#radarCard :is(#radarInfoButton,#scan,#standoutPlay)::after{inset:-6px -2px;opacity:0}
+@media (hover:hover) and (pointer:fine){
+  html body.prototype-ui[data-view="radarCard"] #radarCard#radarCard#radarCard :is(#radarInfoButton,#scan,#standoutPlay)::before{content:none}
+  html body.prototype-ui[data-view="radarCard"] #radarCard#radarCard#radarCard :is(#radarInfoButton,#scan,#standoutPlay)::after{content:none}
+  html body.prototype-ui[data-view="radarCard"] #radarCard#radarCard :is(#radarInfoButton,#scan,#standoutPlay){border-color:#4a5b96!important;background:linear-gradient(180deg,#0c1431,#060a1c)!important;box-shadow:inset 0 1px 0 #ffffff1f!important}
+  html body.prototype-ui[data-view="radarCard"] #radarCard#radarCard :is(#radarInfoButton,#scan,#standoutPlay):hover:not(:disabled){border-color:#8fb4ff!important;background:linear-gradient(180deg,#152050,#0a1030)!important}
+}
+@media (forced-colors:active){
+  body.prototype-ui[data-view="radarCard"] #radarCard{background:Canvas}
+  html body.prototype-ui[data-view="radarCard"] #radarCard#radarCard#radarCard :is(#radarInfoButton,#scan,#standoutPlay){border-color:ButtonText!important;background:ButtonFace!important;color:ButtonText!important}
+}
