@@ -168,8 +168,9 @@ jobs:
             git -C "$target" commit -m "Sync validated daily radio batch to main"
             git -C "$target" push origin HEAD:main
           fi
+      # Also after a failure: audio that was paid for but not pushed can still be recovered.
       - uses: actions/upload-artifact@v4
-        if: steps.gate.outputs.proceed == 'true' && success()
+        if: always() && steps.gate.outputs.proceed == 'true'
         with:
           name: daily-radio-result
           path: daily-output/
