@@ -241,6 +241,12 @@ class V2Publisher(unittest.TestCase):
         self.assertEqual(digest(json.loads((self.root/"daily-output/facts.json").read_text())),meta["facts_sha256"])
     def test_missing_reviewed_snapshot_falls_back(self):
         self.f.unlink();meta,_=self.publisher();self.assertEqual("legacy-fallback",meta["mode"])
+    def test_rejection_reason_is_logged_without_paths(self):
+        import contextlib, io
+        for change,reason in ((lambda:self.r.write_text("{}"),"schema mismatch"),(self.f.unlink,"FileNotFoundError")):
+            change();log=io.StringIO()
+            with contextlib.redirect_stdout(log):self.publisher()
+            self.assertIn("V2.3 handoff not used: "+reason+"\n",log.getvalue());self.assertNotIn(str(self.root),log.getvalue())
     def test_unrendered_snapshot_change_falls_back(self):
         s=json.loads(self.f.read_text());s["unreviewed_extra"]="changed";self.f.write_text(json.dumps(s))
         meta,_=self.publisher();self.assertEqual("legacy-fallback",meta["mode"])
