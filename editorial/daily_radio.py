@@ -10,31 +10,43 @@ from adaptive_v2 import choose_v2, select_v2, previous_news
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "daily-output"
 out.mkdir(exist_ok=True)
+# Strict mode belongs to the direct editorial trigger only: an accepted V2.3 handoff, or stop before
+# any payment. The daily schedule never sets it and keeps its fallback. Any unknown value means strict.
+strict = os.getenv("SLUSHY_EDITORIAL_STRICT","") not in ("","false")
+def refuse(reason):
+    # The log is public: fixed rejection wording only, never file contents or paths.
+    print("::error title=Strict mode stopped before payment::V2.3 handoff not accepted: "+reason)
+    raise SystemExit(1)
 # A verified complete V2.3 handoff must not depend on an unnecessary
 # second live provider call. If it fails, collect a fresh fallback snapshot.
 # Production pinning is explicitly separate from legacy V1 HMAC credentials.
 v2_writer_key=os.getenv("SLUSHY_EDITORIAL_V2_WRITER_PUBLIC_KEY") or os.getenv("SLUSHY_EDITORIAL_HMAC_KEY")
 v2_reviewer_key=os.getenv("SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY") or os.getenv("SLUSHY_EDITORIAL_REVIEW_HMAC_KEY")
-if os.getenv("SLUSHY_EDITORIAL_V2_REQUIRE_PUBLIC_KEYS") == "true":
+if strict or os.getenv("SLUSHY_EDITORIAL_V2_REQUIRE_PUBLIC_KEYS") == "true":
     v2_writer_key=os.getenv("SLUSHY_EDITORIAL_V2_WRITER_PUBLIC_KEY") or "ed25519:missing"
     v2_reviewer_key=os.getenv("SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY") or "ed25519:missing"
     if not v2_writer_key.startswith("ed25519:"):v2_writer_key="ed25519:invalid"
     if not v2_reviewer_key.startswith("ed25519:"):v2_reviewer_key="ed25519:invalid"
 preselected = None
 reviewed_snapshot = None
+rejection = "editorial switches are off"
+def accept(now):
+    return select_v2(candidate,review,v2_writer_key,
+        v2_reviewer_key,reviewed_snapshot,
+        now,int(os.getenv("SLUSHY_EDITORIAL_MIN_VERSION","1")),prior)
 if os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true" and os.getenv("SLUSHY_EDITORIAL_V2_ENABLED") == "true":
     try:
         reviewed_snapshot = read_json(os.getenv("SLUSHY_EDITORIAL_V2_SNAPSHOT_PATH"), 1024*1024)
         candidate = read_json(os.getenv("SLUSHY_EDITORIAL_V2_CANDIDATE_PATH"), 65536)
         review = read_json(os.getenv("SLUSHY_EDITORIAL_V2_REVIEW_PATH"), 32768)
         prior = previous_news(read_json(root/"briefings"/"manifest.json",1024*1024)) if candidate["payload"]["news"] else ()
-        preselected = select_v2(candidate,review,v2_writer_key,
-            v2_reviewer_key,reviewed_snapshot,
-            dt.datetime.now(dt.timezone.utc),int(os.getenv("SLUSHY_EDITORIAL_MIN_VERSION","1")),prior)
+        preselected = accept(dt.datetime.now(dt.timezone.utc))
     except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError) as e:
         reviewed_snapshot = None
+        rejection = str(e) if isinstance(e,Reject) else type(e).__name__
         # The log is public: fixed rejection wording only, never file contents or paths.
-        print("V2.3 handoff not used:", e if isinstance(e,Reject) else type(e).__name__)
+        print("V2.3 handoff not used:", rejection)
+if strict and preselected is None: refuse(rejection)
 if preselected is not None:
     snapshot = reviewed_snapshot
 else:
@@ -137,7 +149,7 @@ else:
         approved_path=os.getenv("SLUSHY_EDITORIAL_APPROVED_PATH"),
         approved_key=os.getenv("SLUSHY_EDITORIAL_APPROVED_HMAC_KEY"),
         kill=os.getenv("SLUSHY_EDITORIAL_ENABLED") != "true")
-(out/"adaptive-provenance.json").write_text(json.dumps(provenance,indent=2))
+if not strict: (out/"adaptive-provenance.json").write_text(json.dumps(provenance,indent=2))
 print("Editorial mode:",provenance["mode"])
 
 # Reject known editorial regressions before any synthesis request.
@@ -149,8 +161,12 @@ for token, script in scripts.items():
 errors=validate(scripts)
 if errors: raise SystemExit(str(errors))
 assert set(scripts)==TOKENS
-(out/"facts.json").write_text(json.dumps(snapshot,indent=2))
-(out/"scripts.json").write_text(json.dumps(scripts,indent=2))
+def save_texts():
+    for name,value in (("adaptive-provenance",provenance),("facts",snapshot),("scripts",scripts)):
+        (out/(name+".json")).write_text(json.dumps(value,indent=2))
+# daily-output becomes a public artifact even when a run fails. A strict run saves these texts only once
+# the day is reserved, so a handoff that was stopped unpaid stays private.
+if not strict: save_texts()
 voices={"Slushy":"lgLugeUVLjaikI8T0ukn","Dusty":"w0wrCFJVxWAQEgNWVMsD"}
 transcript_batch={k:[{"voice_id":voices[t["speaker"]],"text":t["text"]} for t in v["dialogue"]] for k,v in scripts.items()}
 # Voice-only transformation after the exact reviewed scripts have been validated.
@@ -166,10 +182,16 @@ if os.getenv("GENERATE_AUDIO") != "true":
     raise SystemExit(0)
 if not shutil.which("ffmpeg"): raise SystemExit("Audio decoder missing")
 if not os.getenv("ELEVENLABS_API_KEY"): raise SystemExit("Audio credentials missing")
+paid_at = dt.datetime.now(dt.timezone.utc)
+if strict:
+    # A trigger sent on time can still be processed late, so check freshness and date again right before paying.
+    try: accept(paid_at)
+    except Reject as e: refuse(str(e))
 # No paid call until every station is validated and the date has an atomic reservation.
 if os.getenv("SLUSHY_RADIO_RESERVE_PAID_ATTEMPT") == "true" or os.getenv("SLUSHY_EDITORIAL_ENABLED") == "true":
-    reserve_paid_attempt(root, dt.datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat(),
+    reserve_paid_attempt(root, paid_at.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat(),
                          os.getenv("GITHUB_RUN_ID","manual"))
+if strict: save_texts()
 manifest={}
 cost=0
 for k,lines in batch.items():
