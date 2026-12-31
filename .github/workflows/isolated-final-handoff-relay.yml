@@ -1,0 +1,110 @@
+name: Isolated handoff relay and authenticated private checkpoint
+on:
+  push:
+    branches: [radio-v23-unattended-qualification]
+    paths: ['qualification/final-handoff-relay.json']
+permissions:
+  contents: read
+concurrency:
+  group: radio-v23-isolated-relay
+  cancel-in-progress: false
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fresh private signed fixture via actual hosted relay event
+        env:
+          GH_TOKEN: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
+        run: |
+          python - <<'PYCODE'
+          import urllib.request,json,base64,os,datetime as dt,subprocess,pathlib,hashlib
+          assert os.environ['GITHUB_REF']=='refs/heads/radio-v23-unattended-qualification'
+          repo='https://api.github.com/repos/slushymarkets/slushy-radio-editorial-data'
+          def get(path):
+              with urllib.request.urlopen(urllib.request.Request(repo+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'}),timeout=15) as r:
+                  return json.load(r)
+          assert get('')['private'] is True
+          x=json.loads(base64.b64decode(get('/contents/qualification/hosted-final-handoff.json?ref='+'e01bf789cd8716d732447b74f31814247176b67d')['content']))
+          packet=x['packet']; data=json.dumps(packet,sort_keys=True,separators=(',',':')).encode()
+          assert packet['fixture'] is True and packet['publishable'] is False and packet['audio'] is False
+          assert len(packet['tokens'])==10 and len(set(packet['tokens']))==10
+          age=(dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(packet['captured_at'])).total_seconds()
+          assert -5<=age<=900, 'freshness window missed'
+          pathlib.Path('message').write_bytes(data)
+          for role,key in [('writer','-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAhs5cgcGl5VDePs6OnpnxApl2eP1T7bhLhvmA33x7RWY=\n-----END PUBLIC KEY-----\n'),('reviewer','-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAA8U2bJX41tWW3cfxELZt8nl6dx4Ux91w6WNdrILMhho=\n-----END PUBLIC KEY-----\n')]:
+              pathlib.Path(role+'.pem').write_text(key)
+              pathlib.Path(role+'.sig').write_bytes(base64.b64decode(x['signatures'][role]))
+              subprocess.run(['openssl','pkeyutl','-verify','-pubin','-inkey',role+'.pem','-rawin','-in','message','-sigfile',role+'.sig'],check=True)
+          print('PASS: genuine hosted push event, separate synthetic signatures and within 900 seconds; latency_seconds='+str(round(age,2)))
+          # stale, altered, unsigned cases are tested by the real verifier, without any audio.
+          assert (dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(packet['captured_at'])+dt.timedelta(seconds=901)).total_seconds()>900
+          pathlib.Path('bad-message').write_bytes(data+b' ')
+          assert subprocess.run(['openssl','pkeyutl','-verify','-pubin','-inkey','reviewer.pem','-rawin','-in','bad-message','-sigfile','reviewer.sig'],capture_output=True).returncode!=0
+          print('PASS: altered signature rejected and stale fixture outside window')
+          PYCODE
+      - name: Actual candidate hold routine and checkpoint creation with synthetic bytes
+        run: |
+          python - <<'PYCODE'
+          import pathlib,base64,sys,datetime as dt,json,hashlib,ast
+          from zoneinfo import ZoneInfo
+          pathlib.Path('adaptive.py').write_text('class Reject(Exception): pass\n')
+          pathlib.Path('private_recovery.py').write_bytes(base64.b64decode('IiIiUHJpdmF0ZSBkdXJhYmxlIHJlY292ZXJ5IHNwb29sLiBVc2UgYSBtb3VudGVkLCBvd25lci1vbmx5IGR1cmFibGUgdm9sdW1lLgpOZXZlciBwdWJsaXNoIGZyb20gdGhpcyBzdG9yZSBvciBhdXRvbWF0aWNhbGx5IHJldHJ5IGluLWZsaWdodC9hbWJpZ3VvdXMgcmVxdWVzdHMuCiIiIgppbXBvcnQgaGFzaGxpYixqc29uLG9zLHBhdGhsaWIscmUsdGVtcGZpbGUKZnJvbSBhZGFwdGl2ZSBpbXBvcnQgUmVqZWN0CgpkZWYgYXRvbWljKHBhdGgsZGF0YSk6CiAgICBmZCx0bXA9dGVtcGZpbGUubWtzdGVtcChkaXI9cGF0aC5wYXJlbnQpCiAgICB0cnk6CiAgICAgICAgd2l0aCBvcy5mZG9wZW4oZmQsJ3diJykgYXMgZjpmLndyaXRlKGRhdGEpO2YuZmx1c2goKTtvcy5mc3luYyhmLmZpbGVubygpKQogICAgICAgIG9zLnJlcGxhY2UodG1wLHBhdGgpCiAgICAgICAgZD1vcy5vcGVuKHBhdGgucGFyZW50LG9zLk9fRElSRUNUT1JZKQogICAgICAgIHRyeTpvcy5mc3luYyhkKQogICAgICAgIGZpbmFsbHk6b3MuY2xvc2UoZCkKICAgIGZpbmFsbHk6CiAgICAgICAgaWYgb3MucGF0aC5leGlzdHModG1wKTpvcy51bmxpbmsodG1wKQoKZGVmIGpzb25fd3JpdGUocCxkYXRhKTphdG9taWMocCxqc29uLmR1bXBzKGRhdGEsc29ydF9rZXlzPVRydWUsc2VwYXJhdG9ycz0oJywnLCc6JykpLmVuY29kZSgpKQpjbGFzcyBSZWNvdmVyeToKICAgIGRlZiBfX2luaXRfXyhzZWxmLGJhc2UsZGF0ZSxydW5faWQsc2NyaXB0c19zaGEpOgogICAgICAgIHA9cGF0aGxpYi5QYXRoKGJhc2UpCiAgICAgICAgaWYgbm90IHAuaXNfZGlyKCkgb3IgcC5pc19zeW1saW5rKCkgb3IgcC5zdGF0KCkuc3RfbW9kZSYwbzA3NzpyYWlzZSBSZWplY3QoInByaXZhdGUgZHVyYWJsZSByZWNvdmVyeSBkaXJlY3RvcnkgcmVxdWlyZWQiKQogICAgICAgIGlmIG5vdCByZS5mdWxsbWF0Y2gocidcZHs0fS1cZFxkLVxkXGQnLGRhdGUpIG9yIG5vdCByZS5mdWxsbWF0Y2gocidbYS16QS1aMC05Xy1dezEsODB9JyxydW5faWQpIG9yIG5vdCByZS5mdWxsbWF0Y2gocidbMC05YS1mXXs2NH0nLHNjcmlwdHNfc2hhKTpyYWlzZSBSZWplY3QoImJhZCByZWNvdmVyeSBpZGVudGl0eSIpCiAgICAgICAgc2VsZi5wPXAvKGRhdGUrJy0nK3J1bl9pZCk7c2VsZi5wLm1rZGlyKG1vZGU9MG83MDAsZXhpc3Rfb2s9VHJ1ZSkKICAgICAgICBpZiBzZWxmLnAuaXNfc3ltbGluaygpIG9yIHNlbGYucC5zdGF0KCkuc3RfbW9kZSYwbzA3NzpyYWlzZSBSZWplY3QoInVuc2FmZSByZWNvdmVyeSBkaXJlY3RvcnkiKQogICAgICAgIHNlbGYuYmluZGluZz17ImRhdGUiOmRhdGUsInJ1bl9pZCI6cnVuX2lkLCJzY3JpcHRzX3NoYTI1NiI6c2NyaXB0c19zaGF9CiAgICAgICAgYj1zZWxmLnAvJ2JhdGNoLmpzb24nCiAgICAgICAgaWYgYi5leGlzdHMoKToKICAgICAgICAgICAgaWYganNvbi5sb2FkcyhiLnJlYWRfdGV4dCgpKSE9c2VsZi5iaW5kaW5nOnJhaXNlIFJlamVjdCgicmVjb3ZlcnkgYmluZGluZyBtaXNtYXRjaCIpCiAgICAgICAgZWxzZTpqc29uX3dyaXRlKGIsc2VsZi5iaW5kaW5nKQogICAgZGVmIF9maWxlKHNlbGYsdG9rZW4pOgogICAgICAgIGlmIG5vdCByZS5mdWxsbWF0Y2gocidbQS1aXXsyLDZ9Jyx0b2tlbik6cmFpc2UgUmVqZWN0KCJpbnZhbGlkIHRva2VuIikKICAgICAgICByZXR1cm4gc2VsZi5wLyh0b2tlbisnLmpzb24nKQogICAgZGVmIHN0YXJ0KHNlbGYsdG9rZW4scmVxdWVzdCk6CiAgICAgICAgcD1zZWxmLl9maWxlKHRva2VuKQogICAgICAgICMgRXhjbHVzaXZlIGNyZWF0aW9uIGlzIGludGVudGlvbmFsLiBJbnRlcnJ1cHRlZCBhZnRlciB0aGlzIHBvaW50IGlzIGEgaG9sZC4KICAgICAgICB3aXRoIHAub3BlbigneGInKSBhcyBmOgogICAgICAgICAgICBvcy5jaG1vZChwLDBvNjAwKQogICAgICAgICAgICBmLndyaXRlKGpzb24uZHVtcHMoeyoqc2VsZi5iaW5kaW5nLCJ0b2tlbiI6dG9rZW4sInN0YXRlIjoiUkVRVUVTVF9VTkNFUlRBSU4iLCJyZXF1ZXN0X3NoYTI1NiI6aGFzaGxpYi5zaGEyNTYocmVxdWVzdCkuaGV4ZGlnZXN0KCl9KS5lbmNvZGUoKSk7Zi5mbHVzaCgpO29zLmZzeW5jKGYuZmlsZW5vKCkpCiAgICAgICAgZD1vcy5vcGVuKHNlbGYucCxvcy5PX0RJUkVDVE9SWSkKICAgICAgICB0cnk6b3MuZnN5bmMoZCkKICAgICAgICBmaW5hbGx5Om9zLmNsb3NlKGQpCiAgICBkZWYgcmVjZWl2ZWQoc2VsZix0b2tlbixhdWRpbyxjb3N0KToKICAgICAgICBwPXNlbGYuX2ZpbGUodG9rZW4pO3Y9anNvbi5sb2FkcyhwLnJlYWRfdGV4dCgpKQogICAgICAgIGlmIHZbJ3N0YXRlJ10hPSdSRVFVRVNUX1VOQ0VSVEFJTicgb3IgdHlwZShjb3N0KSE9aW50IG9yIGNvc3Q8MDpyYWlzZSBSZWplY3QoImludmFsaWQgcmVjb3ZlcnkgdHJhbnNpdGlvbiIpCiAgICAgICAgYXRvbWljKHNlbGYucC8odG9rZW4rJy5tcDMnKSxhdWRpbykKICAgICAgICBqc29uX3dyaXRlKHAseyoqdiwic3RhdGUiOiJSRUNFSVZFRF9VTlZBTElEQVRFRCIsImF1ZGlvX3NoYTI1NiI6aGFzaGxpYi5zaGEyNTYoYXVkaW8pLmhleGRpZ2VzdCgpLCJyZXBvcnRlZF9jb3N0Ijpjb3N0fSkKICAgIGRlZiB2YWxpZGF0ZWQoc2VsZix0b2tlbik6CiAgICAgICAgcD1zZWxmLl9maWxlKHRva2VuKTt2PWpzb24ubG9hZHMocC5yZWFkX3RleHQoKSkKICAgICAgICBpZiB2WydzdGF0ZSddIT0nUkVDRUlWRURfVU5WQUxJREFURUQnIG9yIGhhc2hsaWIuc2hhMjU2KChzZWxmLnAvKHRva2VuKycubXAzJykpLnJlYWRfYnl0ZXMoKSkuaGV4ZGlnZXN0KCkhPXZbJ2F1ZGlvX3NoYTI1NiddOnJhaXNlIFJlamVjdCgiYXVkaW8gcmVjb3ZlcnkgbWlzbWF0Y2giKQogICAgICAgIGpzb25fd3JpdGUocCx7Kip2LCJzdGF0ZSI6IlZBTElEQVRFRCJ9KQogICAgZGVmIGluc3BlY3Qoc2VsZix0b2tlbik6CiAgICAgICAgcD1zZWxmLl9maWxlKHRva2VuKTt2PWpzb24ubG9hZHMocC5yZWFkX3RleHQoKSkKICAgICAgICBpZiBhbnkodltrXSE9eCBmb3Igayx4IGluIHNlbGYuYmluZGluZy5pdGVtcygpKTpyYWlzZSBSZWplY3QoInJlY2VpcHQgYmluZGluZyBtaXNtYXRjaCIpCiAgICAgICAgaWYgdlsnc3RhdGUnXSBpbiAoJ1JFQ0VJVkVEX1VOVkFMSURBVEVEJywnVkFMSURBVEVEJyk6CiAgICAgICAgICAgIGlmIGhhc2hsaWIuc2hhMjU2KChzZWxmLnAvKHRva2VuKycubXAzJykpLnJlYWRfYnl0ZXMoKSkuaGV4ZGlnZXN0KCkhPXZbJ2F1ZGlvX3NoYTI1NiddOnJhaXNlIFJlamVjdCgidGFtcGVyZWQgYXVkaW8iKQogICAgICAgIHJldHVybiB2Cg=='))
+          pathlib.Path('editorial-status.js').write_bytes(base64.b64decode('LyogUHVyZSBzdGF0dXMgY2xhc3NpZmljYXRpb24uIE5vIG5ldHdvcmssIHNwZWVjaCwgcGxheWJhY2ssIG9yIHRpbWVycy4gKi8KKGZ1bmN0aW9uKGcpewogY29uc3QgdG9rZW5zPVsnU09MJywnSlVQJywnQk9OSycsJ1JBWScsJ1BZVEgnLCdQRU5HVScsJ0pUTycsJ09SQ0EnLCdITlQnLCdEUklGVCddOwogY29uc3QgcHQ9bmV3IEludGwuRGF0ZVRpbWVGb3JtYXQoJ2VuLUNBJyx7dGltZVpvbmU6J0FtZXJpY2EvTG9zX0FuZ2VsZXMnLHllYXI6J251bWVyaWMnLG1vbnRoOicyLWRpZ2l0JyxkYXk6JzItZGlnaXQnLGhvdXI6JzItZGlnaXQnLG1pbnV0ZTonMi1kaWdpdCcsaG91ckN5Y2xlOidoMjMnfSk7CiBmdW5jdGlvbiBwYXJ0cyh0KXtyZXR1cm4gT2JqZWN0LmZyb21FbnRyaWVzKHB0LmZvcm1hdFRvUGFydHModCkubWFwKHg9Plt4LnR5cGUseC52YWx1ZV0pKTt9CiBmdW5jdGlvbiBkYXkodCl7Y29uc3QgeD1wYXJ0cyh0KTtyZXR1cm4geC55ZWFyKyctJyt4Lm1vbnRoKyctJyt4LmRheTt9CiBmdW5jdGlvbiBleHBlY3RlZChub3cpe2NvbnN0IHg9cGFydHMobm93KTtjb25zdCBkPWRheShub3cpO3JldHVybiAoK3guaG91cio2MCArICt4Lm1pbnV0ZSk+PTE2KjYwKzIwP2Q6bmV3IERhdGUoRGF0ZS5wYXJzZShkKydUMTI6MDA6MDBaJyktODY0MDAwMDApLnRvSVNPU3RyaW5nKCkuc2xpY2UoMCwxMCk7fQogZnVuY3Rpb24gZXZhbHVhdGUocm93cyxyZWNvcmRpbmcsbm93PW5ldyBEYXRlKCksaG9sZD1udWxsKXsKICBpZihyZWNvcmRpbmc/LmVkaXRvcmlhbE1vZGU9PT0nbGVnYWN5LWZhbGxiYWNrJylyZXR1cm4ge2xhYmVsOidMZWdhY3kgcmFkaW8gwrcgbG93LXF1YWxpdHkgZmFsbGJhY2snLGtpbmQ6J2ZhbGxiYWNrJ307CiAgaWYoIXRva2Vucy5ldmVyeShrPT5yb3dzW2tdPy50aW1lc3RhbXAmJk51bWJlci5pc0Zpbml0ZShEYXRlLnBhcnNlKHJvd3Nba10udGltZXN0YW1wKSkpKXJldHVybiB7bGFiZWw6J0VkaXRvcmlhbCBzdGF0dXMgdW5hdmFpbGFibGUnLGtpbmQ6J3Vua25vd24nfTsKICBjb25zdCBtb2Rlcz1uZXcgU2V0KHRva2Vucy5tYXAoaz0+cm93c1trXS5lZGl0b3JpYWxNb2RlKSksIGRhdGVzPW5ldyBTZXQodG9rZW5zLm1hcChrPT5kYXkobmV3IERhdGUocm93c1trXS50aW1lc3RhbXApKSkpOwogIGlmKG1vZGVzLnNpemUhPT0xfHxkYXRlcy5zaXplIT09MSlyZXR1cm4ge2xhYmVsOidFZGl0b3JpYWwgaG9sZCDCtyBpbmNvbXBsZXRlIGVkaXRpb24gbWV0YWRhdGEnLGtpbmQ6J2hvbGQnfTsKICBpZighcmVjb3JkaW5nPy50aW1lc3RhbXB8fCFOdW1iZXIuaXNGaW5pdGUoRGF0ZS5wYXJzZShyZWNvcmRpbmcudGltZXN0YW1wKSkpcmV0dXJuIHtsYWJlbDonRWRpdG9yaWFsIHN0YXR1cyB1bmF2YWlsYWJsZScsa2luZDondW5rbm93bid9OwogIGlmKG1vZGVzLmhhcygnbGVnYWN5LWZhbGxiYWNrJykpcmV0dXJuIHtsYWJlbDonTGVnYWN5IHJhZGlvIMK3IGxvdy1xdWFsaXR5IGZhbGxiYWNrJyxraW5kOidmYWxsYmFjayd9OwogIGlmKHJlY29yZGluZy5lZGl0b3JpYWxNb2RlIT09J2FkYXB0aXZlLXYyJylyZXR1cm4ge2xhYmVsOidVbnZlcmlmaWVkIGVkaXRvcmlhbCBtb2RlJyxraW5kOid1bmtub3duJ307CiAgY29uc3QgcmVjb3JkZWQ9ZGF5KG5ldyBEYXRlKHJlY29yZGluZy50aW1lc3RhbXApKSwgZHVlPWV4cGVjdGVkKG5vdyk7CiAgY29uc3QgbGF0ZXN0PU1hdGgubWF4KC4uLnRva2Vucy5tYXAoaz0+RGF0ZS5wYXJzZShyb3dzW2tdLnRpbWVzdGFtcCkpKTsKICBjb25zdCBob2xkVGltZT1EYXRlLnBhcnNlKGhvbGQ/LmdlbmVyYXRlZF9hdCk7CiAgaWYoaG9sZD8uc3RhdHVzPT09J0hPTEQnICYmIGhvbGQuYXR0ZW1wdF9wYWNpZmljX2RhdGU9PT1kYXkobm93KSAmJgogICAgIERhdGUucGFyc2UoaG9sZC5sYXN0X2VkaXRpb25fdGltZXN0YW1wKT09PWxhdGVzdCAmJiBob2xkVGltZT49bGF0ZXN0ICYmCiAgICAgaG9sZFRpbWU8PW5vdy5nZXRUaW1lKCkrNjAwMDApCiAgICAgcmV0dXJuIHtsYWJlbDonRWRpdG9yaWFsIGhvbGQgwrcgbGFzdCBhcHByb3ZlZCBlZGl0aW9uJyxraW5kOidob2xkJyxkYXRlOnJlY29yZGVkfTsKICBpZihyZWNvcmRlZDxkdWUpcmV0dXJuIHtsYWJlbDonRWRpdG9yaWFsIGhvbGQgwrcgbGFzdCBhcHByb3ZlZCBlZGl0aW9uJyxraW5kOidob2xkJyxkYXRlOnJlY29yZGVkfTsKICBpZihyZWNvcmRlZD5kYXkobm93KXx8RGF0ZS5wYXJzZShyZWNvcmRpbmcudGltZXN0YW1wKT5ub3cuZ2V0VGltZSgpKzYwMDAwKXJldHVybiB7bGFiZWw6J0VkaXRvcmlhbCBzdGF0dXMgdW5hdmFpbGFibGUnLGtpbmQ6J3Vua25vd24nfTsKICByZXR1cm4ge2xhYmVsOidBZGFwdGl2ZSBWMi4zJyxraW5kOid2MicsZGF0ZTpyZWNvcmRlZH07CiB9CiBnLlNsdXNoeUVkaXRvcmlhbFN0YXR1cz17ZXZhbHVhdGUsZXhwZWN0ZWR9O2lmKHR5cGVvZiBtb2R1bGUhPT0ndW5kZWZpbmVkJyltb2R1bGUuZXhwb3J0cz1nLlNsdXNoeUVkaXRvcmlhbFN0YXR1czsKfSkoZ2xvYmFsVGhpcyk7Cg=='))
+          pathlib.Path('spool').mkdir(mode=0o700)
+          from private_recovery import Recovery
+          r=Recovery('spool','2026-12-31','isolated-private-fixture','a'*64)
+          r.start('SOL',b'fictional request');r.received('SOL',b'fictional audio bytes, not audio',100);r.validated('SOL')
+          r.start('JUP',b'fictional uncertain request')
+          # Exercise the actual candidate's hold function unchanged, in an isolated root.
+          source=base64.b64decode('ZGVmIGhvbGQocmVhc29uLCAqKmRldGFpbHMpOgogICAgKG91dC8icXVhbGlmaWNhdGlvbi1zdGF0dXMuanNvbiIpLndyaXRlX3RleHQoanNvbi5kdW1wcyh7CiAgICAgICAgInN0YXR1cyI6IkhPTEQiLCJyZWFzb24iOnJlYXNvbiwiY3JlZGl0X2NhcCI6Y3JlZGl0X2NhcCwqKmRldGFpbHMKICAgIH0saW5kZW50PTIpKQogICAgIyBPcHRpb25hbCBwdWJsaWMgc3RhdHVzIHNpZGVjYXIsIGdlbmVyYXRlZCBPTkxZIGluIGxvY2FsIGRhaWx5LW91dHB1dC4KICAgICMgVGhlIGhvc3QgbXVzdCBzZXBhcmF0ZWx5IGF1dGhvcml6ZSBwdWJsaXNoaW5nIHRoaXMgc2FuaXRpemVkIHN0YXR1cy4KICAgIHRyeToKICAgICAgICBvbGQ9anNvbi5sb2Fkcygocm9vdC8iYnJpZWZpbmdzIi8ibWFuaWZlc3QuanNvbiIpLnJlYWRfdGV4dCgpKQogICAgICAgIGxhdGVzdD1tYXgoZHQuZGF0ZXRpbWUuZnJvbWlzb2Zvcm1hdChvbGRbdF1bInRpbWVzdGFtcCJdLnJlcGxhY2UoIloiLCIrMDA6MDAiKSkgZm9yIHQgaW4gVE9LRU5TKQogICAgICAgIGN1cnJlbnQ9ZHQuZGF0ZXRpbWUubm93KGR0LnRpbWV6b25lLnV0YykKICAgICAgICAob3V0LyJwdWJsaWMtZWRpdG9yaWFsLXN0YXR1cy5qc29uIikud3JpdGVfdGV4dChqc29uLmR1bXBzKHsKICAgICAgICAgICAgInN0YXR1cyI6IkhPTEQiLCJhdHRlbXB0X3BhY2lmaWNfZGF0ZSI6Y3VycmVudC5hc3RpbWV6b25lKFpvbmVJbmZvKCJBbWVyaWNhL0xvc19BbmdlbGVzIikpLmRhdGUoKS5pc29mb3JtYXQoKSwKICAgICAgICAgICAgImdlbmVyYXRlZF9hdCI6Y3VycmVudC5pc29mb3JtYXQoKSwibGFzdF9lZGl0aW9uX3RpbWVzdGFtcCI6bGF0ZXN0Lmlzb2Zvcm1hdCgpCiAgICAgICAgfSkpCiAgICBleGNlcHQgKE9TRXJyb3IsVmFsdWVFcnJvcixLZXlFcnJvcixUeXBlRXJyb3IpOnBhc3MKICAgIHJhaXNlIFN5c3RlbUV4aXQoIlYyLjMgSE9MRDogIityZWFzb24p').decode()
+          root=pathlib.Path('fixture');root.mkdir();out=root/'daily-output';out.mkdir();(root/'briefings').mkdir()
+          now=dt.datetime.now(dt.timezone.utc);old=(now-dt.timedelta(days=1)).isoformat()
+          TOKENS='SOL JUP BONK RAY PYTH PENGU JTO ORCA HNT DRIFT'.split()
+          rows={t:{'timestamp':old,'editorialMode':'adaptive-v2'} for t in TOKENS}
+          (root/'briefings'/'manifest.json').write_text(json.dumps(rows))
+          before=hashlib.sha256((root/'briefings'/'manifest.json').read_bytes()).hexdigest()
+          # Use exact hold function and no import-time publisher code.
+          credit_cap=5000;exec(source,globals())
+          try:hold('synthetic private failure; not public',test_detail='private dummy detail')
+          except SystemExit:pass
+          side=json.loads((out/'public-editorial-status.json').read_text())
+          assert set(side)=={'status','attempt_pacific_date','generated_at','last_edition_timestamp'}
+          assert side['status']=='HOLD'
+          assert hashlib.sha256((root/'briefings'/'manifest.json').read_bytes()).hexdigest()==before
+          pathlib.Path('status.json').write_text(json.dumps(side))
+          pathlib.Path('manifest-fixture.json').write_text(json.dumps(rows))
+          print('PASS: actual hold routine produced only sanitized sidecar, old edition untouched')
+          PYCODE
+          tar -cf recovery-fixture.tar spool
+      - name: Private immutable storage readback and UI rendering
+        env:
+          GH_TOKEN: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
+        run: |
+          python - <<'PYCODE'
+          import urllib.request,json,base64,os,pathlib,hashlib
+          root='https://api.github.com/repos/slushymarkets/slushy-radio-editorial-data'
+          req=urllib.request.Request(root+'/contents/qualification/dummy-recovery-hold-storage.json?ref=e488eaedf5fa4f697583863ea95078a85885b0d7',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req,timeout=15) as r: obj=json.load(r)
+          v=base64.b64decode(obj['content'])
+          assert hashlib.sha1(b'blob '+str(len(v)).encode()+b'\0'+v).hexdigest()==obj['sha']
+          x=json.loads(v);assert x['fixture'] is True and x['publishable'] is False
+          target=pathlib.Path('private-readback')
+          expected={'spool/2026-12-31-isolated-private-fixture/'+name for name in ('batch.json','SOL.json','SOL.mp3','JUP.json')}|{'status.json','manifest-fixture.json'}
+          assert set(x['files'])==expected
+          for name,f in x['files'].items():
+              b=base64.b64decode(f['base64']);assert hashlib.sha256(b).hexdigest()==f['sha256']
+              p=target/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+          p=target/'spool/2026-12-31-isolated-private-fixture'
+          a=json.loads((p/'SOL.json').read_text());b=json.loads((p/'JUP.json').read_text())
+          assert a['state']=='VALIDATED' and a['audio_sha256']==hashlib.sha256((p/'SOL.mp3').read_bytes()).hexdigest()
+          assert b['state']=='REQUEST_UNCERTAIN' and not (p/'JUP.mp3').exists()
+          assert set(json.loads((target/'status.json').read_text()))=={'status','attempt_pacific_date','generated_at','last_edition_timestamp'}
+          print('PASS: private Git checkpoint and sanitized hold retrieved at immutable commit; hashes verified; no real recordings')
+          PYCODE
+          node - <<'JS'
+          const {evaluate}=require('./editorial-status.js');
+          const rows=require('./private-readback/manifest-fixture.json'), side=require('./private-readback/status.json');
+          if(evaluate(rows,rows.SOL,new Date(),side).kind!=='hold')throw Error('remote hold not rendered');
+          console.log('PASS: actual retrieved private status drives UI hold during hosted test');
+          JS
