@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - name: Extract audited public source and synthetic tests
+        id: extract
         run: |
           mkdir qual
           cd qual
@@ -721,7 +722,7 @@ jobs:
                   return json.load(r)
           repo=get('')
           assert repo['id']==1504847356 and repo['private'] is True
-          refs='[["writer","a95f6fe0962f4a2b6e14702f92af0ee949df7b44","797e217ce9eb71421f7c8bd01e038d689a1bd6ed","rehearsals/prodqual-workers/writer-r1739-614cc832b387eb0e1041fdf93ea99f68.json",1739,"614cc832b387eb0e1041fdf93ea99f68"],["reviewer","85ebf638858e73a98b0c39f63c6e5354b59aff6e","645207e1142c2dfdcda76a42cb371c749e1558bc","rehearsals/prodqual-workers/reviewer-r1739-614cc832b387eb0e1041fdf93ea99f68.json",1739,"614cc832b387eb0e1041fdf93ea99f68"]]'
+          refs=[['writer', 'a95f6fe0962f4a2b6e14702f92af0ee949df7b44', '797e217ce9eb71421f7c8bd01e038d689a1bd6ed', 'rehearsals/prodqual-workers/writer-r1739-614cc832b387eb0e1041fdf93ea99f68.json', 1739, '614cc832b387eb0e1041fdf93ea99f68'], ['reviewer', '85ebf638858e73a98b0c39f63c6e5354b59aff6e', '645207e1142c2dfdcda76a42cb371c749e1558bc', 'rehearsals/prodqual-workers/reviewer-r1739-614cc832b387eb0e1041fdf93ea99f68.json', 1739, '614cc832b387eb0e1041fdf93ea99f68']]
           proofs=[]
           for role,commit,sha,path,rev,nonce in refs:
               obj=get('/contents/'+path+'?ref='+commit)
@@ -735,6 +736,8 @@ jobs:
           print('PASS: current exact nonpublishable writer and reviewer receipts read by hosted publisher; no write attempted.')
           PYCODE
       - name: Produce dummy recovery state for a separate runner
+        id: spool
+        if: always() && steps.extract.outcome == 'success'
         working-directory: qual
         run: |
           export PYTHONPATH="$PWD/fixed48/editorial"
@@ -749,6 +752,7 @@ jobs:
           PYCODE
           tar -cf dummy-recovery.tar spool
       - name: Upload synthetic fixture only (no recording, secrets, or scripts)
+        if: always() && steps.spool.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: dummy-recovery-fixture-only
@@ -756,6 +760,7 @@ jobs:
           retention-days: 1
   recovery:
     needs: strict
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
