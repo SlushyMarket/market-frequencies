@@ -1,7 +1,7 @@
 {
   "SOL": {
     "file": "sol.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -9,26 +9,26 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "It's down 0.06 percent over the past twenty-four hours. Four of our ten tokens are positive over the rolling snapshot."
+        "text": "It's up 1.65 percent over the past twenty-four hours. All ten of our tokens are positive over the rolling snapshot."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "On chain, wrapped SOL cleared 3.9 billion dollars of Solana DEX volume in a day, backed by 4.2 billion dollars of pool liquidity."
+        "text": "On chain, wrapped SOL cleared 4.6 billion dollars of Solana DEX volume in a day, backed by 4.2 billion dollars of pool liquidity."
       }
     ],
-    "reported_cost": "172",
+    "reported_cost": "170",
     "review_only": false,
     "editorial": {
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   },
   "JUP": {
     "file": "jup.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -36,11 +36,11 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Jupiter is down 0.45 percent over the past day, putting its return 0.38 percentage points below Solana. It ranks number 7 in our group."
+        "text": "Jupiter is up 5.09 percent over the past day, putting its return 3.44 percentage points above Solana. It ranks number 4 in our group."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Now some on-chain context. Jupiter's token pools hold 3.3 million dollars, and its DEX volume reached 2 million dollars over twenty-four hours. By trade count, buys were 48 percent of its top pool activity."
+        "text": "Now some on-chain context. Jupiter's token pools hold 3.2 million dollars, and its DEX volume reached 3.3 million dollars over twenty-four hours. By trade count, buys were 51 percent of its top pool activity."
       }
     ],
     "reported_cost": "211",
@@ -49,13 +49,13 @@
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   },
   "BONK": {
     "file": "bonk.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -63,11 +63,11 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Number 2 out of ten. Its price is up 2.65 percent over the past day, with a return 2.71 percentage points above Solana."
+        "text": "Number 7 out of ten. Its price is up 2.21 percent over the past day, with a return 0.55 percentage points above Solana."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "BONK's on-chain picture: 793 thousand dollars changed hands across Solana DEX pools, which together hold 1.3 million dollars. Buys made up 45 percent of the trades in its busiest pools."
+        "text": "BONK's on-chain picture: 675 thousand dollars changed hands across Solana DEX pools, which together hold 1.3 million dollars. Buys made up 42 percent of the trades in its busiest pools."
       }
     ],
     "reported_cost": "198",
@@ -76,13 +76,13 @@
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   },
   "RAY": {
     "file": "ray.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -90,26 +90,26 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "It's down 2.53 percent over twenty-four hours. Reported trading volume equals 4.45 percent of its market cap."
+        "text": "It's up 6.30 percent over twenty-four hours. Reported trading volume equals 5.25 percent of its market cap."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Raydium's token itself traded 5.9 million dollars on Solana DEXs in the last day, with 6.9 million dollars sitting across its pools. Its top pools counted 67 percent buys, measured by number of trades rather than size."
+        "text": "Raydium's token itself traded 2.6 million dollars on Solana DEXs in the last day, with 7.1 million dollars sitting across its pools. Its top pools counted 51 percent buys, measured by number of trades rather than size."
       }
     ],
-    "reported_cost": "206",
+    "reported_cost": "205",
     "review_only": false,
     "editorial": {
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   },
   "PYTH": {
     "file": "pyth.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -117,26 +117,26 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "On the price scoreboard, Pyth comes in at number 8. Over twenty-four hours it's down 0.66 percent, leaving its return 0.59 percentage points below Solana."
+        "text": "On the price scoreboard, Pyth comes in at number 1. Over twenty-four hours it's up 9.35 percent, leaving its return 7.69 percentage points above Solana."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Looking on chain, Pyth pools show 671 thousand dollars of liquidity and 174 thousand dollars of trading over the past day. 50 percent of trades in those leading pools were purchases."
+        "text": "Looking on chain, Pyth pools show 637 thousand dollars of liquidity and 406 thousand dollars of trading over the past day. 45 percent of trades in those leading pools were purchases."
       }
     ],
-    "reported_cost": "214",
+    "reported_cost": "213",
     "review_only": false,
     "editorial": {
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   },
   "PENGU": {
     "file": "pengu.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -144,11 +144,11 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "It's number 1, with its price up 8.67 percent over the past day. Trading volume equals 33.38 percent of market cap."
+        "text": "It's number 2, with its price up 6.56 percent over the past day. Trading volume equals 29.18 percent of market cap."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Pengu's Solana pools add more context: 2.4 million dollars of DEX volume in the last day against 2.3 million dollars in liquidity. Purchases accounted for 55 percent of top pool trades, counted per trade."
+        "text": "Pengu's Solana pools add more context: 2.7 million dollars of DEX volume in the last day against 2.3 million dollars in liquidity. Purchases accounted for 52 percent of top pool trades, counted per trade."
       }
     ],
     "reported_cost": "203",
@@ -157,13 +157,13 @@
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   },
   "JTO": {
     "file": "jto.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -171,11 +171,11 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "It's up 1.43 percent over the past twenty-four hours. That puts its return 1.49 percentage points above Solana, among the tokens we're tracking today."
+        "text": "It's up 2.60 percent over the past twenty-four hours. That puts its return 0.94 percentage points above Solana, among the tokens we're tracking today."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "On Solana exchanges, Jito's token saw 119 thousand dollars of swaps, while its pools held 661 thousand dollars. Roughly 56 percent of those top pool trades were buys."
+        "text": "On Solana exchanges, Jito's token saw 149 thousand dollars of swaps, while its pools held 665 thousand dollars. Roughly 48 percent of those top pool trades were buys."
       }
     ],
     "reported_cost": "200",
@@ -184,13 +184,13 @@
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   },
   "ORCA": {
     "file": "orca.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -198,11 +198,11 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Orca is down 0.40 percent over the past day and ranks number 6 in our group. Trading volume equals 10.33 percent of market cap."
+        "text": "Orca is up 2.84 percent over the past day and ranks number 5 in our group. Trading volume equals 13.04 percent of market cap."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Here is the depth side. Orca's token pools carry 1.3 million dollars, and DEX trading came to 437 thousand dollars over the past day. In its main pools, buys were 55 percent of the trade count."
+        "text": "Here is the depth side. Orca's token pools carry 1.3 million dollars, and DEX trading came to 778 thousand dollars over the past day. In its main pools, buys were 56 percent of the trade count."
       }
     ],
     "reported_cost": "202",
@@ -211,13 +211,13 @@
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   },
   "HNT": {
     "file": "hnt.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -225,11 +225,11 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Its return is 0.85 percentage points below Solana. The token is down 0.91 percent over twenty-four hours, placing it at number 9 in our lineup."
+        "text": "Its return is 1.19 percentage points below Solana. The token is up 0.47 percent over twenty-four hours, placing it at number 10 in our lineup."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Helium's token on Solana: 187 thousand dollars sits in its pools, and 45.1 thousand dollars traded through them in twenty-four hours. Buys versus sells? 44 percent buys, by number of trades in the top pools."
+        "text": "Helium's token on Solana: 189 thousand dollars sits in its pools, and 71.8 thousand dollars traded through them in twenty-four hours. Buys versus sells? 51 percent buys, by number of trades in the top pools."
       }
     ],
     "reported_cost": "217",
@@ -238,13 +238,13 @@
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   },
   "DRIFT": {
     "file": "drift.mp3",
-    "timestamp": "2026-12-30T05:46:43+00:00",
+    "timestamp": "2026-12-31T05:48:51+00:00",
     "dialogue": [
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
@@ -252,11 +252,11 @@
       },
       {
         "voice_id": "w0wrCFJVxWAQEgNWVMsD",
-        "text": "Drift's daily price is up 1.28 percent. In our group it takes spot 4. For every hundred dollars of token market value, reported trading volume was 36.82 dollars."
+        "text": "Drift's daily price is up 2.06 percent. In our group it takes spot 8. For every hundred dollars of token market value, reported trading volume was 34.14 dollars."
       },
       {
         "voice_id": "lgLugeUVLjaikI8T0ukn",
-        "text": "Drift's token, not its exchange, traded 5.7 thousand dollars on Solana DEXs, with pool liquidity of 117 thousand dollars. Among the top pools, 53 percent of trades were buys."
+        "text": "Drift's token, not its exchange, traded 5.1 thousand dollars on Solana DEXs, with pool liquidity of 117 thousand dollars. Among the top pools, 41 percent of trades were buys."
       }
     ],
     "reported_cost": "214",
@@ -265,8 +265,8 @@
       "schema": "slushy-radio-editorial-v1",
       "mode": "legacy-fallback",
       "reason": "disabled",
-      "facts_sha256": "160665d1a607355f23be40cca7e684790b5e519c3d5ddd722245e63f873d3c31",
-      "scripts_sha256": "030393d55be04b70d7407294a0a3ef9c4cc196d20402d7e235f7dd466a25c176"
+      "facts_sha256": "c671f0ff34d32c7782b4b5f8b87f008b4425fe184bee118dcfaca16272351371",
+      "scripts_sha256": "fc5d53337ee9ff484df410d3debca08ac0303f1717b01e20aef712eef0024a8e"
     }
   }
 }
