@@ -12,6 +12,11 @@ on:
         description: Generate and publish today's batch (uses credits)
         type: boolean
         default: false
+      # Strict mode, for the direct editorial trigger. Schedules have no inputs, so they always keep the fallback.
+      require_approved_handoff:
+        description: Stop before any payment unless a fresh, independently reviewed V2.3 handoff is accepted
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -104,7 +109,14 @@ jobs:
           SLUSHY_EDITORIAL_APPROVED_HMAC_KEY: ${{ secrets.SLUSHY_EDITORIAL_APPROVED_HMAC_KEY }}
           SLUSHY_EDITORIAL_MIN_VERSION: ${{ vars.SLUSHY_EDITORIAL_MIN_VERSION || '1' }}
           SLUSHY_RADIO_RESERVE_PAID_ATTEMPT: ${{ vars.SLUSHY_RADIO_RESERVE_PAID_ATTEMPT }}
-        run: python editorial/daily_radio.py
+          SLUSHY_EDITORIAL_STRICT: ${{ inputs.require_approved_handoff }}
+        run: |
+          # An older publisher would ignore strict mode and pay for a fallback batch, so stop here instead.
+          if [ "$SLUSHY_EDITORIAL_STRICT" = "true" ] && ! grep -q SLUSHY_EDITORIAL_STRICT editorial/daily_radio.py; then
+            echo "::error title=Strict mode stopped before payment::The publisher on radio-daily-release does not support strict mode"
+            exit 1
+          fi
+          python editorial/daily_radio.py
       - name: Publish complete batch in one commit
         if: steps.gate.outputs.publish == 'true'
         run: |
