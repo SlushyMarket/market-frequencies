@@ -25,3 +25,9 @@ test('a stopped run can neither publish nor sync', () => {
   assert.match(step('Sync validated radio batch to production branch'), /\n        if: steps\.gate\.outputs\.sync == 'true' && success\(\)\n/);
   assert.doesNotMatch(step('Generate and validate batch'), /continue-on-error/);
 });
+
+test('a direct trigger cannot cancel a waiting daily run', () => {
+  const [, block] = workflow.match(/\nconcurrency:\n((?:  .*\n)+)/);
+  assert.match(block, /^  cancel-in-progress: false$/m);
+  assert.match(block, /^  queue: max$/m);
+});

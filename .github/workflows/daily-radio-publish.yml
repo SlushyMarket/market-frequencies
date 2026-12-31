@@ -22,6 +22,9 @@ permissions:
 concurrency:
   group: daily-market-frequencies-publish
   cancel-in-progress: false
+  # By default a newer run cancels the one that is waiting. A direct trigger could cancel the daily backup
+  # that way and then be rejected, leaving no batch. Every waiting run still checks for today's batch first.
+  queue: max
 jobs:
   radio:
     runs-on: ubuntu-latest
