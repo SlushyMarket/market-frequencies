@@ -1,0 +1,111 @@
+# Joint test of the V2.3 handoff. Lives only on the branch radio-v23-dry-run, never on main.
+# It cannot generate audio, reserve the day, push, or change any repository variable: the flags below exist only
+# inside this job.
+#
+# The push that adds this file only prepares: attempt 1 reads nothing and tests nothing.
+# To start a test, open that run and use "Re-run all jobs" (write access, up to 30 days after the push). It then waits
+# up to 40 minutes for one fresh, real, signed handoff and runs the V2.3 publisher on it. Re-run again for another one.
+# This does not use workflow_dispatch, because GitHub only offers that for workflow files on the default branch.
+name: Radio V2.3 dry run (no audio, no publishing)
+on:
+  push:
+    branches: [radio-v23-dry-run]
+    paths: ['.github/workflows/radio-v23-dry-run.yml']
+permissions:
+  contents: read
+concurrency:
+  group: radio-v23-dry-run
+  cancel-in-progress: false
+  queue: max
+jobs:
+  prepare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "Ready. No handoff was read and nothing was tested. Use Re-run all jobs to start the test." | tee -a "$GITHUB_STEP_SUMMARY"
+  dry-run:
+    if: github.run_attempt > 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bd2703a6bc2d1a08498d8e35740354cb70f0d946
+          persist-credentials: false
+      # Everything is ready before the handoff exists, so its 15 minutes are not spent on setup.
+      # Only commit times are read here. The publisher below decides whether the handoff is really fresh.
+      - name: Wait for a fresh handoff
+        env:
+          READ_TOKEN: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
+          DATA_REPO: slushymarkets/slushy-radio-editorial-data
+          WAIT_MINUTES: "40"
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, os, sys, time, urllib.error, urllib.request
+          url=os.environ.get("API","https://api.github.com")+"/repos/"+os.environ["DATA_REPO"]+"/commits?sha=main&per_page=1&path="
+          head={"Authorization":"Bearer "+os.environ["READ_TOKEN"],"Accept":"application/vnd.github+json","User-Agent":"radio-dry-run"}
+          files=("candidate-v2.json","review-v2.json","snapshot-v2.json")
+          pause=float(os.environ.get("PAUSE","20")); end=time.monotonic()+60*float(os.environ["WAIT_MINUTES"])
+          def age(name):
+              with urllib.request.urlopen(urllib.request.Request(url+name,headers=head),timeout=20) as r: commits=json.load(r)
+              if not commits: return None
+              at=dt.datetime.fromisoformat(commits[0]["commit"]["committer"]["date"].replace("Z","+00:00"))
+              return (dt.datetime.now(dt.timezone.utc)-at).total_seconds()
+          print("Ready. Commit the handoff now.",flush=True)
+          while True:
+              try: ages=[age(f) for f in files]
+              except urllib.error.HTTPError as e:
+                  if e.code in (401,403,404):
+                      print(f"::error::The editorial data repository cannot be read (status {e.code}). Check the read token."); sys.exit(1)
+                  ages=[None]
+              except (urllib.error.URLError,TimeoutError): ages=[None]
+              if None not in ages and max(ages)<=600: print("Fresh handoff found, committed",int(max(ages)),"seconds ago."); break
+              if time.monotonic()>=end: print("::error::No fresh handoff arrived in time. Nothing was tested."); sys.exit(1)
+              time.sleep(pause)
+          PY
+      # Private, data-only repository. Never execute files from this checkout.
+      - name: Read editorial handoff
+        uses: actions/checkout@v4
+        with:
+          repository: slushymarkets/slushy-radio-editorial-data
+          ref: main
+          token: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
+          path: .slushy-editorial-input
+          persist-credentials: false
+      # No audio key, no market data key and no HMAC keys on purpose: a rejected handoff must fail here
+      # instead of passing as a fallback.
+      - name: Run the publisher without audio
+        env:
+          GENERATE_AUDIO: "false"
+          SLUSHY_EDITORIAL_ENABLED: "true"
+          SLUSHY_EDITORIAL_V2_ENABLED: "true"
+          SLUSHY_EDITORIAL_V2_CANDIDATE_PATH: .slushy-editorial-input/candidate-v2.json
+          SLUSHY_EDITORIAL_V2_REVIEW_PATH: .slushy-editorial-input/review-v2.json
+          SLUSHY_EDITORIAL_V2_SNAPSHOT_PATH: .slushy-editorial-input/snapshot-v2.json
+          SLUSHY_EDITORIAL_V2_REQUIRE_PUBLIC_KEYS: "true"
+          SLUSHY_EDITORIAL_V2_WRITER_PUBLIC_KEY: "ed25519:MCowBQYDK2VwAyEAcyHVzVBikBTdTVHgKjOlWW94DnR7QGntYg5tStDa86w="
+          SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY: "ed25519:MCowBQYDK2VwAyEAc1Kv0LZBch8NvyGmyRvqwVbuBRlIDfIb4i+zKIgd9tg="
+        run: python editorial/daily_radio.py
+      # Counts and fingerprints only. This repository is public, so no script text may appear here.
+      - name: Require V2.3 for all ten stations and nothing published
+        run: |
+          python - <<'PY'
+          import datetime as dt, hashlib, json, os, pathlib
+          out=pathlib.Path("daily-output"); given=pathlib.Path(".slushy-editorial-input")
+          mode=json.loads((out/"adaptive-provenance.json").read_text())["mode"]
+          scripts=json.loads((out/"scripts.json").read_text())
+          sha=lambda b: hashlib.sha256(b).hexdigest()[:16]
+          rows=["| Station | Turns | Words | Characters | Fingerprint |","|---|---|---|---|---|"]
+          for token,script in sorted(scripts.items()):
+              turns=script["dialogue"]
+              text=" ".join(t["text"] for t in turns)
+              rows.append(f"| {token} | {len(turns)} | {len(text.split())} | {len(text)} | {sha(json.dumps(turns,sort_keys=True).encode())} |")
+          report=[f"Mode: {mode}. Stations: {len(scripts)} of 10. Checked at {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M:%S} UTC.",""]+rows+["",
+            "Files tested: "+", ".join(f"{f} {sha((given/f).read_bytes())}" for f in ("candidate-v2.json","review-v2.json","snapshot-v2.json"))]
+          print("\n".join(report))
+          if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"],"a").write("\n".join(report)+"\n")
+          assert mode=="adaptive-v2" and len(scripts)==10 and all(s["dialogue"] for s in scripts.values())
+          assert not (out/"manifest.json").exists() and not list(out.glob("*.mp3"))
+          PY
+          git diff --exit-code
