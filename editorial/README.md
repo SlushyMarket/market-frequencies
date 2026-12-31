@@ -17,3 +17,5 @@ Require human review of numeric claims, context, and naturalness before synthesi
 Automated similarity checks are screening, not factual verification.
 
 On-chain lines: each briefing adds one line from CoinGecko onchain data (24h Solana DEX volume, pool liquidity and, except for SOL, the buy share of trades in the top pools). A token whose volume or liquidity is unavailable keeps its price-only closing line. Speech-only aliases: Pyth is voiced as "pith" and Jito as "Jeeto"; transcripts keep the real names.
+
+Strict mode: the direct editorial trigger sets `SLUSHY_EDITORIAL_STRICT=true`. The publisher then accepts a valid, independently reviewed V2.3 handoff or stops before market requests, the daily reservation and any paid request. Freshness is checked again right before paying. The daily schedule does not set it and keeps its fallback.
