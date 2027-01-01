@@ -1,10 +1,15 @@
-# Joint test of the V2.3 handoff. Lives only on the branch radio-v23-dry-run, never on main.
-# It cannot generate audio, reserve the day, push, or change any repository variable: the flags below exist only
-# inside this job.
+# Joint test of the V2.3 handoff. Lives only on the branch radio-v23-dry-run, never on main. Never merge it.
+# It cannot generate audio, reserve the day, push, or change any repository variable: the settings below exist only
+# inside this job, and the only secret it gets is the token that reads the handoff.
 #
 # The push that adds this file only prepares: attempt 1 reads nothing and tests nothing.
-# To start a test, open that run and use "Re-run all jobs" (write access, up to 30 days after the push). It then waits
-# up to 40 minutes for one fresh, real, signed handoff and runs the V2.3 publisher on it. Re-run again for another one.
+# To start a test, open that run and use "Re-run all jobs" (write access, up to 30 days after the push).
+# The step names are the status: a handoff may be sent only while the step "READY" is running. It waits up to
+# 40 minutes for one new commit with all three files, and then checks exactly that commit.
+#
+# The publisher under test is already public. Two rules of a paid run are newer than that version and are added here:
+# every review score at least 9.0, and the whole batch within 5,000 credits.
+# This log is public. It names a result and a fixed reason, never file contents, commits, scores or answers of an API.
 # This does not use workflow_dispatch, because GitHub only offers that for workflow files on the default branch.
 name: Radio V2.3 dry run (no audio, no publishing)
 on:
@@ -31,53 +36,125 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: bd2703a6bc2d1a08498d8e35740354cb70f0d946
+          ref: 5c11a221632aada6e63f1f19341f08cff4be8329
           persist-credentials: false
       # Everything is ready before the handoff exists, so its 15 minutes are not spent on setup.
-      # Only commit times are read here. The publisher below decides whether the handoff is really fresh.
-      - name: Wait for a fresh handoff
+      - name: WAITING FOR RECEIVER - read access and baseline
+        env:
+          READ_TOKEN: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
+          DATA_REPO: slushymarkets/slushy-radio-editorial-data
+        run: |
+          cat > "$RUNNER_TEMP/receiver.py" <<'PY'
+          """Waits for one commit with all three handoff files. Reads commit ids, commit times and those three files only."""
+          import datetime as dt, email.utils, http.client, json, os, pathlib, sys, time, urllib.error, urllib.request
+          API=os.environ.get("API","https://api.github.com")+"/repos/"+os.environ["DATA_REPO"]
+          TEMP=pathlib.Path(os.environ["RUNNER_TEMP"]); STATE=TEMP/"baseline.json"; GIVEN=pathlib.Path(".slushy-editorial-input")
+          FILES={"candidate-v2.json":65536,"review-v2.json":32768,"snapshot-v2.json":1024*1024}
+          PAUSE=float(os.environ.get("PAUSE","20"))
+          clock=[dt.datetime.now(dt.timezone.utc)]  # the time GitHub reports, so no other clock decides what is new
+          class Trouble(Exception):
+              """A passing problem. The next check may work."""
+          def stop(state,text): print(f"::error title={state}::{text}"); sys.exit(1)
+          def get(path,limit=4*1024*1024,raw=False):
+              head={"Authorization":"Bearer "+os.environ["READ_TOKEN"],"User-Agent":"radio-dry-run","Accept":"application/vnd.github.raw+json" if raw else "application/vnd.github+json"}
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(API+path,headers=head),timeout=20) as r:
+                      body=r.read(limit+1)
+                      if r.headers.get("Date"): clock[0]=email.utils.parsedate_to_datetime(r.headers["Date"])
+              except urllib.error.HTTPError as e:
+                  limited=e.code==429 or e.code==403 and (e.headers.get("Retry-After") or e.headers.get("X-RateLimit-Remaining")=="0")
+                  if limited: raise Trouble("RATE LIMIT")
+                  if e.code in (401,403,404): stop("ACCESS DENIED",f"GitHub refused the read token (status {e.code}). Nothing was tested.")
+                  raise Trouble("GITHUB ERROR")
+              except (OSError,http.client.HTTPException): raise Trouble("NETWORK TIMEOUT")
+              if len(body)>limit: stop("FILE TOO LARGE","A handoff file is larger than the publisher accepts.")
+              try: return body if raw else json.loads(body)
+              except ValueError: raise Trouble("GITHUB ERROR")
+          def head():
+              commits=get("/commits?sha=main&per_page=1")
+              if not isinstance(commits,list) or not commits: raise Trouble("GITHUB ERROR")
+              return commits[0]["sha"]
+          def last(sha):
+              """Last commit of every file, all seen from the same commit, so a push in between cannot mix two states."""
+              found={}
+              for f in FILES:
+                  c=get(f"/commits?sha={sha}&per_page=1&path={f}")
+                  found[f]=[c[0]["sha"],c[0]["commit"]["committer"]["date"]] if c else None
+              return found
+          def age(x): return (clock[0]-dt.datetime.fromisoformat(x[1].replace("Z","+00:00"))).total_seconds()
+          def together(found): return None not in found.values() and len({x[0] for x in found.values()})==1
+
+          def baseline():
+              end=time.monotonic()+60*float(os.environ.get("BASELINE_MINUTES","3")); trouble=""
+              while True:
+                  try:
+                      sha=head(); found=last(sha)
+                      # Sent shortly before the window opened: still one commit, and by GitHub's clock at most 10 minutes old.
+                      early=together(found) and all(0<=age(x)<=600 for x in found.values())
+                      STATE.write_text(json.dumps({"head":sha,"found":found,"early":early}))
+                      print("Read access works. The history of all three files was read."); return
+                  except Trouble as e: trouble=str(e)
+                  if time.monotonic()>=end: stop(trouble,"The handoff location could not be read, so the receiver never became ready. Nothing was tested.")
+                  time.sleep(PAUSE)
+
+          def wait():
+              base=json.loads(STATE.read_text()); seen=base["head"]; checks=troubles=row=0; shown=None
+              minutes=float(os.environ["WAIT_MINUTES"]); end=time.monotonic()+60*minutes; now=dt.datetime.now(dt.timezone.utc)
+              print(f"READY from {now:%H:%M:%S} until {now+dt.timedelta(minutes=minutes):%H:%M:%S} UTC.",flush=True)
+              state="NO NEW COMMIT"; found=base["found"]; handoff=next(iter(found.values()))[0] if base["early"] else None
+              while not handoff:
+                  checks+=1; passing=""
+                  try:
+                      sha=head()
+                      if sha!=seen: # Without a new commit there is nothing else to ask.
+                          found=last(sha); seen=sha
+                          new=[f for f in FILES if found[f] and found[f]!=base["found"][f]]
+                          if len(new)==3 and together(found): handoff=found[new[0]][0]; break
+                          state="DIFFERENT COMMITS" if len(new)==3 else "INCOMPLETE" if new else "NO NEW COMMIT"
+                      row=0
+                  except Trouble as e: troubles+=1; row+=1; passing=str(e)
+                  if (passing or state)!=shown: shown=passing or state; print(f"{dt.datetime.now(dt.timezone.utc):%H:%M:%S} UTC: {shown}",flush=True)
+                  if time.monotonic()>=end:
+                      why={"NO NEW COMMIT":"No new commit with the three files arrived on main.","INCOMPLETE":"Only some of the three files were renewed.",
+                           "DIFFERENT COMMITS":"All three files are new, but not in one commit."}[state]
+                      if state=="NO NEW COMMIT" and None in found.values(): state="FILE NOT FOUND"; why="At least one file has never been committed to the root of main."
+                      # Without answers at the end nobody can say that nothing was sent.
+                      if row>=3 or troubles==checks: state=passing; why="GitHub gave no usable answer at the end of the window, so a handoff may have been missed."
+                      stop("TIMEOUT - "+state,f"{why} {checks-troubles} of {checks} checks were answered. Nothing was tested.")
+                  time.sleep(PAUSE)
+              (TEMP/"handoff").write_text(handoff); print("HANDOFF DETECTED.")
+
+          def read():
+              sha=(TEMP/"handoff").read_text(); GIVEN.mkdir(exist_ok=True)
+              for f,limit in FILES.items():
+                  for attempt in range(4):
+                      try: (GIVEN/f).write_bytes(get(f"/contents/{f}?ref={sha}",limit,True)); break
+                      except Trouble as e:
+                          if attempt==3: stop(str(e),"The handoff was seen but could not be read. Nothing was tested.")
+                          time.sleep(min(PAUSE,5))
+              print("All three files of that one commit were read.")
+          {"baseline":baseline,"wait":wait,"read":read}[sys.argv[1]]()
+          PY
+          python "$RUNNER_TEMP/receiver.py" baseline
+      # Only while this step is running may the handoff be sent.
+      - name: READY - waiting for one handoff commit
         env:
           READ_TOKEN: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
           DATA_REPO: slushymarkets/slushy-radio-editorial-data
           WAIT_MINUTES: "40"
-        run: |
-          python - <<'PY'
-          import datetime as dt, json, os, sys, time, urllib.error, urllib.request
-          url=os.environ.get("API","https://api.github.com")+"/repos/"+os.environ["DATA_REPO"]+"/commits?sha=main&per_page=1&path="
-          head={"Authorization":"Bearer "+os.environ["READ_TOKEN"],"Accept":"application/vnd.github+json","User-Agent":"radio-dry-run"}
-          files=("candidate-v2.json","review-v2.json","snapshot-v2.json")
-          pause=float(os.environ.get("PAUSE","20")); end=time.monotonic()+60*float(os.environ["WAIT_MINUTES"])
-          def age(name):
-              with urllib.request.urlopen(urllib.request.Request(url+name,headers=head),timeout=20) as r: commits=json.load(r)
-              if not commits: return None
-              at=dt.datetime.fromisoformat(commits[0]["commit"]["committer"]["date"].replace("Z","+00:00"))
-              return (dt.datetime.now(dt.timezone.utc)-at).total_seconds()
-          print("Ready. Commit the handoff now.",flush=True)
-          while True:
-              try: ages=[age(f) for f in files]
-              except urllib.error.HTTPError as e:
-                  if e.code in (401,403,404):
-                      print(f"::error::The editorial data repository cannot be read (status {e.code}). Check the read token."); sys.exit(1)
-                  ages=[None]
-              except (urllib.error.URLError,TimeoutError): ages=[None]
-              if None not in ages and max(ages)<=600: print("Fresh handoff found, committed",int(max(ages)),"seconds ago."); break
-              if time.monotonic()>=end: print("::error::No fresh handoff arrived in time. Nothing was tested."); sys.exit(1)
-              time.sleep(pause)
-          PY
-      # Private, data-only repository. Never execute files from this checkout.
-      - name: Read editorial handoff
-        uses: actions/checkout@v4
-        with:
-          repository: slushymarkets/slushy-radio-editorial-data
-          ref: main
-          token: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
-          path: .slushy-editorial-input
-          persist-credentials: false
+        run: python "$RUNNER_TEMP/receiver.py" wait
+      # Data only. These files are never executed.
+      - name: HANDOFF DETECTED - reading the three files
+        env:
+          READ_TOKEN: ${{ secrets.SLUSHY_EDITORIAL_READ_TOKEN }}
+          DATA_REPO: slushymarkets/slushy-radio-editorial-data
+        run: python "$RUNNER_TEMP/receiver.py" read
       # No audio key, no market data key and no HMAC keys on purpose: a rejected handoff must fail here
-      # instead of passing as a fallback.
-      - name: Run the publisher without audio
+      # instead of passing as a fallback. The output stays in this job, only the result below is shown.
+      - name: VALIDATING - rules of a paid run, without audio
         env:
           GENERATE_AUDIO: "false"
+          SLUSHY_EDITORIAL_STRICT: "true"
           SLUSHY_EDITORIAL_ENABLED: "true"
           SLUSHY_EDITORIAL_V2_ENABLED: "true"
           SLUSHY_EDITORIAL_V2_CANDIDATE_PATH: .slushy-editorial-input/candidate-v2.json
@@ -86,26 +163,39 @@ jobs:
           SLUSHY_EDITORIAL_V2_REQUIRE_PUBLIC_KEYS: "true"
           SLUSHY_EDITORIAL_V2_WRITER_PUBLIC_KEY: "ed25519:MCowBQYDK2VwAyEAcyHVzVBikBTdTVHgKjOlWW94DnR7QGntYg5tStDa86w="
           SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY: "ed25519:MCowBQYDK2VwAyEAc1Kv0LZBch8NvyGmyRvqwVbuBRlIDfIb4i+zKIgd9tg="
-        run: python editorial/daily_radio.py
-      # Counts and fingerprints only. This repository is public, so no script text may appear here.
-      - name: Require V2.3 for all ten stations and nothing published
         run: |
           python - <<'PY'
-          import datetime as dt, hashlib, json, os, pathlib
-          out=pathlib.Path("daily-output"); given=pathlib.Path(".slushy-editorial-input")
-          mode=json.loads((out/"adaptive-provenance.json").read_text())["mode"]
-          scripts=json.loads((out/"scripts.json").read_text())
-          sha=lambda b: hashlib.sha256(b).hexdigest()[:16]
-          rows=["| Station | Turns | Words | Characters | Fingerprint |","|---|---|---|---|---|"]
-          for token,script in sorted(scripts.items()):
-              turns=script["dialogue"]
-              text=" ".join(t["text"] for t in turns)
-              rows.append(f"| {token} | {len(turns)} | {len(text.split())} | {len(text)} | {sha(json.dumps(turns,sort_keys=True).encode())} |")
-          report=[f"Mode: {mode}. Stations: {len(scripts)} of 10. Checked at {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M:%S} UTC.",""]+rows+["",
-            "Files tested: "+", ".join(f"{f} {sha((given/f).read_bytes())}" for f in ("candidate-v2.json","review-v2.json","snapshot-v2.json"))]
-          print("\n".join(report))
-          if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"],"a").write("\n".join(report)+"\n")
-          assert mode=="adaptive-v2" and len(scripts)==10 and all(s["dialogue"] for s in scripts.values())
-          assert not (out/"manifest.json").exists() and not list(out.glob("*.mp3"))
+          import json, os, pathlib, re, subprocess, sys
+          KINDS={"SIGNATURE INVALID":("signature","signature invalid","separate keys required","signing key unavailable","reviewer credential not independent"),
+            "DATA EXPIRED":("candidate freshness/date","review stale","reviewed snapshot stale","stale or future snapshot","stale on-chain fact","stale/future news evidence","news event expiry"),
+            "SNAPSHOT MISMATCH":("snapshot differs from exact independent review","fresh rendering differs from exact independent review","market source"),
+            "REVIEW REJECTED":("station score","review binding","missing independent verification","missing exact evidence hash","news changed after review","review precedes evidence")}
+          def finish(state,text,ok=False):
+              print(f"::{'notice' if ok else 'error'} title={state}::{text}")
+              if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"],"a").write(f"### {state}\n\n{text}\n")
+              sys.exit(not ok)
+          run=subprocess.run([sys.executable,"editorial/daily_radio.py"],capture_output=True,text=True,encoding="utf-8")
+          log=run.stdout.splitlines()
+          refused=next((l.split("not accepted: ",1)[1].strip() for l in log if l.startswith("::error") and "not accepted: " in l),None)
+          if refused:
+              state=next((s for s,names in KINDS.items() if refused in names),"CONTENT REJECTED")
+              # Fixed wordings of the publisher only.
+              finish(state,"The publisher stopped before any payment: "+(refused if re.fullmatch(r"[A-Za-z0-9 ./'-]{1,70}",refused) else "other reason")+".")
+          if run.returncode or "Editorial mode: adaptive-v2" not in log: finish("PUBLISHER STOPPED","The publisher ended without accepting or naming a reason. Nothing was paid.")
+          given=pathlib.Path(".slushy-editorial-input"); out=pathlib.Path("daily-output")
+          scores=json.loads((given/"review-v2.json").read_text(encoding="utf-8"))["payload"]["scores"]
+          if len(scores)!=10 or min(scores.values())<9: finish("REVIEW REJECTED","At least one station has a review score below 9.0.")
+          # A character counts as one credit, which is more than the service has reported so far.
+          credits=next((int(m[1]) for l in log if (m:=re.search(r"input characters: (\d+)",l))),None)
+          if credits is None or credits>5000: finish("OVER BUDGET","The whole batch could need more than 5,000 credits.")
+          sys.path.insert(0,"editorial")
+          from pronunciation import dialogue_batch
+          from adaptive_v2 import render_v2
+          candidate,snapshot=(json.loads((given/f).read_text(encoding="utf-8")) for f in ("candidate-v2.json","snapshot-v2.json"))
+          scripts=render_v2(candidate["payload"],snapshot,()) # the accepted scripts, rendered by the same code
+          batch=dialogue_batch({k:[{"voice_id":t["speaker"],"text":t["text"]} for t in v["dialogue"]] for k,v in scripts.items()},"Slushy")[0]
+          if len(batch)!=10 or max(sum(len(t["text"]) for t in v) for v in batch.values())>2000: finish("CONTENT REJECTED","A station is too long for one request with speaker times.")
+          if (out/"manifest.json").exists() or list(out.glob("*.mp3")): finish("PUBLISHER STOPPED","Audio or a manifest exists, which must not happen here.")
+          finish("PASS","V2.3 accepted for 10 of 10 stations. Every review score is at least 9.0 and the whole batch fits in 5,000 credits. No audio, no credits, nothing published.",True)
           PY
-          git diff --exit-code
+          git diff --exit-code --stat
