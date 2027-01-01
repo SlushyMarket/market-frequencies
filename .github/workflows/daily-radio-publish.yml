@@ -92,6 +92,10 @@ jobs:
           SLUSHY_EDITORIAL_V2_ENABLED: ${{ vars.SLUSHY_EDITORIAL_V2_ENABLED }}
           SLUSHY_EDITORIAL_V2_CANDIDATE_PATH: .slushy-editorial-input/candidate-v2.json
           SLUSHY_EDITORIAL_V2_REVIEW_PATH: .slushy-editorial-input/review-v2.json
+          SLUSHY_EDITORIAL_V2_SNAPSHOT_PATH: .slushy-editorial-input/snapshot-v2.json
+          SLUSHY_EDITORIAL_V2_REQUIRE_PUBLIC_KEYS: "true"
+          SLUSHY_EDITORIAL_V2_WRITER_PUBLIC_KEY: "ed25519:MCowBQYDK2VwAyEAcyHVzVBikBTdTVHgKjOlWW94DnR7QGntYg5tStDa86w="
+          SLUSHY_EDITORIAL_V2_REVIEWER_PUBLIC_KEY: "ed25519:MCowBQYDK2VwAyEAc1Kv0LZBch8NvyGmyRvqwVbuBRlIDfIb4i+zKIgd9tg="
           SLUSHY_EDITORIAL_REVIEW_HMAC_KEY: ${{ secrets.SLUSHY_EDITORIAL_REVIEW_HMAC_KEY }}
           SLUSHY_EDITORIAL_ENABLED: ${{ vars.SLUSHY_EDITORIAL_ENABLED }}
           SLUSHY_EDITORIAL_POLICY_PATH: .slushy-editorial-input/policy.json
